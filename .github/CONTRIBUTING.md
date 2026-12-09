@@ -14,10 +14,9 @@ AI assistants follow the same rules, summarised in [AGENTS.md](../AGENTS.md).
 | Folder | What goes there |
 | --- | --- |
 | `src/<package>/` | Reusable Python code that others run: the analysis, as plain functions, with thin interfaces (CLI, napari) on top |
-| `fiji/` | Reusable Fiji scripts (Script Parameters; Groovy by default) |
 | `notebooks/` | The project's own analysis: exploring data, choosing parameters, making figures. Uses the code above; outputs are stripped on commit |
 | `examples/` | How to run the code: parameter files, and `make_example_data.py`, which writes a test volume for both Python (OME-Zarr) and Fiji (TIFF) |
-| `tests/` | Tests of the project's code, Python and Fiji |
+| `tests/` | Tests of the project's code |
 | `tests/repository/` | The template's checks on the repository itself. Kept up to date by `update-from-template`; don't edit |
 | `.github/` | How to contribute and review, the checks that run on GitHub, and scripts that maintain the repository (`tools/`), not analysis |
 | `docs/` | The documentation site, if the project has one, and the decision log (`decisions.md`) |
@@ -186,18 +185,6 @@ git push origin --delete 12-ome-tiff-reader     # on GitHub, unless already gone
 If `git branch -d` refuses, the PR may have been squash-merged: check on
 GitHub that it really is merged, then use `-D`. Never delete a branch whose
 PR is still open, or that has work not in `main`, without asking its owner.
-
-## Fiji scripts
-
-Fiji work is written with Script Parameters, in `fiji/`, in Groovy unless
-there's a reason for another language (e.g. an ImageJ macro):
-Fiji builds the dialog from the `#@` lines, and the same script runs headless
-on a cluster. See [fiji/README.md](../fiji/README.md). Run the Fiji tests
-locally before opening a PR that changes a script (CI has no Fiji):
-
-```bash
-FIJI=/path/to/Fiji.app/fiji pytest -m fiji
-```
 
 ## Tests
 

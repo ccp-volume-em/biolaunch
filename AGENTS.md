@@ -343,3 +343,7 @@ Before installing anything, check that the virtual environment is active
 
 <!-- Rules, decisions and exceptions specific to this project go here, not in
 guidance/ (which gets overwritten by updates). -->
+
+- Left out: Container (Docker, Apptainer) (`container`). Add it with the add-part skill.
+- Left out: Fiji scripts (`fiji`). Add it with the add-part skill.
+- Left out: Jupyter notebooks (`notebooks`). Add it with the add-part skill.

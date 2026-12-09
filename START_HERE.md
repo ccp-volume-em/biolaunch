@@ -55,7 +55,7 @@ citable.
 
 ## What's in the project
 
-- **`src/`**: the Python code. **`fiji/`**: the Fiji scripts.
+- **`src/`**: the Python code.
 - **`notebooks/`**: your own analysis and figures, using that code.
 - **`examples/`**: how to try it, including a script that makes a small
   test volume.
@@ -143,7 +143,6 @@ helpful colleague. Some examples:
 | Get unstuck | "Stop. Explain what went wrong, and don't change anything yet." |
 | Plan ahead | "Make an issue for adding a 3D view, so we don't forget." |
 | Record a choice | "Add a decision: we use a 50 nm minimum size because smaller objects are noise in our data." |
-| Work in Fiji | "Make a Fiji script that measures the volume of each object in my label image." (It's written so Fiji shows a dialog for the settings.) |
 | Tidy up | "The pull request was merged. Please tidy up the branch." |
 
 ## Before you merge

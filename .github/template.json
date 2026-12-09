@@ -1,0 +1,11 @@
+{
+  "commit": "3f626c896f5f2883bf8a658fda412a2e4c7b4c0f",
+  "version": null,
+  "repository": "ccp-volume-em/vem-project-template",
+  "recorded": "2026-12-09",
+  "left_out": [
+    "container",
+    "fiji",
+    "notebooks"
+  ]
+}
