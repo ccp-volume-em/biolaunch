@@ -260,7 +260,10 @@ def execute(
         rc = 130
     except Exception as e:  # noqa: BLE001 - every failure must still clean up
         rc = getattr(e, "returncode", None) or 1
-        failure = explain_failure(f"{e}\n{_log_tail(sess)}") or f"Couldn't start: {e}"
+        advice = explain_failure(f"{e}\n{_log_tail(sess)}")
+        if advice and "\n" in str(e):
+            say(str(e))  # details (e.g. the display's own log lines) before the advice
+        failure = advice or f"Couldn't start: {e}"
         say(failure)
     finally:
         if app_spec is None or not app_spec.detach:

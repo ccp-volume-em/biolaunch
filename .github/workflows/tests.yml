@@ -63,6 +63,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libgl1
       - run: python -m pip install ".[test]"
       - run: docker build -t localhost/biolaunch-display:test images/display
+      - name: Which Xpra is in the display image
+        run: docker run --rm --entrypoint xpra localhost/biolaunch-display:test --version
       - name: Run the engine tests
         env:
           BIOLAUNCH_TEST_ENGINE: docker

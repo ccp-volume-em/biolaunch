@@ -41,5 +41,7 @@ Development (tests, CI and developer docs).
   tags. An *Images* workflow publishes OCI images and SIFs to quay.io.
 - Guides: getting started for each OS and for managed laptops, usage,
   troubleshooting, administrator guide, and design.
+- If the virtual display can't start, biolaunch says so at once (instead of after a
+  minute) and shows the last lines of Xpra's own log, ready to send to IT.
 
 [Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main

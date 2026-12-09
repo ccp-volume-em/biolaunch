@@ -113,3 +113,32 @@ def test_gpu_used_only_when_engine_supports_it(tmp_path):
     plan, text, _, _ = make(no_toolkit, "xpra-html5", tmp_path)
     assert "--gpus" not in text
     assert any("Container Toolkit" in w for w in plan.warnings)
+
+
+def test_display_failure_stops_the_wait_and_shows_the_display_log(tmp_path):
+    # The display sidecar writes ctl/display.failed when it gives up. The launcher must
+    # stop waiting straight away (not after the 60 s timeout) and show what Xpra said,
+    # so a user or CI log explains the failure.
+    import time
+
+    plan, _, _, _ = make(LAPTOP_LINUX, "xpra-html5", tmp_path)
+    wait = next(st for st in plan.steps if st.describe == "wait for the virtual display")
+    ctl = wait.fn.__self__.ctl
+    (ctl / "display.failed").write_text("the virtual display :100 did not start\n")
+    (ctl / "display-start.log").write_text("+ xpra start :100\nxpra: invalid option --foo\n")
+    started = time.monotonic()
+    with pytest.raises(PlanError) as err:
+        wait.fn()
+    assert time.monotonic() - started < 5
+    msg = str(err.value)
+    assert "the virtual display :100 did not start" in msg
+    assert "xpra: invalid option --foo" in msg
+
+
+def test_tail_text_keeps_only_the_last_lines(tmp_path):
+    from biolaunch.paths import tail_text
+
+    f = tmp_path / "log.txt"
+    f.write_text("".join(f"line {i}\n" for i in range(1, 101)))
+    assert tail_text(f, 3) == "line 98\nline 99\nline 100"
+    assert tail_text(tmp_path / "missing.log") == ""

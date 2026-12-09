@@ -84,9 +84,10 @@ KNOWN_PROBLEMS: list[tuple[str, str]] = [
         "memory (Docker/Podman Desktop → Settings → Resources).",
     ),
     (
-        r"timed out .*virtual display",
-        "The virtual display didn't start. Check the display image "
-        "is installed (`biolaunch doctor`).",
+        r"timed out .*virtual display|virtual display didn't start",
+        "The virtual display didn't start. Check the display image is installed "
+        "(`biolaunch doctor`). If it is, send the log lines above to your administrator "
+        "or open an issue: they show what Xpra reported.",
     ),
 ]
 

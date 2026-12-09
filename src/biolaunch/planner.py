@@ -400,15 +400,32 @@ class Planner:
 
     def _wait_display(self) -> str:
         # The sidecar writes ctl/display only once the X socket exists AND the cookie is
-        # host-independent: one race-free readiness signal for every engine.
-        f = self.ctl / "display"
-        disp = wait_until(
-            lambda: f.is_file() and f.read_text().strip(),
-            60,
-            f"the virtual display (log: {self.ctl}/xpra.log)",
-        )
+        # host-independent: one race-free readiness signal for every engine. If it gives
+        # up, it writes ctl/display.failed instead, so we needn't wait for the timeout.
+        f, failed = self.ctl / "display", self.ctl / "display.failed"
+
+        def ready():
+            if failed.is_file():
+                raise PlanError(self._display_failure(failed.read_text().strip()))
+            return f.is_file() and f.read_text().strip()
+
+        try:
+            disp = wait_until(ready, 60, "the virtual display")
+        except PlanError as e:
+            if "Timed out" in str(e):
+                raise PlanError(self._display_failure(str(e))) from None
+            raise
         self.ctx["display"] = disp
         return disp
+
+    def _display_failure(self, reason: str) -> str:
+        """The reason the display didn't start, with the end of its logs."""
+        parts = [f"The virtual display didn't start: {reason}"]
+        for name in ("display-start.log", "xpra.log"):
+            tail = paths.tail_text(self.ctl / name, 25)
+            if tail:
+                parts.append(f"--- last lines of {self.ctl / name} ---\n{tail}")
+        return "\n".join(parts)
 
     def attach_display(self, spec: ContainerSpec):
         """Connect the app to the sidecar's display. DISPLAY is filled in after the wait."""

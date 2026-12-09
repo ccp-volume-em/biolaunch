@@ -23,16 +23,36 @@ set -eu
 : "${USER:=biolaunch}" "${LOGNAME:=$USER}"
 export XAUTHORITY HOME XDG_RUNTIME_DIR USER LOGNAME
 XDIR=/tmp/.X11-unix
-XPRA_MAJOR=0
-if [ "$BL_BACKEND" = xpra ]; then
-    XPRA_MAJOR=$(xpra --version 2>/dev/null | sed -n 's/^xpra v\{0,1\}\([0-9][0-9]*\).*/\1/p')
-    : "${XPRA_MAJOR:=0}"
-fi
 umask 077
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$BL_STATE"
-[ -w "$XDIR" ] || { echo "biolaunch-display: $XDIR is not writable" >&2; exit 2; }
+rm -f "$BL_STATE/display" "$BL_STATE/display.failed"
+STARTLOG="$BL_STATE/display-start.log"
+: > "$STARTLOG"
 
-log() { echo "biolaunch-display: $*" >&2; }
+log() { echo "biolaunch-display: $*" | tee -a "$STARTLOG" >&2; }
+# Tell the launcher we gave up, with the reason, so it can stop waiting at once and
+# show the user (and CI) what went wrong instead of a bare timeout.
+fail() {
+    log "$1"
+    printf '%s\n' "$1" > "$BL_STATE/display.failed"
+    exit "${2:-1}"
+}
+[ -w "$XDIR" ] || fail "$XDIR is not writable" 2
+
+XPRA_VERSION=""
+PER_SOCKET_AUTH=no
+if [ "$BL_BACKEND" = xpra ]; then
+    command -v xpra >/dev/null 2>&1 || fail "xpra is not installed in the display image" 2
+    # first line that looks like "xpra v7.0-r0" / "xpra 3.1.5"; other output (warnings)
+    # is ignored
+    XPRA_VERSION=$(xpra --version 2>&1 | grep -m1 -iE '^xpra v?[0-9]' || true)
+    log "using ${XPRA_VERSION:-xpra (version not recognised)}"
+    major=$(printf '%s' "$XPRA_VERSION" | sed -n 's/^[^0-9]*\([0-9][0-9]*\).*/\1/p')
+    # Only xpra 3.x (e.g. Ubuntu 24.04's own package) needs the old global auth
+    # options. An unrecognised version is assumed modern: the image installs
+    # xpra.org's LTS build.
+    if [ -n "$major" ] && [ "$major" -lt 4 ]; then PER_SOCKET_AUTH=no; else PER_SOCKET_AUTH=yes; fi
+fi
 
 display_in_use() {
     n=$1
@@ -88,8 +108,8 @@ while :; do
             --notifications=no --dbus-proxy=no --start-new-commands=no \
             --exit-with-children=no --sharing=no --clipboard=yes --html="$BL_HTML" \
             --socket-dirs="$BL_STATE/xpra" --log-dir="$BL_STATE" --log-file=xpra.log
-        if [ "$XPRA_MAJOR" -ge 4 ]; then
-            # per-socket auth options (xpra >= 4); xpra.org LTS/stable are 6.x
+        if [ "$PER_SOCKET_AUTH" = yes ]; then
+            # per-socket auth options (xpra >= 4, including xpra.org LTS/stable)
             set -- "$@" --dbus-launch= --lock=yes
             UNIX_AUTH=",auth=peercred"; TCP_AUTH=",auth=file,filename=${BL_PASSWORD_FILE:-}"
         else
@@ -113,7 +133,9 @@ while :; do
                 set -- "$@" --bind-tcp="$BL_TCP$TCP_AUTH"
             fi
         fi
-        xpra "$@" &
+        echo "+ xpra $*" >> "$STARTLOG"
+        # Option errors are printed before xpra opens its own log, so keep them too.
+        xpra "$@" >> "$STARTLOG" 2>&1 &
         child=$!
     fi
 
@@ -126,10 +148,14 @@ while :; do
     kill "$child" 2>/dev/null || true
     wait "$child" 2>/dev/null || true
     child=""
-    [ "$BL_DISPLAY" = auto ] && [ $attempt -lt 5 ] || exit 1
+    if ! { [ "$BL_DISPLAY" = auto ] && [ $attempt -lt 5 ]; }; then
+        # echo the start log to the container log too (docker/podman logs)
+        tail -n 40 "$STARTLOG" >&2 || true
+        fail "the virtual display $D did not start"
+    fi
 done
 
-wildcard_cookie "$D"
+wildcard_cookie "$D" || fail "could not make the X cookie usable by the tool"
 chmod 0600 "$XAUTHORITY"
 printf '%s\n' "$D" > "$BL_STATE/display.tmp" && mv "$BL_STATE/display.tmp" "$BL_STATE/display"
 log "display $D ready (backend=$BL_BACKEND html=$BL_HTML)"

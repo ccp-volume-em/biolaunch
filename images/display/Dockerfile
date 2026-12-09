@@ -26,6 +26,8 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
  && wget -q --tries=8 --retry-connrefused --waitretry=10 -O /etc/apt/sources.list.d/xpra.sources \
         "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra${suffix}.sources" \
  && apt-get update \
+ && echo "xpra versions available from xpra.org (${XPRA_CHANNEL}):" \
+ && (apt-cache madison xpra xpra-html5 || true) \
  && apt-get install -y --no-install-recommends \
         xpra xpra-html5 xvfb xauth x11-xserver-utils \
         python3-pil python3-cairo python3-gi-cairo \
