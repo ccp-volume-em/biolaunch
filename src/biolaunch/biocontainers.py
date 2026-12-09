@@ -23,7 +23,7 @@ import re
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 
@@ -32,7 +32,7 @@ from . import paths
 API = "https://api.biocontainers.pro/ga4gh/trs/v2"
 QUAY = "quay.io/biocontainers"
 DEPOT = "https://depot.galaxyproject.org/singularity"
-CVMFS = Path("/cvmfs/singularity.galaxyproject.org/all")
+CVMFS = PurePosixPath("/cvmfs/singularity.galaxyproject.org/all")  # Linux-only
 TAG_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+-]*--[A-Za-z0-9_]+$")  # version--build
 
 
@@ -60,8 +60,12 @@ class BioContainer:
         return f"{DEPOT}/{self.tool}:{self.tag}"
 
     @property
-    def cvmfs_path(self) -> Path:
+    def cvmfs_path(self) -> PurePosixPath:
         return CVMFS / f"{self.tool}:{self.tag}"
+
+    @property
+    def cvmfs_present(self) -> bool:
+        return Path(str(self.cvmfs_path)).is_file()
 
     def catalog_entry(self) -> dict:
         """A catalogue entry (see ``catalog.yaml``) for this container."""

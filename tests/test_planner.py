@@ -96,6 +96,7 @@ def test_home_is_never_the_default_work_folder(tmp_path, monkeypatch):
     home = tmp_path / "h"
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))  # Windows reads this one
     monkeypatch.chdir(home)
     binds, note = ensure_work_bind([])
     assert binds[0].host == str(home / "biolaunch-work") and binds[0].mode == "rw"

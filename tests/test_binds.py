@@ -102,15 +102,19 @@ def test_missing_work_folder_warns(home):
     assert any(f.level == "warn" and "work" in f.message for f in rep.findings)
 
 
-def test_docker_desktop_mac_outside_shared_folders_warns(home):
-    import tempfile
+def test_docker_desktop_mac_outside_shared_folders_warns(home, tmp_path, monkeypatch):
+    # Pretend Docker Desktop shares only the home folder, so the test doesn't depend on
+    # where this machine's temporary folders live (on a Mac they are under /private).
+    import biolaunch.binds as binds_mod
 
-    if not Path("/var/tmp").is_dir():
-        pytest.skip("needs /var/tmp")
-    with tempfile.TemporaryDirectory(dir="/var/tmp") as other:
-        f = host(**MAC)
-        rep = check_binds([Bind(other), work(home)], f, f.runtimes["docker"])
-        assert any("File sharing" in x.fix for x in rep.findings)
+    monkeypatch.setattr(binds_mod, "DOCKER_DESKTOP_MAC_SHARED", [str(home)])
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    f = host(**MAC)
+    rep = check_binds([Bind(str(other)), work(home)], f, f.runtimes["docker"])
+    assert any("File sharing" in x.fix for x in rep.findings)
+    inside = check_binds([Bind(str(home / "data")), work(home)], f, f.runtimes["docker"])
+    assert not any("File sharing" in x.fix for x in inside.findings)
 
 
 def test_unwritable_rw_folder_is_blocked(home):

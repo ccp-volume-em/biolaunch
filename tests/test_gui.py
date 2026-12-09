@@ -27,6 +27,7 @@ def dialog_for(qapp, tmp_path, monkeypatch):
     (home / ".ssh").mkdir(parents=True)
     (home / "results").mkdir()
     monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))  # Windows reads this one
     tool = load_catalog()["napari-clemreg-empanada"]
 
     def make(binds):

@@ -423,7 +423,7 @@ def cmd_biocontainers(args, catalog, settings):
             print(
                 f"tool:     {c.tool}\ntag:      {c.tag}\ndocker:   {c.docker}\n"
                 f"apptainer: {c.sif_url}\ncvmfs:    {c.cvmfs_path}"
-                f"{' (mounted here)' if c.cvmfs_path.exists() else ''}"
+                f"{' (mounted here)' if c.cvmfs_present else ''}"
             )
             return 0
         key = bc.add_to_catalog(c, args.name)
