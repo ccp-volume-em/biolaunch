@@ -62,7 +62,7 @@ jobs:
       BUILD: ${{ inputs.build || '0' }}
     steps:
       - uses: actions/checkout@v7
-      - uses: eWaterCycle/setup-apptainer@v2
+      - uses: eWaterCycle/setup-apptainer@v3
       - name: Convert once, publish the SIF next to the OCI image
         env:
           APPTAINER_DOCKER_USERNAME: ${{ secrets.QUAY_ROBOT_USER }}
