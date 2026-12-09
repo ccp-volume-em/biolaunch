@@ -1,0 +1,50 @@
+{
+  "repository": "ccp-volume-em/guide",
+  "branch": "main",
+  "site": "https://ccp-volume-em.github.io/guide/",
+  "commit": "e8847695e7cf5283010721f1476946ee899b583d",
+  "commit_date": "2026-11-26",
+  "last_checked": "2026-12-02",
+  "pages": {
+    "docs/container_testing.md": {
+      "sha": "f993ece3e1332cf0e381d16423f9cf60bff4838e",
+      "used_in": ["guidance/testing.md", "guidance/containers.md"]
+    },
+    "docs/fair.md": {
+      "sha": "4076a5346ef721b07e9427554a94f2923de82ab3",
+      "used_in": ["guidance/fair-data.md"]
+    },
+    "docs/green.md": {
+      "sha": "7c395e95f6fb1bfb48ac48b125a795828c1402aa",
+      "used_in": ["guidance/green-computing.md"]
+    },
+    "docs/index.md": {
+      "sha": "619566c1cae81092d427941ab2dc56677ccf98d5",
+      "used_in": []
+    },
+    "docs/muvis-align.md": {
+      "sha": "ba32d0ca1e66046ac876582e158edab8b5f37437",
+      "used_in": ["guidance/large-data-and-workflows.md", "guidance/ome-zarr.md"]
+    },
+    "docs/ngff.md": {
+      "sha": "709f64de934a9da62b18249b0d41294b1dee3eef",
+      "used_in": ["guidance/ome-zarr.md"]
+    },
+    "docs/plugin_testing.md": {
+      "sha": "30bf9bfec8216cc8bb0430335f0ac3c260171c8d",
+      "used_in": ["guidance/testing.md", "guidance/napari-plugins.md"]
+    },
+    "docs/plugins.md": {
+      "sha": "b9cfdb354524403a95df34a3a2ecd0e5707acc71",
+      "used_in": ["guidance/napari-plugins.md"]
+    },
+    "docs/software.md": {
+      "sha": "6143b2f804df45a9b1ef0f4a60a14f5cf7932909",
+      "used_in": ["guidance/software-development.md", "guidance/ai-use.md"]
+    },
+    "docs/software_publishing.md": {
+      "sha": "313458059d1be7fb93b3f2a1f84697a6b5443583",
+      "used_in": ["guidance/publishing.md", "guidance/containers.md", "guidance/ai-use.md"]
+    }
+  }
+}
