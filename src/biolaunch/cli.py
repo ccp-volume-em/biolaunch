@@ -410,6 +410,46 @@ def cmd_admin(args, catalog, settings):
     return 0
 
 
+def cmd_biocontainers(args, catalog, settings):
+    from . import biocontainers as bc
+
+    try:
+        if args.action == "search":
+            for t in bc.search(args.term):
+                print(f"{t['name']:<28} {t['description'][:70]}")
+            return 0
+        c = bc.resolve(args.term)
+        if args.action == "info":
+            print(
+                f"tool:     {c.tool}\ntag:      {c.tag}\ndocker:   {c.docker}\n"
+                f"apptainer: {c.sif_url}\ncvmfs:    {c.cvmfs_path}"
+                f"{' (mounted here)' if c.cvmfs_path.exists() else ''}"
+            )
+            return 0
+        key = bc.add_to_catalog(c, args.name)
+        print(
+            f"Added '{key}' ({c.docker}) to {bc.user_catalog_file()}.\n"
+            f"It is a command-line tool: run it with\n"
+            f"  biolaunch run {key} --ro DATA --work RESULTS -- {c.tool} --help"
+        )
+        return 0
+    except bc.BioContainersError as e:
+        raise SystemExit(str(e)) from None
+
+
+def cmd_export(args, catalog, settings):
+    from .nextflow import export_config
+
+    tools = [catalog[n] for n in args.tools] if args.tools else list(catalog.values())
+    text = export_config(tools, settings)
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"wrote {args.output}")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_gui(args, catalog, settings):
     try:
         from .gui.app import main as gui_main
@@ -516,6 +556,16 @@ def build_parser() -> argparse.ArgumentParser:
     b = sub.add_parser("build-display", help="build the shared display image")
     b.add_argument("--sif", help="build an Apptainer SIF at this path instead")
 
+    bcp = sub.add_parser("biocontainers", help="find and add BioContainers tools")
+    bcp.add_argument("action", choices=["search", "info", "add"])
+    bcp.add_argument("term", help="search text, or TOOL[:VERSION--BUILD] for info/add")
+    bcp.add_argument("--name", help="catalogue name (default bc-TOOL)")
+
+    ex = sub.add_parser("export", help="export the catalogue for workflow managers")
+    ex.add_argument("format", choices=["nextflow"])
+    ex.add_argument("tools", nargs="*", help="tools to include (default: all)")
+    ex.add_argument("-o", "--output", help="file to write (default: print)")
+
     a = sub.add_parser("admin", help="administrator mode (needs sudo)")
     a.add_argument("action", choices=["list", "stop", "kill", "setup"])
     a.add_argument("target", nargs="?", default="", help="session id, user name, or 'all'")
@@ -555,6 +605,8 @@ def main(argv: list[str] | None = None) -> int:
         "pin": cmd_pin,
         "build-display": cmd_build_display,
         "admin": cmd_admin,
+        "biocontainers": cmd_biocontainers,
+        "export": cmd_export,
     }[args.cmd]
     try:
         return handler(args, catalog, settings) or 0

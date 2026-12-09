@@ -169,7 +169,16 @@ class Planner:
             cand = Path(store) / f"{key}.sif"
             if cand.is_file():
                 return ref, str(cand)
+        exact = self.cfg.exact and self.cfg.image_digest
+        if tool.cvmfs_path and Path(tool.cvmfs_path).is_file() and not exact:
+            return ref, tool.cvmfs_path  # BioContainers on CVMFS: no download, no conversion
         dest = Path(self.s.user_sif_store) / f"{key}.sif"
+        source = tool.sif_url if tool.sif_url and not exact else None
+        argv_for = (
+            (lambda tmp: [self.r.exe, "pull", tmp, source])
+            if source
+            else (lambda tmp: self.r.pull(ref, tmp))
+        )
 
         def pull():
             from .storage import require_space
@@ -183,12 +192,16 @@ class Planner:
                 if dest.is_file():  # someone else finished it while we waited
                     return
                 tmp = dest.with_suffix(f".{os.getpid()}.tmp")
-                subprocess.run(self.r.pull(ref, str(tmp)), check=True, env=env)
+                subprocess.run(argv_for(str(tmp)), check=True, env=env)
                 os.replace(tmp, dest)  # nobody ever sees a half-written SIF
 
         self.plan.add(
             "prepare",
-            f"download and convert the container (first time only) → {dest}",
+            (
+                f"download the ready-made Apptainer image (first time only) → {dest}"
+                if source
+                else f"download and convert the container (first time only) → {dest}"
+            ),
             fn=pull,
             timeout=3600,
         )

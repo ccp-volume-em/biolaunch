@@ -35,6 +35,21 @@ COPY --chmod=0755 biolaunch-display /usr/local/bin/biolaunch-display
 
 # Runs as whatever --user / --userns=keep-id the launcher passes; never as root.
 ENV HOME=/tmp/xpra-home XDG_RUNTIME_DIR=/tmp/xdg-runtime
-LABEL org.opencontainers.image.title="biolaunch-display" \
-      org.opencontainers.image.description="Shared Xvfb+Xpra display sidecar for biolaunch"
+# Metadata: BioContainers label scheme (for registries and the BioContainers registry)
+# plus the OCI standard annotations. See docs/interoperability.md.
+ARG VERSION=0.0.0
+ARG BUILD=0
+LABEL software="biolaunch-display" \
+      software.version="${VERSION}" \
+      version="${BUILD}" \
+      base_image="ubuntu:24.04" \
+      about.summary="Shared Xvfb + Xpra display sidecar for biolaunch GUI containers" \
+      about.home="https://github.com/ccp-volume-em/biolaunch" \
+      about.license="SPDX:BSD-3-Clause" \
+      about.tags="Imaging, Visualisation" \
+      org.opencontainers.image.title="biolaunch-display" \
+      org.opencontainers.image.description="Shared Xvfb+Xpra display sidecar for biolaunch" \
+      org.opencontainers.image.version="${VERSION}--${BUILD}" \
+      org.opencontainers.image.source="https://github.com/ccp-volume-em/biolaunch" \
+      org.opencontainers.image.licenses="BSD-3-Clause"
 ENTRYPOINT ["/usr/local/bin/biolaunch-display"]

@@ -57,6 +57,9 @@ class Tool:
     docs: str = ""
     tags: list[str] = field(default_factory=list)
     cosign_key: str | None = None
+    source: str = "curated"  # curated | biocontainers | site | user
+    sif_url: str | None = None  # ready-made SIF (https:// or oras://): no conversion on HPC
+    cvmfs_path: str | None = None  # SIF on CVMFS, used in place when mounted
 
     @property
     def repository(self) -> str:
@@ -76,7 +79,8 @@ class Tool:
 
     @property
     def pinned(self) -> bool:
-        return bool(self.digest)
+        """Exact version known: a digest, or an immutable BioContainers ``version--build`` tag."""
+        return bool(self.digest) or (self.source == "biocontainers" and "--" in self.tag)
 
     @property
     def cache_key(self) -> str:

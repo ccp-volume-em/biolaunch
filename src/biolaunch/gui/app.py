@@ -258,8 +258,22 @@ class MainWindow(QMainWindow):
     # Tools tab
     # ==================================================================
     def _build_tools_tab(self) -> QWidget:
+        page = QWidget()
+        pv = QVBoxLayout(page)
+        top = QHBoxLayout()
+        top.addWidget(QLabel("Curated tools, plus any you add."))
+        top.addStretch()
+        add_bc = QPushButton("Add from BioContainers…")
+        add_bc.setToolTip(
+            "Add one of thousands of bioinformatics command-line tools "
+            "(biocontainers.pro), e.g. samtools or cellpose"
+        )
+        add_bc.clicked.connect(self.add_biocontainer)
+        top.addWidget(add_bc)
+        pv.addLayout(top)
         outer = QScrollArea()
         outer.setWidgetResizable(True)
+        pv.addWidget(outer, 1)
         inner = QWidget()
         grid = QGridLayout(inner)
         grid.setSpacing(12)
@@ -281,6 +295,8 @@ class MainWindow(QMainWindow):
                     "required": "needs a GPU",
                 }[tool.gpu],
             ]
+            if tool.source == "biocontainers":
+                badges.append("BioContainers")
             if not tool.pinned:
                 badges.append("version not pinned")
             b = QLabel(" · ".join(badges))
@@ -300,7 +316,41 @@ class MainWindow(QMainWindow):
             grid.addWidget(card, i // 2, i % 2)
         grid.setRowStretch(len(self.catalog) // 2 + 1, 1)
         outer.setWidget(inner)
-        return outer
+        return page
+
+    def add_biocontainer(self) -> None:
+        from .. import biocontainers as bc
+
+        ref, ok = QInputDialog.getText(
+            self,
+            "Add from BioContainers",
+            "Tool name, optionally with an exact version\n"
+            "(e.g. samtools, or fastqc:0.12.1--hdfd78af_0):",
+        )
+        if not ok or not ref.strip():
+            return
+
+        def added(c):
+            if (
+                QMessageBox.question(
+                    self,
+                    "Add this tool?",
+                    f"{c.tool} {c.tag}\n\n{c.description[:300]}\n\nContainer: {c.docker}\n"
+                    "It is a command-line tool: it runs with 'No window (batch command)' or from "
+                    "JupyterLab.",
+                )
+                != QMessageBox.Yes
+            ):
+                return
+            bc.add_to_catalog(c)
+            self.catalog = load_catalog()
+            self.tabs.removeTab(0)
+            self.tabs.insertTab(0, self._build_tools_tab(), "Tools")
+            self.tabs.setCurrentIndex(0)
+
+        run_async(
+            lambda: bc.resolve(ref), added, lambda e: error_box(self, "BioContainers", str(e))
+        )
 
     def _same_as_last(self, tool: str) -> None:
         cfg = records.last_config(tool)
