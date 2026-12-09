@@ -1,0 +1,95 @@
+"""Session life cycle: status updates, the Stop button, failures, records and clean-up.
+
+Uses a fake engine whose "container" is a short Python process, so no real
+container engine is needed.
+"""
+
+import sys
+import threading
+import time
+from pathlib import Path
+
+from biolaunch import launcher, records
+from biolaunch.records import LaunchConfig
+from biolaunch.session import Session
+from biolaunch.spec import ContainerSpec, Plan
+
+
+class FakeRenderer:
+    kind = "apptainer"  # stop by terminating the process
+
+    def stop(self, name, grace=10):
+        return [sys.executable, "-c", "pass"]
+
+
+def make_session(tmp_path):
+    s = Session.create("demo", "headless", "apptainer", "ana", "ws1")
+    s.log = str(tmp_path / "s.log")
+    return s
+
+
+def plan_running(seconds: float, code: int = 0) -> Plan:
+    p = Plan()
+    p.add(
+        "app",
+        "start demo",
+        argv=[sys.executable, "-c", f"import time,sys; time.sleep({seconds}); sys.exit({code})"],
+        spec=ContainerSpec("bl-demo-app", "app", "quay.io/x/demo:1"),
+    )
+    p.add("cleanup", "tidy", argv=[sys.executable, "-c", "pass"])
+    return p
+
+
+def test_normal_run_records_and_cleans_up(tmp_path):
+    s = make_session(tmp_path)
+    work = tmp_path / "work"
+    work.mkdir()
+    rc = launcher.execute(plan_running(0.2), s, LaunchConfig("demo"), FakeRenderer(), work=work)
+    assert rc == 0
+    final = Session.load(s.id)
+    assert final.status == "stopped"
+    assert not Path(s.dir).exists()  # private folder with secrets removed
+    assert records.last_config("demo") is not None
+    assert list((work / "biolaunch-records").glob("*.yaml"))
+
+
+def test_stop_button_stops_gracefully(tmp_path):
+    s = make_session(tmp_path)
+    t = threading.Thread(
+        target=launcher.execute, args=(plan_running(60), s, LaunchConfig("demo"), FakeRenderer())
+    )
+    t.start()
+    for _ in range(100):
+        cur = Session.load(s.id)
+        if cur and cur.status == "running":
+            break
+        time.sleep(0.1)
+    launcher.request_stop(s)
+    t.join(30)
+    assert not t.is_alive()
+    final = Session.load(s.id)
+    assert final.status == "stopped" and "you" in final.message
+
+
+def test_failure_is_reported_in_plain_language(tmp_path):
+    s = make_session(tmp_path)
+    Path(s.log).write_text("Error: no space left on device\n")
+    rc = launcher.execute(plan_running(0, code=3), s, LaunchConfig("demo"), FakeRenderer())
+    assert rc == 3
+    final = Session.load(s.id)
+    assert final.status == "failed" and "full" in final.message
+
+
+def test_failed_preparation_still_cleans_up(tmp_path):
+    s = make_session(tmp_path)
+    p = Plan()
+
+    def boom():
+        raise RuntimeError("Cannot connect to the Docker daemon")
+
+    p.add("prepare", "check", fn=boom)
+    rc = launcher.execute(p, s, LaunchConfig("demo"), FakeRenderer())
+    assert rc != 0
+    final = Session.load(s.id)
+    assert final.status == "failed" and "isn't running" in final.message
+    assert not Path(s.dir).exists()

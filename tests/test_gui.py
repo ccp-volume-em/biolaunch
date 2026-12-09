@@ -1,0 +1,83 @@
+"""Desktop app smoke tests, run without a screen (Qt 'offscreen')."""
+
+import os
+
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+
+from helpers import LAPTOP_LINUX, host  # noqa: E402
+
+from biolaunch.binds import WORK_TARGET, Bind  # noqa: E402
+from biolaunch.catalog import Settings, load_catalog  # noqa: E402
+from biolaunch.records import LaunchConfig  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+
+@pytest.fixture
+def dialog_for(qapp, tmp_path, monkeypatch):
+    from biolaunch.gui.launch_dialog import LaunchDialog
+
+    home = tmp_path / "home"
+    (home / ".ssh").mkdir(parents=True)
+    (home / "results").mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    tool = load_catalog()["napari-clemreg-empanada"]
+
+    def make(binds):
+        cfg = LaunchConfig(
+            tool.name, binds=[*binds, Bind(str(home / "results"), WORK_TARGET, "rw", role="work")]
+        )
+        return LaunchDialog(tool, host(**LAPTOP_LINUX), Settings(), cfg), home
+
+    return make
+
+
+def test_safe_folders_can_launch(dialog_for, tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    d, _ = dialog_for([Bind(str(data))])
+    assert d.launch_btn.isEnabled()
+    assert not d.agree.isVisible()
+
+
+def test_risky_folder_needs_ticking_the_box(dialog_for):
+    d, home = dialog_for([])
+    d._add_row(Bind(str(home), "/data/home", "rw"))
+    d.check()
+    assert not d.launch_btn.isEnabled()
+    d.agree.setChecked(True)
+    assert d.launch_btn.isEnabled()
+
+
+def test_blocked_folder_can_never_launch(dialog_for, tmp_path):
+    d, _ = dialog_for([Bind(str(tmp_path / "missing"))])
+    d.agree.setChecked(True)
+    assert not d.launch_btn.isEnabled()
+
+
+def test_data_folders_default_to_read_only(dialog_for, tmp_path):
+    data = tmp_path / "data"
+    data.mkdir()
+    d, _ = dialog_for([])
+    d._add_row(Bind(str(data)))
+    assert {b.target: b.mode for b in d.binds()}["/data/data"] == "ro"
+
+
+def test_main_window_builds_without_a_container_engine(qapp, monkeypatch):
+    from biolaunch.gui import app as gui
+
+    monkeypatch.setattr(gui, "_detect_host", lambda: host())
+    w = gui.MainWindow()
+    try:
+        labels = [w.tabs.tabText(i) for i in range(w.tabs.count())]
+        assert labels[:4] == ["Tools", "Running", "Storage", "Setup check"]
+    finally:
+        w.quitting = True
+        w.timer.stop()
+        w.close()
