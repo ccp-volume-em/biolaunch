@@ -37,7 +37,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
  && echo "xpra versions available from xpra.org (${XPRA_CHANNEL}):" \
  && (apt-cache madison xpra xpra-html5 || true) \
  && apt-get install -y --no-install-recommends \
-        xpra xpra-html5 xvfb xauth x11-xserver-utils \
+        xpra xpra-server xpra-x11 xpra-codecs xpra-html5 xvfb xauth x11-xserver-utils \
         python3-pil python3-cairo python3-gi-cairo \
         fonts-dejavu-core fonts-liberation libgl1-mesa-dri mesa-utils \
  && xpra --version \

@@ -23,7 +23,7 @@ From: ubuntu:24.04
     printf 'Package: xpra*\nPin: version %s*\nPin-Priority: 1001\n\nPackage: xpra-html5\nPin: version *\nPin-Priority: 500\n' \
         "$XPRA_VERSION" > /etc/apt/preferences.d/xpra
     apt-get update
-    apt-get install -y --no-install-recommends xpra xpra-html5 xvfb xauth \
+    apt-get install -y --no-install-recommends xpra xpra-server xpra-x11 xpra-codecs xpra-html5 xvfb xauth \
         x11-xserver-utils python3-pil python3-cairo python3-gi-cairo \
         fonts-dejavu-core fonts-liberation libgl1-mesa-dri mesa-utils
     apt-get purge -y wget gnupg && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
