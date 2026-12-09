@@ -1,0 +1,33 @@
+# Apptainer recipe for the shared display sidecar (HPC sites without Docker).
+#   apptainer build biolaunch-display.sif images/display/display.def
+# then set `display_sif: /path/to/biolaunch-display.sif` in /etc/biolaunch/site.yaml.
+#
+# Alternatively convert the OCI image you already publish (keeps one source of truth):
+#   apptainer build biolaunch-display.sif docker://<registry>/biolaunch-display:<tag>
+Bootstrap: docker
+From: ubuntu:24.04
+
+%files
+    biolaunch-display /usr/local/bin/biolaunch-display
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    echo 'Acquire::Retries "8";' > /etc/apt/apt.conf.d/80-retries
+    apt-get update && apt-get install -y --no-install-recommends ca-certificates wget gnupg
+    wget -q --tries=8 --retry-connrefused --waitretry=10 -O /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc
+    . /etc/os-release
+    wget -q --tries=8 --retry-connrefused --waitretry=10 -O /etc/apt/sources.list.d/xpra.sources \
+        "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra-lts.sources"
+    # Keep in step with XPRA_VERSION in the Dockerfile.
+    XPRA_VERSION=7.0
+    printf 'Package: xpra*\nPin: version %s*\nPin-Priority: 1001\n\nPackage: xpra-html5\nPin: version *\nPin-Priority: 500\n' \
+        "$XPRA_VERSION" > /etc/apt/preferences.d/xpra
+    apt-get update
+    apt-get install -y --no-install-recommends xpra xpra-server xpra-x11 xpra-codecs xpra-html5 xvfb xauth \
+        x11-xserver-utils python3-pil python3-cairo python3-gi-cairo \
+        fonts-dejavu-core fonts-liberation libgl1-mesa-dri mesa-utils
+    apt-get purge -y wget gnupg && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+    chmod 0755 /usr/local/bin/biolaunch-display
+
+%runscript
+    exec /usr/local/bin/biolaunch-display "$@"

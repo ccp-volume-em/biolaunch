@@ -1,0 +1,6 @@
+# /etc/sudoers.d/biolaunch: lets members of biolaunch-admins run ONLY
+# `biolaunch admin ...` as root (no other root access).
+# Install with:  sudo install -m 0440 examples/sudoers-biolaunch /etc/sudoers.d/biolaunch
+# Check with:    sudo visudo -cf /etc/sudoers.d/biolaunch
+# Adjust the path if biolaunch is installed elsewhere (`command -v biolaunch`).
+%biolaunch-admins ALL=(root) NOPASSWD: /usr/local/bin/biolaunch admin *

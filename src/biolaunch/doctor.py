@@ -1,0 +1,352 @@
+"""Setup checks: is this computer ready, and if not, exactly what to do.
+
+Used by ``biolaunch doctor`` and the desktop app's *Setup check* tab. Each
+problem comes with plain-language steps. Problems that need administrator
+rights are collected into a ready-to-send request for the IT team.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import os
+import shutil
+import subprocess
+import urllib.error
+import urllib.request
+import webbrowser
+from dataclasses import dataclass
+
+from . import engine, paths, storage
+from .catalog import Settings, Tool, user_settings_file
+from .detect import HostFacts, hidden_window, run_probe
+
+INSTALL = {
+    "windows": (
+        "Install Podman Desktop (free) from https://podman-desktop.io/downloads, open it once and "
+        "follow its set-up (it creates the Podman 'machine'). It needs Windows Subsystem for "
+        "Linux (WSL 2), which needs administrator rights the first time: if you can't install, "
+        "send IT the request below. Docker Desktop also works if your institute has a licence."
+    ),
+    "darwin": (
+        "Install Podman Desktop (free) from https://podman-desktop.io/downloads (or via your "
+        "institute's Self Service app), open it once and follow its set-up. Docker Desktop also "
+        "works if your institute has a licence."
+    ),
+    "linux": (
+        "Ask IT to install Podman (package `podman`, plus `uidmap`) and to add your user to "
+        "/etc/subuid and /etc/subgid. No administrator? Apptainer can be installed into your own "
+        'account: see the Getting started guide ("Linux without administrator rights").'
+    ),
+}
+
+
+@dataclass
+class Check:
+    """One check and its result."""
+
+    name: str
+    status: str  # ok | info | warn | fail
+    summary: str
+    fix: str = ""
+    needs_admin: bool = False
+    it_request: str = ""  # sentence for the IT request, when needs_admin
+
+
+def _registry_reachable(host: str = "quay.io") -> bool | None:
+    try:
+        urllib.request.urlopen(f"https://{host}/v2/", timeout=8)  # noqa: S310
+        return True
+    except urllib.error.HTTPError:
+        return True  # 401 means we reached it
+    except (urllib.error.URLError, OSError):
+        return False
+
+
+def run_checks(
+    facts: HostFacts, settings: Settings, tools: list[Tool] | None = None, network: bool = True
+) -> list[Check]:
+    """Run every check for this computer."""
+    out: list[Check] = []
+    add = out.append
+    rts = facts.runtimes
+    osn = facts.os
+
+    # 1. engine --------------------------------------------------------------
+    if not rts:
+        add(
+            Check(
+                "Container engine",
+                "fail",
+                "No container engine is installed.",
+                INSTALL.get(osn, INSTALL["linux"]),
+                needs_admin=True,
+                it_request={
+                    "windows": "install Podman Desktop and enable WSL 2 "
+                    "(`wsl --install --no-distribution`, then restart)",
+                    "darwin": "install Podman Desktop (podman-desktop.io)",
+                    "linux": "install podman and uidmap, and add subuid/subgid "
+                    "ranges for my account",
+                }.get(osn, "install Podman"),
+            )
+        )
+    for name, rt in rts.items():
+        if rt.usable:
+            kind = (
+                "rootless"
+                if rt.rootless
+                else ("in a virtual machine" if rt.desktop_vm else "rootful")
+            )
+            add(
+                Check(
+                    f"{name.capitalize()} engine", "ok", f"{name} {rt.version} is running ({kind})."
+                )
+            )
+        else:
+            act = engine.plan_start(rt)
+            if act.can_start and settings.engine_autostart:
+                add(
+                    Check(
+                        f"{name.capitalize()} engine",
+                        "info",
+                        f"{name} is installed but not running; biolaunch will {act.how} "
+                        "when you launch a tool.",
+                    )
+                )
+            else:
+                add(
+                    Check(
+                        f"{name.capitalize()} engine",
+                        "fail",
+                        f"{name} isn't working.",
+                        act.advice,
+                        needs_admin=act.needs_admin,
+                        it_request=f"make {name} work for my account: {act.advice}",
+                    )
+                )
+        for note in rt.notes:
+            if "rootful Docker" in note:
+                add(
+                    Check(
+                        "Docker access",
+                        "warn",
+                        "Docker runs as administrator here.",
+                        "On a shared computer this lets any Docker user control the whole "
+                        "machine. Ask IT about rootless Podman.",
+                    )
+                )
+        if rt.desktop_vm and rt.vm_memory:
+            need = max([t.min_memory_gb for t in tools or []] or [4]) * 1e9
+            if rt.vm_memory < need:
+                add(
+                    Check(
+                        "Engine memory",
+                        "warn",
+                        f"The container engine may use only {paths.human_bytes(rt.vm_memory)}"
+                        " of memory, which is too little for big volumes.",
+                        "Podman Desktop: Settings → Resources → edit the machine's memory. "
+                        "Docker Desktop: Settings → Resources → Memory limit.",
+                    )
+                )
+    if osn == "linux" and "podman" in rts and not rts["podman"].usable:
+        user = facts.user
+        has = False
+        with contextlib.suppress(OSError):
+            has = any(line.split(":")[0] == user for line in open("/etc/subuid"))  # noqa: SIM115
+        if not has:
+            add(
+                Check(
+                    "Rootless Podman",
+                    "fail",
+                    "Your account has no subuid/subgid range.",
+                    "Rootless Podman needs one. Send IT the request below.",
+                    True,
+                    f"run `usermod --add-subuids 100000-165535 --add-subgids 100000-165535 {user}`",
+                )
+            )
+    if osn == "windows":
+        wsl = run_probe(["wsl", "--status"], 15)
+        if wsl is None:
+            add(
+                Check(
+                    "WSL 2",
+                    "fail",
+                    "Windows Subsystem for Linux isn't set up.",
+                    "It needs administrator rights once. Send IT the request below.",
+                    True,
+                    "enable WSL 2: run `wsl --install --no-distribution` as administrator and "
+                    "restart",
+                )
+            )
+        else:
+            add(Check("WSL 2", "ok", "Windows Subsystem for Linux is available."))
+
+    # 2. architecture --------------------------------------------------------
+    if facts.arch == "arm64" and any("linux/arm64" not in t.platforms for t in tools or []):
+        add(
+            Check(
+                "Processor type",
+                "warn",
+                "This is an ARM computer (e.g. Apple Silicon); some tools are built only "
+                "for Intel/AMD processors.",
+                "They run under emulation, more slowly. Turn on Rosetta in Podman Desktop "
+                "(Settings → Preferences) or Docker Desktop (Settings → General). NVIDIA GPU "
+                "features are never available on a Mac.",
+            )
+        )
+
+    # 3. GPU -----------------------------------------------------------------
+    if facts.nvidia_gpu:
+        if any(r.gpu_runtime for r in rts.values()):
+            add(Check("GPU", "ok", "NVIDIA GPU found and the container engine can use it."))
+        else:
+            add(
+                Check(
+                    "GPU",
+                    "warn",
+                    "NVIDIA GPU found, but containers can't use it yet.",
+                    "Ask IT to install the NVIDIA Container Toolkit (and run "
+                    "`nvidia-ctk cdi generate` for Podman).",
+                    True,
+                    "install the NVIDIA Container Toolkit so containers can use the GPU",
+                )
+            )
+    else:
+        add(
+            Check(
+                "GPU",
+                "info",
+                "No NVIDIA GPU: tools run on the processor (deep-learning "
+                "features will be slow or unavailable).",
+            )
+        )
+
+    # 4. display -----------------------------------------------------------
+    if facts.display_local:
+        add(Check("Display", "ok", "Windows can open directly on this screen (X11)."))
+    else:
+        add(
+            Check(
+                "Display", "info", "Tools will open in your web browser (no extra software needed)."
+            )
+        )
+    if not facts.host_xpra:
+        add(
+            Check(
+                "Xpra client (optional)",
+                "info",
+                "Not installed. It's only needed if you prefer tools in their own windows "
+                "instead of a browser tab.",
+                "Install from https://xpra.org if wanted.",
+            )
+        )
+    try:
+        webbrowser.get()
+        add(Check("Web browser", "ok", "A web browser is available."))
+    except webbrowser.Error:
+        if not facts.remote:
+            add(Check("Web browser", "warn", "No web browser found to open tools in."))
+
+    # 5. display image -------------------------------------------------------
+    for name, rt in rts.items():
+        if name == "apptainer":
+            if settings.display_sif and os.path.exists(settings.display_sif):
+                add(Check("Display image", "ok", "The shared display image (SIF) is installed."))
+            else:
+                add(
+                    Check(
+                        "Display image",
+                        "warn",
+                        "No display SIF configured: GUI tools can "
+                        "only run headless or via X11 with Apptainer.",
+                        "Administrators: set display_sif in /etc/biolaunch/site.yaml.",
+                    )
+                )
+        elif rt.usable:
+            r = subprocess.run(
+                [rt.path, "image", "inspect", settings.display_image],
+                capture_output=True,
+                **hidden_window(),
+            )
+            if r.returncode == 0:
+                add(Check("Display image", "ok", f"{settings.display_image} is installed."))
+            else:
+                add(
+                    Check(
+                        "Display image",
+                        "info",
+                        f"{settings.display_image} isn't downloaded "
+                        "yet; it is fetched (or built) the first time you open a tool.",
+                    )
+                )
+
+    # 6. disk ---------------------------------------------------------------
+    rep = storage.report(settings)
+    for w in rep.warnings:
+        add(
+            Check(
+                "Disk space",
+                "fail" if w.level == "critical" else "warn",
+                w.message,
+                "Open the Storage tab, or run `biolaunch storage --clean`.",
+            )
+        )
+    if not rep.warnings:
+        free = rep.free.get("biolaunch data", (0, 0))[0]
+        add(Check("Disk space", "ok", f"{paths.human_bytes(free)} free for containers and data."))
+
+    # 7. network -------------------------------------------------------------
+    if network:
+        ok = _registry_reachable()
+        if ok is False:
+            add(
+                Check(
+                    "Network",
+                    "warn",
+                    "Can't reach quay.io, where the tools are downloaded from.",
+                    "On an institute network a proxy may be needed: set it in Podman/Docker "
+                    "Desktop → Settings → Proxy, and in the HTTPS_PROXY environment variable. "
+                    "Ask IT for the proxy address.",
+                    True,
+                    "allow HTTPS access to quay.io and ghcr.io (container registries)",
+                )
+            )
+        elif ok:
+            add(Check("Network", "ok", "The tool registry (quay.io) is reachable."))
+
+    # 8. where things are ------------------------------------------------------
+    add(
+        Check(
+            "Settings",
+            "info",
+            f"Your settings: {user_settings_file()}. Launch history and logs: {paths.state_dir()}.",
+        )
+    )
+    return out
+
+
+def it_request(checks: list[Check], facts: HostFacts) -> str:
+    """A polite, specific request to send to the IT team, or ``""`` if none is needed."""
+    items = [c.it_request for c in checks if c.needs_admin and c.it_request]
+    if not items:
+        return ""
+    lines = "\n".join(f"  {i}. {item}" for i, item in enumerate(dict.fromkeys(items), 1))
+    return (
+        "Subject: Software set-up request: container engine for image analysis\n\n"
+        "Hello,\n\n"
+        "I need to run curated image-analysis tools (napari, Fiji, ilastik…) packaged as "
+        "containers, using the open-source launcher biolaunch. On my computer "
+        f"({facts.hostname}, {facts.os}, user {facts.user}) this needs, once, with "
+        "administrator rights:\n\n"
+        f"{lines}\n\n"
+        "Day-to-day use needs no administrator rights: the containers run as my own user, "
+        "without extra privileges, and only see the folders I choose.\n\n"
+        "Thank you!"
+    )
+
+
+def install_hint(osn: str) -> str:
+    return INSTALL.get(osn, INSTALL["linux"])
+
+
+def has_command(name: str) -> bool:
+    return shutil.which(name) is not None

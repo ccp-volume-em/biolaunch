@@ -23,8 +23,9 @@ updates:
     commit-message:
       prefix: build
 
+  # Base images of the shared display sidecar and the in-house tool images.
   - package-ecosystem: docker
-    directory: /
+    directories: ["/images/*"]
     schedule:
       interval: monthly
     commit-message:

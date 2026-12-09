@@ -1,0 +1,77 @@
+# Builds the container images and, when enabled, publishes them to
+# quay.io/ccp-volume-em in both formats biolaunch (and Nextflow/nf-core) use:
+#   OCI image:      quay.io/ccp-volume-em/<name>:<version>--<build>
+#   Apptainer SIF:  oras://quay.io/ccp-volume-em/<name>-sif:<version>--<build>
+#
+# Publishing is off until the repository variable PUBLISH_IMAGES is "true", and
+# needs a quay.io robot account with write access (secrets QUAY_ROBOT_USER and
+# QUAY_ROBOT_TOKEN). On a free quay.io plan, create each repository as PUBLIC in
+# the quay.io web interface first: a repository created by a push is private, and
+# the free plan has no private repositories. See docs/interoperability.md.
+name: Images
+
+on:
+  pull_request:
+    paths: ["images/**", ".github/workflows/images.yml"]
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number (bump to republish the same software version)"
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD: ${{ inputs.build || '0' }}
+      PUBLISH: ${{ github.event_name == 'workflow_dispatch' && vars.PUBLISH_IMAGES == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to quay.io
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_ROBOT_USER }}
+          password: ${{ secrets.QUAY_ROBOT_TOKEN }}
+      - name: Refuse to overwrite a published tag (tags are immutable)
+        if: env.PUBLISH == 'true'
+        working-directory: images
+        run: |
+          for ref in $(docker buildx bake --print 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(' '.join(t for x in d['target'].values() for t in x.get('tags', []) if t.startswith('quay.io')))"); do
+            if docker buildx imagetools inspect "$ref" >/dev/null 2>&1; then
+              echo "::error::$ref already exists; bump the build number or the software version"; exit 1
+            fi
+          done
+      - name: Build (and push)
+        working-directory: images
+        run: docker buildx bake ${{ env.PUBLISH == 'true' && '--push' || '--load display' }}
+      - name: Test the display image
+        if: env.PUBLISH != 'true'
+        run: docker run --rm --entrypoint xpra localhost/biolaunch-display:latest --version
+
+  sif:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && vars.PUBLISH_IMAGES == 'true'
+    runs-on: ubuntu-latest
+    env:
+      BUILD: ${{ inputs.build || '0' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: eWaterCycle/setup-apptainer@v2
+      - name: Convert once, publish the SIF next to the OCI image
+        env:
+          APPTAINER_DOCKER_USERNAME: ${{ secrets.QUAY_ROBOT_USER }}
+          APPTAINER_DOCKER_PASSWORD: ${{ secrets.QUAY_ROBOT_TOKEN }}
+        run: |
+          echo "${{ secrets.QUAY_ROBOT_TOKEN }}" | apptainer registry login -u "${{ secrets.QUAY_ROBOT_USER }}" --password-stdin oras://quay.io
+          cd images
+          for ref in $(docker buildx bake --print 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(' '.join(t for x in d['target'].values() for t in x.get('tags', []) if t.startswith('quay.io')))"); do
+            repo=${ref%:*}; tag=${ref##*:}
+            apptainer build --force image.sif "docker://$ref"
+            apptainer push image.sif "oras://${repo}-sif:${tag}"
+          done

@@ -1,0 +1,78 @@
+# Curated bioimage-analysis tools.
+#
+# Images are used UNMODIFIED: the display stack (Xvfb + Xpra) lives in one shared
+# sidecar image and the Jupyter add-on is installed once per image digest into a
+# bind-mounted directory, so no tool image is ever rebuilt for a deployment mode.
+#
+# PIN EVERY IMAGE BEFORE PRODUCTION:  `biolaunch pin <tool>` (or
+#   skopeo inspect docker://<image> | jq -r .Digest) and put the result in `digest:`.
+#
+# Site admins can add/override tools in /etc/biolaunch/catalog.yaml.
+
+tools:
+  napari-clemreg-empanada:
+    title: "napari + CLEM-Reg + Empanada"
+    description: >
+      napari 0.4.18 with CLEM-Reg 0.2.1 (point-cloud CLEM registration) and
+      empanada-napari 1.2 (deep-learning panoptic segmentation of 2D/3D EM).
+    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest
+    digest: null
+    gui: qt
+    command: null            # image default starts napari
+    python: /opt/Python-3.9.21/python   # per RFI docs; 'auto' probes the image instead
+    jupyter: addon
+    gpu: recommended         # plugins' segmentation needs NVIDIA; napari itself does not
+    network: true            # empanada downloads model weights on first use
+    shm_size: 4g
+    min_memory_gb: 16
+    docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/napari
+    tags: [napari, em, clem, segmentation]
+
+  fiji-mobie:
+    title: "Fiji + MoBIE"
+    description: Fiji 2.16.1 with the MoBIE multimodal big-image browser.
+    image: quay.io/rosalindfranklininstitute/fiji-mobie:latest
+    gui: java
+    gpu: none
+    network: true            # MoBIE streams remote OME-Zarr projects
+    jupyter: "no"
+    docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/
+    tags: [fiji, imagej, mobie]
+
+  imod:
+    title: "IMOD (CUDA 12)"
+    description: IMOD 5.1.2 tomography reconstruction and modelling.
+    image: quay.io/rosalindfranklininstitute/imod-container:latest
+    gui: x11
+    command: ["3dmod"]
+    gpu: recommended
+    jupyter: "no"
+    tags: [tomography, cryo-et]
+
+  mib2:
+    title: "Microscopy Image Browser 2"
+    image: quay.io/rosalindfranklininstitute/mib-container:latest
+    gui: x11
+    gpu: recommended
+    jupyter: "no"
+    readonly_rootfs: false   # MATLAB runtime unpacks into its install tree
+    tags: [segmentation]
+
+  volume-segmantics:
+    title: "Volume Segmantics"
+    description: 2D U-Net training/prediction for 3D volumes (command line).
+    image: quay.io/rosalindfranklininstitute/volume-segmantics:latest
+    gui: none
+    gpu: required
+    jupyter: addon
+    shm_size: 16g            # replaces the upstream '--ipc=host' recommendation
+    min_memory_gb: 16
+    tags: [deep-learning, segmentation]
+
+  ilastik:
+    title: "ilastik 1.4.2"
+    image: quay.io/ccp-volume-em/ilastik:1.4.2-gpu
+    gui: qt
+    gpu: recommended
+    jupyter: "no"
+    tags: [pixel-classification]

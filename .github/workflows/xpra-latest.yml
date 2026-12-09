@@ -1,0 +1,43 @@
+# Early warning for new Xpra releases. The display image locks Xpra to one series
+# (XPRA_VERSION in images/display/Dockerfile), so a new Xpra never breaks it
+# unannounced. This weekly check builds the display with the NEWEST Xpra from
+# xpra.org instead, and runs the real-container tests. If it fails, the next Xpra
+# needs work before XPRA_VERSION is raised. It never blocks pull requests.
+name: Newest Xpra
+
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [lts, stable]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Qt's system libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libgl1
+      - run: python -m pip install ".[test]"
+      - name: Build the display with the newest Xpra (${{ matrix.channel }})
+        run: >
+          docker build -t localhost/biolaunch-display:newest
+          --build-arg XPRA_CHANNEL=${{ matrix.channel }} --build-arg XPRA_VERSION=
+          images/display
+      - name: Which Xpra is in the display image
+        run: docker run --rm --entrypoint xpra localhost/biolaunch-display:newest --version
+      - name: Run the engine tests
+        env:
+          BIOLAUNCH_TEST_ENGINE: docker
+          BIOLAUNCH_TEST_DISPLAY_IMAGE: localhost/biolaunch-display:newest
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -v -m engine

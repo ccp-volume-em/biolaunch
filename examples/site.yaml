@@ -1,0 +1,22 @@
+# Example /etc/biolaunch/site.yaml for a shared HPC cluster.
+runtime: apptainer
+mode: auto
+allowed_modes: [xpra-html5, xpra-seamless, jupyter, headless]  # no direct X11 on nodes
+display_sif: /apps/biolaunch/sif/biolaunch-display_6.sif
+sif_store: /apps/biolaunch/sif          # read-only for users: one converted copy per image
+addons_dir: /apps/biolaunch/addons      # pre-built Jupyter add-ons per image
+apptainer_cachedir: /scratch/apptainer-cache
+registry_dir: /run/biolaunch/sessions   # node-local session registry (mode 1733)
+ssh_jump_host: login.cluster.example.org
+require_pinned: true                    # only exact, digest-pinned images
+allow_public: false                     # never listen beyond 127.0.0.1
+min_free_gb: 20
+blocked_paths: [/apps, /etc/slurm]
+sensitive_paths: [/shared/clinical]     # sharing needs explicit agreement
+locked: [allowed_modes, allow_public, require_pinned, display_sif, blocked_paths]
+
+# Shared lab workstation instead:
+#   runtime: podman                     # rootless; don't use the docker group
+#   memory: 64g                         # default limit per container
+#   cpus: "8"
+#   display_image: ghcr.io/ccp-volume-em/biolaunch-display@sha256:...

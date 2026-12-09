@@ -14,10 +14,10 @@ AI assistants follow the same rules, summarised in [AGENTS.md](../AGENTS.md).
 | Folder | What goes there |
 | --- | --- |
 | `src/<package>/` | Reusable Python code that others run: the analysis, as plain functions, with thin interfaces (CLI, napari) on top |
-| `fiji/` | Reusable Fiji scripts (Script Parameters; Groovy by default) |
-| `notebooks/` | The project's own analysis: exploring data, choosing parameters, making figures. Uses the code above; outputs are stripped on commit |
-| `examples/` | How to run the code: parameter files, and `make_example_data.py`, which writes a test volume for both Python (OME-Zarr) and Fiji (TIFF) |
-| `tests/` | Tests of the project's code, Python and Fiji |
+| `examples/` | Example site settings, HPC job script, admin sudo rule and catalogue additions |
+| `images/` | Container recipes: the shared display sidecar and the layered in-house tool images |
+| `packaging/` | Installer recipes for Windows, macOS and Linux |
+| `tests/` | Tests of the project's code |
 | `tests/repository/` | The template's checks on the repository itself. Kept up to date by `update-from-template`; don't edit |
 | `.github/` | How to contribute and review, the checks that run on GitHub, and scripts that maintain the repository (`tools/`), not analysis |
 | `docs/` | The documentation site, if the project has one, and the decision log (`decisions.md`) |
@@ -51,8 +51,8 @@ New to git? Try [Software Carpentry's git lesson](https://swcarpentry.github.io/
 ## One-time setup
 
 ```bash
-git clone https://github.com/ccp-volume-em/vem-project.git
-cd vem-project
+git clone https://github.com/ccp-volume-em/biolaunch.git
+cd biolaunch
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 python -c "import sys; print(sys.prefix)"   # should end in .venv
@@ -60,13 +60,6 @@ python -m pip install -e ".[dev]"
 pre-commit install                     # checks each commit; blocks commits on main
 pytest                                 # everything should pass
 ```
-
-<!-- template-example:start -->
-> **Example address:** `ccp-volume-em/vem-project` is a made-up example
-> project, so links and commands that use it don't work here. When you
-> create your own project from the template, setup (the `start-project`
-> skill) fills in your project's address automatically.
-<!-- template-example:end -->
 
 ## Making a change
 
@@ -96,7 +89,7 @@ pytest                         # tests pass?
 ruff check . && ruff format .  # code tidy?
 git status                     # what changed?
 git diff                       # look at the changes
-git add src/vem_project/io.py tests/test_io_and_cli.py   # stage files by name
+git add src/biolaunch/binds.py tests/test_binds.py   # stage files by name
 git commit
 ```
 
@@ -186,18 +179,6 @@ git push origin --delete 12-ome-tiff-reader     # on GitHub, unless already gone
 If `git branch -d` refuses, the PR may have been squash-merged: check on
 GitHub that it really is merged, then use `-D`. Never delete a branch whose
 PR is still open, or that has work not in `main`, without asking its owner.
-
-## Fiji scripts
-
-Fiji work is written with Script Parameters, in `fiji/`, in Groovy unless
-there's a reason for another language (e.g. an ImageJ macro):
-Fiji builds the dialog from the `#@` lines, and the same script runs headless
-on a cluster. See [fiji/README.md](../fiji/README.md). Run the Fiji tests
-locally before opening a PR that changes a script (CI has no Fiji):
-
-```bash
-FIJI=/path/to/Fiji.app/fiji pytest -m fiji
-```
 
 ## Tests
 
