@@ -7,7 +7,11 @@ title: "biolaunch"
 abstract: "A safe, beginner-friendly launcher for curated bioimage-analysis containers (napari, Fiji, ilastik and others), with their graphical interfaces, on laptops, workstations, HPC clusters and the cloud. It records exactly which container versions and folders were used, so analyses can be repeated."
 type: software
 authors:
-  - name: "biolaunch contributors"
+  - family-names: "Jones"
+    given-names: "Martin L."
+    email: "martin.l.jones@gmail.com"
+    affiliation: "The Francis Crick Institute"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # add your ORCID iD
 version: "0.0.0"
 license: BSD-3-Clause
 repository-code: "https://github.com/ccp-volume-em/biolaunch"

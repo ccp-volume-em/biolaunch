@@ -12,7 +12,7 @@ readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "biolaunch contributors" }]
+authors = [{ name = "Martin L. Jones", email = "martin.l.jones@gmail.com" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Science/Research",

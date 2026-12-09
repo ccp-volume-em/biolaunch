@@ -20,7 +20,7 @@ session. People are welcome to read it too: it's the short version of
 - **Data:** the tools read volume EM / CLEM data from folders the user chooses. This
   project never processes or stores data itself. Never commit data or screenshots
   containing real data.
-- **Maintainers:** to be filled in by the project owners.
+- **Maintainers:** Martin Jones ([@martlj](https://github.com/martlj)), The Francis Crick Institute.
 
 ## Who you're working with
 
