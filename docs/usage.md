@@ -167,6 +167,8 @@ biolaunch open SESSION          # reopen in the browser
 biolaunch history / favourites [add NAME | remove NAME]
 biolaunch storage [--clean [ITEM …]]
 biolaunch engine status|start|stop
+biolaunch biocontainers search|info|add TOOL[:VERSION--BUILD]
+biolaunch export nextflow [TOOL …] -o biolaunch.config
 ```
 
 ## On an HPC cluster

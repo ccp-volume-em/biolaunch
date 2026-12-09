@@ -118,6 +118,28 @@ their own words, and record who decided.*
 - **Why:** admins must be able to stop anyone's session, without users being able to
   see or stop each other's.
 
+### Align with BioContainers; publish to quay.io/ccp-volume-em
+
+- **Decision:** follow BioContainers conventions (quay.io, immutable
+  `<version>--<build>` tags, its metadata labels, a ready-made SIF for every image)
+  and use BioContainers images directly. Publish our images to the existing
+  CCP-volumeEM quay.io organisation as public repositories, on the free plan.
+- **Why:** one set of images for the app, HPC, Galaxy and Nextflow/nf-core; no
+  conversions on clusters with CVMFS; the community already knows the conventions.
+  quay.io charges only for private repositories.
+- **Alternatives considered:** GitHub Container Registry (fine, but nf-core and
+  BioContainers use quay.io); Docker Hub (pull rate limits).
+- **Effect on results:** none; exact versions are easier to cite.
+
+### Nextflow for multi-tool pipelines (stretch goal)
+
+- **Decision:** build pipeline support on Nextflow, starting from a configuration
+  export that reuses biolaunch's containers and safety settings.
+- **Why:** Nextflow and nf-core are the most widely used workflow system in
+  bioinformatics; they run the same images on laptops, HPC and cloud.
+- **Alternatives considered:** Snakemake, Galaxy, CWL (all could consume the same
+  images later).
+
 ### Two extra top-level folders: `images/` and `packaging/`
 
 - **Decision:** container recipes live in `images/` and installer recipes in

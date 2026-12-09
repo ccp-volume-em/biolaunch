@@ -32,6 +32,13 @@ Development (tests, CI and developer docs).
   (`base → napari → napari-torch → plugin`).
 - Installers: per-user Windows setup (no admin rights), macOS disk image, Linux
   AppImage, and a one-line installer for Linux and HPC.
+- BioContainers: search and add tools (`biolaunch biocontainers`, or **Add from
+  BioContainers…**). On HPC, ready-made Apptainer images are used from CVMFS or
+  downloaded, instead of converted.
+- `biolaunch export nextflow`: the catalogue as a Nextflow configuration (same
+  containers, versions and safety settings).
+- Images carry BioContainers metadata labels and use immutable `<version>--<build>`
+  tags. An *Images* workflow publishes OCI images and SIFs to quay.io.
 - Guides: getting started for each OS and for managed laptops, usage,
   troubleshooting, administrator guide, and design.
 

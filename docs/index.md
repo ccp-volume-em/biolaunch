@@ -14,6 +14,8 @@ it can be repeated.
 - **[Troubleshooting](troubleshooting.md):** full disks, missing folders,
   permissions, proxies, GPUs, stuck sessions.
 - **[Administrator guide](admin.md):** site policy, HPC set-up, administrator mode.
+- **[Interoperability](interoperability.md):** BioContainers, publishing on quay.io,
+  and Nextflow pipelines.
 - **[Design](design.md):** architecture, security model and layer reuse.
 - **[Decisions](decisions.md):** the choices behind the defaults, and why.
 - **[API reference](reference.md)** and **[Development](development.md)**.

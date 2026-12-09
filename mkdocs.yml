@@ -13,6 +13,7 @@ nav:
   - Using biolaunch: usage.md
   - Troubleshooting: troubleshooting.md
   - Administrator guide: admin.md
+  - Interoperability: interoperability.md
   - Design: design.md
   - API reference: reference.md
   - Decisions: decisions.md

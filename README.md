@@ -83,7 +83,8 @@ For questions about the image-analysis tools themselves, use the
 [image.sc forum](https://forum.image.sc/).
 
 Administrators: see the [admin guide](docs/admin.md) for site policy, HPC set-up and
-administrator mode.
+administrator mode. [Interoperability](docs/interoperability.md) covers BioContainers,
+publishing images on quay.io, and Nextflow pipelines.
 
 ## Contributing
 
