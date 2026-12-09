@@ -44,4 +44,14 @@ Development (tests, CI and developer docs).
 - If the virtual display can't start, biolaunch says so at once (instead of after a
   minute) and shows the last lines of Xpra's own log, ready to send to IT.
 
+### Fixed
+
+- The display image works with Xpra 7.0, now xpra.org's long-term-support version,
+  and is locked to the 7.0 series so a new Xpra can't break it unannounced.
+
+### Development
+
+- Weekly *Newest Xpra* check: builds the display with the newest Xpra and runs the
+  real-container tests, as early warning before moving to a new Xpra series.
+
 [Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main

@@ -11,8 +11,9 @@ What's left to do, most important first. Finished work moves to
       `readonly_rootfs: false` for tools that need it.
 - [ ] Pin every catalogue image to a digest (`biolaunch pin`), then turn on
       `require_pinned` in the example site policy.
-- [ ] Build the display image with Xpra 6 (xpra.org LTS) in CI, and run the `engine`
-      tests there (Docker and Podman).
+- [ ] Run the `engine` tests with Podman as well as Docker in CI. *(Docker done: the
+      display image is built with Xpra 7.0 LTS and tested on every PR; a weekly
+      check tests the newest Xpra.)*
 - [ ] Publish the display image to a registry (immutable version tags), and make it
       the default `display_image`.
 - [ ] Code-sign the Windows installer, and sign and notarise the macOS app.

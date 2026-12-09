@@ -41,6 +41,7 @@ fail() {
 
 XPRA_VERSION=""
 PER_SOCKET_AUTH=no
+DBUS_OFF=""
 if [ "$BL_BACKEND" = xpra ]; then
     command -v xpra >/dev/null 2>&1 || fail "xpra is not installed in the display image" 2
     # first line that looks like "xpra v7.0-r0" / "xpra 3.1.5"; other output (warnings)
@@ -52,6 +53,9 @@ if [ "$BL_BACKEND" = xpra ]; then
     # options. An unrecognised version is assumed modern: the image installs
     # xpra.org's LTS build.
     if [ -n "$major" ] && [ "$major" -lt 4 ]; then PER_SOCKET_AUTH=no; else PER_SOCKET_AUTH=yes; fi
+    # Turn off D-Bus forwarding: xpra >= 6 has --dbus (7.0 removed --dbus-proxy);
+    # older versions only have --dbus-proxy.
+    if [ -n "$major" ] && [ "$major" -lt 6 ]; then DBUS_OFF=--dbus-proxy=no; else DBUS_OFF=--dbus=no; fi
 fi
 
 display_in_use() {
@@ -105,11 +109,11 @@ while :; do
         set -- start "$D" --daemon=no --xvfb="$XVFB" \
             --mdns=no --pulseaudio=no --speaker=off --microphone=off --webcam=no \
             --printing=no --file-transfer=no --open-files=no --open-url=no \
-            --notifications=no --dbus-proxy=no --start-new-commands=no \
+            --notifications=no "$DBUS_OFF" --start-new-commands=no \
             --exit-with-children=no --sharing=no --clipboard=yes --html="$BL_HTML" \
             --socket-dirs="$BL_STATE/xpra" --log-dir="$BL_STATE" --log-file=xpra.log
         if [ "$PER_SOCKET_AUTH" = yes ]; then
-            # per-socket auth options (xpra >= 4, including xpra.org LTS/stable)
+            # per-socket auth options (xpra >= 4, including xpra.org's builds)
             set -- "$@" --dbus-launch= --lock=yes
             UNIX_AUTH=",auth=peercred"; TCP_AUTH=",auth=file,filename=${BL_PASSWORD_FILE:-}"
         else

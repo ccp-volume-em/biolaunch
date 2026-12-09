@@ -97,6 +97,12 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
   security feature.
 - On HPC or another computer over SSH: run the printed `ssh -N -L …` command **on
   your own computer** first, and keep it open.
+- **"The virtual display didn't start"**: biolaunch shows the last lines of the
+  display's own log under the message. Run `biolaunch doctor` to check the display
+  image is installed. If it is, send those lines to your administrator, or open an
+  issue. A line like *no such option* means the display image has a newer Xpra than
+  this version of biolaunch supports: ask your administrator to rebuild it with
+  `biolaunch build-display`, which installs the Xpra version biolaunch was tested with.
 - Linux app doesn't start with *could not load the Qt platform plugin "xcb"*: IT
   needs to install `libxcb-cursor0` (Debian/Ubuntu) or `xcb-util-cursor`
   (Fedora/RHEL). The AppImage includes it.

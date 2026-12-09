@@ -140,6 +140,22 @@ their own words, and record who decided.*
 - **Alternatives considered:** Snakemake, Galaxy, CWL (all could consume the same
   images later).
 
+### Lock the display image to one Xpra series (7.0)
+
+- **Decision:** the display image installs Xpra from xpra.org's LTS channel, locked
+  to the 7.0 series (`XPRA_VERSION` in `images/display/Dockerfile` and
+  `display.def`). It still gets 7.0.x bug and security fixes. A weekly check
+  ("Newest Xpra") tests the newest Xpra, so the next series can be adopted on
+  purpose. Claude picked 7.0 as the default, because it is the newest LTS and passes
+  the tests; to be confirmed.
+- **Why:** in December 2026 the LTS channel moved from 5.1 to 7.0, which removed an
+  option the display used (`--dbus-proxy`), and every newly built display image
+  stopped working without warning.
+- **Alternatives considered:** follow the newest LTS (what broke); lock to an exact
+  build such as 7.0.2 (misses security fixes, and xpra.org may remove old builds);
+  stay on 5.1 (still offered, but older and will be dropped first).
+- **Effect on results:** none. Xpra only shows the tool's windows.
+
 ### Two extra top-level folders: `images/` and `packaging/`
 
 - **Decision:** container recipes live in `images/` and installer recipes in

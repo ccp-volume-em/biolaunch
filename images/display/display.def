@@ -18,6 +18,10 @@ From: ubuntu:24.04
     . /etc/os-release
     wget -q --tries=8 --retry-connrefused --waitretry=10 -O /etc/apt/sources.list.d/xpra.sources \
         "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra-lts.sources"
+    # Keep in step with XPRA_VERSION in the Dockerfile.
+    XPRA_VERSION=7.0
+    printf 'Package: xpra*\nPin: version %s*\nPin-Priority: 1001\n\nPackage: xpra-html5\nPin: version *\nPin-Priority: 500\n' \
+        "$XPRA_VERSION" > /etc/apt/preferences.d/xpra
     apt-get update
     apt-get install -y --no-install-recommends xpra xpra-html5 xvfb xauth \
         x11-xserver-utils python3-pil python3-cairo python3-gi-cairo \

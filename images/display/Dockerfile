@@ -13,6 +13,10 @@ ARG UBUNTU=ubuntu:24.04
 FROM ${UBUNTU}
 
 ARG XPRA_CHANNEL=lts            # lts | stable  (xpra.org repositories)
+# Xpra series to install, e.g. 7.0 (gets 7.0.x fixes, never a surprise 7.1 or 8).
+# Change it on purpose, after the engine tests pass with the new series
+# (the weekly "Newest Xpra" check). Empty = newest in the channel.
+ARG XPRA_VERSION=7.0
 ARG DEBIAN_FRONTEND=noninteractive
 
 # xpra.org is a single server: retry downloads so a brief outage doesn't fail the build.
@@ -25,6 +29,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
  && suffix=$([ "$XPRA_CHANNEL" = lts ] && echo "-lts" || echo "") \
  && wget -q --tries=8 --retry-connrefused --waitretry=10 -O /etc/apt/sources.list.d/xpra.sources \
         "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra${suffix}.sources" \
+ && if [ -n "$XPRA_VERSION" ]; then \
+        printf 'Package: xpra*\nPin: version %s*\nPin-Priority: 1001\n\nPackage: xpra-html5\nPin: version *\nPin-Priority: 500\n' \
+            "$XPRA_VERSION" > /etc/apt/preferences.d/xpra; \
+    fi \
  && apt-get update \
  && echo "xpra versions available from xpra.org (${XPRA_CHANNEL}):" \
  && (apt-cache madison xpra xpra-html5 || true) \
@@ -32,6 +40,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         xpra xpra-html5 xvfb xauth x11-xserver-utils \
         python3-pil python3-cairo python3-gi-cairo \
         fonts-dejavu-core fonts-liberation libgl1-mesa-dri mesa-utils \
+ && xpra --version \
+ && { [ -z "$XPRA_VERSION" ] || xpra --version 2>&1 | grep -qE "^xpra v?${XPRA_VERSION}([.-]|$)" \
+      || { echo "expected Xpra ${XPRA_VERSION}" >&2; exit 1; }; } \
  && apt-get purge -y wget gnupg && apt-get autoremove -y \
  && rm -rf /var/lib/apt/lists/*
 
@@ -47,6 +58,7 @@ LABEL software="biolaunch-display" \
       software.version="${VERSION}" \
       version="${BUILD}" \
       base_image="ubuntu:24.04" \
+      xpra.version="${XPRA_VERSION}" \
       about.summary="Shared Xvfb + Xpra display sidecar for biolaunch GUI containers" \
       about.home="https://github.com/ccp-volume-em/biolaunch" \
       about.license="SPDX:BSD-3-Clause" \
