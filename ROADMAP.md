@@ -66,6 +66,47 @@ Nextflow label with the same containers and safety settings.)*
       studies (e.g. CLEM + spatial transcriptomics), contributed back to nf-core
       where they fit.
 
+## Custom images: add plugins to Fiji and napari, then share them
+
+Let users install plugins and save the result as a new, named and tagged image that
+others can install. Build each one from a **recipe** (the exact original image
+plus the exact plugins), not a snapshot of a running container: tools run with a
+read-only system disk, Apptainer can't save running containers, and a recipe can be
+reviewed, rebuilt and moved onto a newer base. Each custom image adds one thin layer,
+so the original's layers stay shared on disk.
+
+- [ ] **Phase 1: recipes and building.** Recipe format (base image by digest, plugins
+      by exact version). `biolaunch extend <tool> --pip … --name … --tag …` builds
+      one layer `FROM` the base, with a constraints file so plugins can't silently
+      upgrade the tool's own packages. BioContainers/OCI labels record the base
+      digest, recipe, author and date. A start-up check confirms the plugins load. The
+      image is added to the user's catalogue, marked *custom*.
+- [ ] **Phase 2: napari install session.** **Customise…** in the app starts the tool
+      with internet access (clearly warned) and a private writable folder
+      (`PYTHONUSERBASE`), so napari's own plugin manager works. On closing, show what
+      changed, flag anything not reproducible (local files, unpinned git), then ask
+      for a name and tag and build. Check first that this works in external images
+      (e.g. the RFI napari-clemreg-empanada image).
+- [ ] **Phase 3: Fiji.** A writable copy of the Fiji folder (pre-filled volume, or an
+      Apptainer overlay) for *Help → Update…*. Update sites always serve their latest
+      files, so save the changed files themselves, with checksums, as the new layer,
+      and record the update sites as provenance. Check the layer size with large
+      sites (e.g. MoBIE).
+- [ ] **Phase 4: sharing.** Share the recipe file (others build it in minutes);
+      export an image archive or SIF for offline machines and clusters; push to a
+      registry the user has an account for (login kept in the engine's credential
+      store). For `quay.io/ccp-volume-em`: open a pull request adding the recipe, so
+      the *Images* workflow builds, tests and publishes it after review.
+- [ ] **Phase 5: HPC and administrators.** Build on HPC with Apptainer; site policy
+      `allow_custom_images`, an optional plugin allowlist and `allowed_registries`;
+      show the recipe before first use of someone else's image; signing (cosign) and
+      signature checks.
+- Decisions for the maintainers (record in docs/decisions.md once made): who may
+  publish to `quay.io/ccp-volume-em` (proposed: only via a reviewed pull request);
+  whether install sessions may install anything or only allowlisted plugins on
+  managed sites; whether saving Fiji's files (bigger layers, reproducible) is
+  acceptable.
+
 ## Later
 
 - [ ] Launch on a remote machine or cluster from the laptop app (SSH), with the tunnel
