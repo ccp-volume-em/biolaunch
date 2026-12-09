@@ -12,10 +12,11 @@ From: ubuntu:24.04
 
 %post
     export DEBIAN_FRONTEND=noninteractive
+    echo 'Acquire::Retries "8";' > /etc/apt/apt.conf.d/80-retries
     apt-get update && apt-get install -y --no-install-recommends ca-certificates wget gnupg
-    wget -qO /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc
+    wget -q --tries=8 --retry-connrefused --waitretry=10 -O /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc
     . /etc/os-release
-    wget -qO /etc/apt/sources.list.d/xpra.sources \
+    wget -q --tries=8 --retry-connrefused --waitretry=10 -O /etc/apt/sources.list.d/xpra.sources \
         "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra-lts.sources"
     apt-get update
     apt-get install -y --no-install-recommends xpra xpra-html5 xvfb xauth \

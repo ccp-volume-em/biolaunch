@@ -15,13 +15,15 @@ FROM ${UBUNTU}
 ARG XPRA_CHANNEL=lts            # lts | stable  (xpra.org repositories)
 ARG DEBIAN_FRONTEND=noninteractive
 
+# xpra.org is a single server: retry downloads so a brief outage doesn't fail the build.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt-get update && apt-get install -y --no-install-recommends ca-certificates wget gnupg \
- && wget -qO /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc \
+    echo 'Acquire::Retries "8";' > /etc/apt/apt.conf.d/80-retries \
+ && apt-get update && apt-get install -y --no-install-recommends ca-certificates wget gnupg \
+ && wget -q --tries=8 --retry-connrefused --waitretry=10 -O /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc \
  && . /etc/os-release \
  && suffix=$([ "$XPRA_CHANNEL" = lts ] && echo "-lts" || echo "") \
- && wget -qO /etc/apt/sources.list.d/xpra.sources \
+ && wget -q --tries=8 --retry-connrefused --waitretry=10 -O /etc/apt/sources.list.d/xpra.sources \
         "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra${suffix}.sources" \
  && apt-get update \
  && apt-get install -y --no-install-recommends \
