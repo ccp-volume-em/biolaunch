@@ -1,23 +1,25 @@
 # Documentation site settings. Keep this file minimal: Material for MkDocs
 # reaches end of life in 2027, and its successor (Zensical) reads this file,
 # so the fewer custom settings, the easier the move.
-site_name: vem-project
-site_description: One-line description of what this tool does for volume EM / CLEM data.
-site_url: https://ccp-volume-em.github.io/vem-project-template/
-repo_url: https://github.com/ccp-volume-em/vem-project-template
-repo_name: vem-project-template
+site_name: biolaunch
+site_description: Open curated bioimage-analysis containers, GUIs included, safely and reproducibly.
+site_url: https://ccp-volume-em.github.io/biolaunch/
+repo_url: https://github.com/ccp-volume-em/biolaunch
+repo_name: biolaunch
 
 nav:
   - Home: index.md
   - Getting started: getting-started.md
-  - Usage: usage.md
+  - Using biolaunch: usage.md
+  - Troubleshooting: troubleshooting.md
+  - Administrator guide: admin.md
+  - Design: design.md
   - API reference: reference.md
   - Decisions: decisions.md
   - Development: development.md
 
 theme:
   name: material
-  custom_dir: overrides  # the template's example-site banner
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -31,6 +33,7 @@ theme:
         name: Switch to light mode
   features:
     - content.code.copy
+    - content.tabs.link
 
 plugins:
   - search
@@ -47,6 +50,8 @@ markdown_extensions:
   # Reuses README sections (between --8<-- markers) so they're written once.
   - pymdownx.snippets:
       check_paths: true
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

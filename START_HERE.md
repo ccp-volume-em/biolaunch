@@ -1,14 +1,5 @@
 # Start here
 
-<!-- template-status:start -->
-> [!WARNING]
-> **This template is a work in progress and is being tested.** Things may
-> change, and some instructions may be wrong or missing. If something is
-> confusing or doesn't work, that's useful to know: please tell the
-> maintainers by opening an
-> [issue](https://github.com/ccp-volume-em/vem-project-template/issues).
-<!-- template-status:end -->
-
 **For researchers who are new to coding or GitHub.** You don't need to know how
 to program to use this project. An AI assistant writes and runs the code. You
 decide what it should do, check the results, and stay in charge of the science.
@@ -55,7 +46,8 @@ citable.
 
 ## What's in the project
 
-- **`src/`**: the Python code.
+- **`src/`**: the Python code: the launcher, its desktop app (`src/biolaunch/gui/`) and
+  command line. **`images/`**: container recipes. **`packaging/`**: the installers.
 - **`notebooks/`**: your own analysis and figures, using that code.
 - **`examples/`**: how to try it, including a script that makes a small
   test volume.
@@ -104,25 +96,19 @@ you. The AI never merges its own work.
 
 ## Your first session
 
-1. **Make your own copy of this template.** On this project's GitHub page,
-   click the green **Use this template** button, then **Create a new
-   repository**. Give it a short name (e.g. `mito-volume-analysis`), choose
-   **Private**, and click **Create repository**. If you can't see the button,
-   ask the maintainer to give you access.
-2. **Open your new repository in your AI assistant.** How depends on the tool:
-   browser-based assistants let you pick the repository from a list; on your
-   own computer, ask the assistant to "download (clone) my repository
-   *name* from GitHub".
+This page is for people who want to **work on biolaunch itself**. To *use* biolaunch,
+see the [Getting started guide](docs/getting-started.md) instead.
+
+1. **Get access.** Ask a maintainer to add you to the `ccp-volume-em/biolaunch`
+   repository on GitHub.
+2. **Open the repository in your AI assistant.** Browser-based assistants let you pick
+   it from a list. On your own computer, ask the assistant to "download (clone)
+   ccp-volume-em/biolaunch from GitHub".
 3. **Say:**
-   > I'm new to coding and GitHub. Please read `AGENTS.md` and `START_HERE.md`,
-   > then run the start-project skill. Explain each step in plain language.
-4. **Answer its questions.** It asks what the project is for, who's involved
-   and a few choices. If you're unsure, say so and ask it to explain the
-   options. A few choices, such as two GitHub settings, have a sensible
-   default: if you have no preference, it uses that.
-5. **It opens your first pull request.** Ask your reviewer to look at it, or
-   check it yourself (see *Before you merge*). Once it's merged, your project
-   is ready.
+   > I'm new to this project. Please read `AGENTS.md` and `START_HERE.md`, then
+   > explain what biolaunch does and how it's organised, in plain language.
+4. **Pick something small** from `ROADMAP.md` or the issues, and follow *How a change
+   happens* above.
 
 ## Things you can say
 

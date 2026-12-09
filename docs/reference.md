@@ -1,9 +1,24 @@
 # API reference
 
-Generated from the docstrings in the code.
+Generated from the docstrings in the code. Most people never need this: it's for
+contributors, and for administrators scripting around biolaunch.
 
-::: vem_project.io
+::: biolaunch.binds
 
-::: vem_project.measure
+::: biolaunch.records
 
-::: vem_project.provenance
+::: biolaunch.decide
+
+::: biolaunch.planner
+
+::: biolaunch.launcher
+
+::: biolaunch.engine
+
+::: biolaunch.resources
+
+::: biolaunch.storage
+
+::: biolaunch.admin
+
+::: biolaunch.doctor

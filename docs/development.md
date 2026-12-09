@@ -1,15 +1,8 @@
 # Development
 
 Contributions are welcome. The full guide is
-[CONTRIBUTING.md](https://github.com/ccp-volume-em/vem-project/blob/main/.github/CONTRIBUTING.md)
+[CONTRIBUTING.md](https://github.com/ccp-volume-em/biolaunch/blob/main/.github/CONTRIBUTING.md)
 in the repository.
-
-<!-- template-example:start -->
-> **Example address:** `ccp-volume-em/vem-project` is a made-up example
-> project, so links and commands that use it don't work here. When you
-> create your own project from the template, setup (the `start-project`
-> skill) fills in your project's address automatically.
-<!-- template-example:end -->
 
 In short:
 
@@ -22,13 +15,24 @@ In short:
 Set up a development environment:
 
 ```bash
-git clone https://github.com/ccp-volume-em/vem-project.git
-cd vem-project
+git clone https://github.com/ccp-volume-em/biolaunch.git
+cd biolaunch
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -e ".[dev]"
 pytest
 ```
+
+Install the desktop-app dependencies too (`.[dev]` includes them). Tests that start
+real containers are skipped unless you ask for them:
+
+```bash
+docker build -t localhost/biolaunch-display:test images/display
+BIOLAUNCH_TEST_ENGINE=docker pytest -m engine
+```
+
+Build the installers locally with PyInstaller (see `packaging/biolaunch.spec`); the
+*Installers* workflow builds all of them on GitHub when a release is published.
 
 Preview this documentation with `mkdocs serve`.
 

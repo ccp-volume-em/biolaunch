@@ -14,8 +14,9 @@ AI assistants follow the same rules, summarised in [AGENTS.md](../AGENTS.md).
 | Folder | What goes there |
 | --- | --- |
 | `src/<package>/` | Reusable Python code that others run: the analysis, as plain functions, with thin interfaces (CLI, napari) on top |
-| `notebooks/` | The project's own analysis: exploring data, choosing parameters, making figures. Uses the code above; outputs are stripped on commit |
-| `examples/` | How to run the code: parameter files, and `make_example_data.py`, which writes a test volume for both Python (OME-Zarr) and Fiji (TIFF) |
+| `examples/` | Example site settings, HPC job script, admin sudo rule and catalogue additions |
+| `images/` | Container recipes: the shared display sidecar and the layered in-house tool images |
+| `packaging/` | Installer recipes for Windows, macOS and Linux |
 | `tests/` | Tests of the project's code |
 | `tests/repository/` | The template's checks on the repository itself. Kept up to date by `update-from-template`; don't edit |
 | `.github/` | How to contribute and review, the checks that run on GitHub, and scripts that maintain the repository (`tools/`), not analysis |
@@ -50,8 +51,8 @@ New to git? Try [Software Carpentry's git lesson](https://swcarpentry.github.io/
 ## One-time setup
 
 ```bash
-git clone https://github.com/ccp-volume-em/vem-project.git
-cd vem-project
+git clone https://github.com/ccp-volume-em/biolaunch.git
+cd biolaunch
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 python -c "import sys; print(sys.prefix)"   # should end in .venv
@@ -59,13 +60,6 @@ python -m pip install -e ".[dev]"
 pre-commit install                     # checks each commit; blocks commits on main
 pytest                                 # everything should pass
 ```
-
-<!-- template-example:start -->
-> **Example address:** `ccp-volume-em/vem-project` is a made-up example
-> project, so links and commands that use it don't work here. When you
-> create your own project from the template, setup (the `start-project`
-> skill) fills in your project's address automatically.
-<!-- template-example:end -->
 
 ## Making a change
 
@@ -95,7 +89,7 @@ pytest                         # tests pass?
 ruff check . && ruff format .  # code tidy?
 git status                     # what changed?
 git diff                       # look at the changes
-git add src/vem_project/io.py tests/test_io_and_cli.py   # stage files by name
+git add src/biolaunch/binds.py tests/test_binds.py   # stage files by name
 git commit
 ```
 

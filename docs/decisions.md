@@ -25,16 +25,102 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
-## 2026-10-29: Report object volumes in physical units
+## 2026-12-09: Initial design choices (proposed, to be confirmed)
 
-- **Decision:** `measure` reports each object's volume in cubic units of the
-  image's own voxel size (e.g. nm³), not as a voxel count.
-- **Why:** volume EM voxels are often anisotropic (e.g. 8 nm in-plane, 16 nm
-  between slices), so voxel counts can't be compared between datasets
-  acquired at different settings.
-- **Alternatives considered:** voxel counts (rejected: not comparable);
-  converting everything to µm³ (deferred: units are kept as acquired, to
-  avoid rounding very small objects).
-- **Effect on results:** none yet; this is the template's example.
-- **Decided by:** the template authors. *Replace this example entry with your
-  project's first decision.*
+*These entries were drafted by an AI assistant from the project brief. The reasons
+are the assistant's proposals: maintainers should confirm or change each one, in
+their own words, and record who decided.*
+
+### Recommend Podman (rootless / Podman Desktop) over Docker
+
+- **Decision:** biolaunch prefers rootless Podman on Linux and Podman Desktop on
+  macOS/Windows, and Apptainer on HPC. Docker and Docker Desktop are supported but
+  ranked lower, and rootful Docker is avoided on shared machines.
+- **Why:** membership of the `docker` group is equivalent to administrator rights.
+  Docker Desktop needs a paid subscription in larger organisations. Podman Desktop is
+  free and open source.
+- **Alternatives considered:** Docker Desktop as the default (simpler for some
+  users; licence and privilege concerns); Apptainer everywhere (not available on
+  macOS/Windows).
+- **Effect on results:** none: the same images run identically.
+
+### Data folders are read-only by default
+
+- **Decision:** data folders are shared read-only unless the person changes it. One
+  read-write results folder appears as `/work`, and it is never the whole home folder
+  (`~/biolaunch-work` instead).
+- **Why:** an analysis tool should not be able to change or delete original data
+  by mistake.
+- **Alternatives considered:** read-write by default, as in the upstream container
+  docs (convenient, but risky).
+- **Effect on results:** tools must save into `/work`. Tools that write next to their
+  input need that folder switched to read-write.
+
+### Folder safety levels
+
+- **Decision:** block, require agreement, warn, or inform, as in the table in the
+  design page. Notably: whole drives, system folders read-write and secret folders
+  read-write are blocked; the home folder needs explicit agreement (because it
+  contains keys); cloud-synced folders read-write warn.
+- **Why:** containers isolate programs, but a shared folder is fully exposed to them.
+- **Effect on results:** none.
+
+### Browser display on macOS/Windows, via one shared display image
+
+- **Decision:** the virtual display (Xvfb + Xpra) is a separate container shared by
+  every tool. Tools open in a browser tab by default on macOS and Windows, and in
+  native windows on Linux desktops.
+- **Why:** nothing extra to install on laptops. Tool images stay unmodified (the RFI
+  images ship no Xpra), and the display stack is stored once.
+- **Alternatives considered:** adding Xpra to every tool image (duplicated layers,
+  rebuilds); XQuartz/VcXsrv (extra installs, `xhost` security problems).
+- **Effect on results:** 3D rendering uses the processor in browser mode.
+
+### Every launch writes a launch record
+
+- **Decision:** a YAML record with the exact image digest, engine version, folders
+  and options is saved in the history and next to results
+  (`<work>/biolaunch-records/`). Relaunching from a record uses the exact digest by
+  default.
+- **Why:** reproducibility. Tags such as `latest` change over time; digests don't.
+- **Effect on results:** none; makes them traceable.
+
+### Closing the app doesn't stop running tools
+
+- **Decision:** each session runs under a detached supervisor. Closing the window
+  minimises to the tray. Quitting asks whether to stop running tools. The engine is
+  stopped on quit only if biolaunch started it and nothing is running
+  (`engine_stop_on_exit: if-started`).
+- **Why:** long analyses mustn't die because a window was closed, and memory should
+  be freed when the engine is no longer needed.
+
+### Clean-up never removes what's in use
+
+- **Decision:** storage clean-up keeps images used by running sessions, favourites,
+  or launches in the last 30 days, and never touches data, results, records or tool
+  home folders. It always shows what it will do first.
+- **Why:** to free space without surprises.
+
+### Qt (PySide6) for the desktop app
+
+- **Decision:** the desktop app uses Qt through PySide6 (LGPL), packaged with
+  PyInstaller.
+- **Why:** native look on all three systems, a system-tray icon, and the same toolkit
+  as napari.
+- **Alternatives considered:** a local web page (would need its own login on shared
+  machines); Tk (limited tables and tray support).
+
+### Administrator mode through a narrow sudo rule
+
+- **Decision:** `biolaunch admin` needs root. Staff get it through a sudoers rule
+  limited to that command. A machine-wide registry (mode 1733) lists sessions without
+  exposing secrets.
+- **Why:** admins must be able to stop anyone's session, without users being able to
+  see or stop each other's.
+
+### Two extra top-level folders: `images/` and `packaging/`
+
+- **Decision:** container recipes live in `images/` and installer recipes in
+  `packaging/`, outside the template's standard folders.
+- **Why:** both are core deliverables of this project. They are not the template's
+  optional "container" part, which packages the project's own command in a container.

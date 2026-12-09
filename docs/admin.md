@@ -1,0 +1,118 @@
+# Administrator guide
+
+For IT teams, HPC support staff and facility managers who install biolaunch for
+others, set policy, or need to stop other people's sessions.
+
+## What runs, and with which rights
+
+- biolaunch runs as the **user**. Containers run as that user (`--user uid:gid`, or
+  `--userns=keep-id` with rootless Podman) with **all Linux capabilities dropped**,
+  `no-new-privileges`, a read-only system disk, a process limit, no network unless
+  the catalogue allows it, ports bound to `127.0.0.1` only, and only the folders the
+  user chose. The [design page](design.md) has the full security model.
+- No component needs administrator rights day to day. You need them once, to install
+  the engine (and WSL 2 on Windows), and optionally for the machine-wide set-up
+  below.
+- **Recommended engines**: rootless Podman (Linux), Podman Desktop (macOS/Windows),
+  Apptainer (HPC). Avoid adding users to the `docker` group on shared machines: it's
+  equivalent to root. biolaunch prefers unprivileged engines automatically, and warns
+  users when only rootful Docker is available.
+
+## Site policy: `/etc/biolaunch/site.yaml`
+
+```yaml
+--8<-- "examples/site.yaml"
+```
+
+- Users override settings in their own `config.yaml`, **except** keys listed in
+  `locked`. They can only *narrow* `allowed_modes`, only *add* to `blocked_paths`,
+  and can never turn on `allow_public`.
+- `/etc/biolaunch/catalog.yaml` adds or overrides tools (same format as the built-in
+  `catalog.yaml`). Pin every image to a digest (`biolaunch pin TOOL`) and set
+  `require_pinned: true` for reproducibility and supply-chain safety. Add
+  `cosign_key:` to a tool to require a signature check before every launch.
+- Set `BIOLAUNCH_SITE_DIR` to use a folder other than `/etc/biolaunch` (e.g. a
+  shared software area on a cluster).
+
+## Machine-wide set-up for administrator mode (Linux)
+
+```bash
+sudo biolaunch admin setup      # prints these steps
+sudo install -d -m 1733 /var/lib/biolaunch/sessions
+sudo install -d -m 0755 /etc/biolaunch
+sudo groupadd -f biolaunch-admins
+sudo install -m 0440 examples/sudoers-biolaunch /etc/sudoers.d/biolaunch
+sudo usermod -aG biolaunch-admins <staff-username>
+```
+
+- `/var/lib/biolaunch/sessions` is the **session registry**. With mode `1733`, every
+  user can register their sessions, but can't list or change anyone else's. Entries
+  hold no secrets. On clusters, use node-local storage (e.g. `/run/biolaunch`) and
+  set `registry_dir`.
+- The sudo rule lets members of `biolaunch-admins` run only `biolaunch admin …` as
+  root, with no other root access. When it's in place, their desktop app shows an
+  **Admin** tab.
+
+## Administrator mode
+
+```bash
+sudo biolaunch admin list             # every user's sessions: user, tool, engine, memory
+sudo biolaunch admin stop SESSION     # graceful (10 s to save), by id
+sudo biolaunch admin stop alice       # all of one user's sessions
+sudo biolaunch admin kill all         # immediately, everyone's (e.g. before maintenance)
+sudo biolaunch admin list --json      # for scripts and monitoring
+```
+
+Sessions are found three ways, so none slip through: the registry; each engine's
+containers labelled `org.biolaunch.session` (rootful Docker/Podman, and every user's
+rootless Podman via `runuser`); and processes carrying `BIOLAUNCH_SESSION` in their
+environment (Apptainer). *Found via* shows which sources saw each session.
+
+Users always see and can stop their own sessions in the app (**Running** tab) and
+with `biolaunch sessions` / `biolaunch stop`.
+
+## HPC
+
+- **Display image**: build it once and set `display_sif`:
+
+    ```bash
+    apptainer build /apps/biolaunch/sif/biolaunch-display_6.sif images/display/display.def
+    ```
+
+- **Shared SIF store** (`sif_store`): convert each pinned tool image once, so users
+  don't each download and convert 10 GB. Name each file `<tool>_<first 16 hex of the
+  digest>.sif`. Users then read it in place. Per-user conversions are lock-protected
+  and written atomically, so parallel jobs don't collide.
+- **Apptainer cache**: set `apptainer_cachedir` to scratch space. The default
+  (`~/.apptainer/cache`) easily fills home quotas.
+- **Jupyter add-ons** (`addons_dir`): pre-install once per image digest so compute
+  nodes without internet access work. The layout is
+  `<addons_dir>/<tool>_<digest16>/jupyter/` (see `ensure_jupyter_addon` in the API
+  reference).
+- **Login node** for the tunnel instructions: `ssh_jump_host`.
+- Example job script: `examples/slurm-napari.sh`. biolaunch stops everything cleanly
+  when Slurm sends SIGTERM at the end of the job.
+- **Open OnDemand**: `biolaunch run TOOL --mode xpra-html5 --detach --no-browser`
+  maps onto a batch-connect app. Connection details are in the session's status file.
+
+## Distributing to managed laptops
+
+- **Windows**: the installer is per-user (`PrivilegesRequired=lowest`) and can be
+  deployed silently: `biolaunch-…-setup.exe /VERYSILENT /SUPPRESSMSGBOXES`. Podman
+  Desktop and `wsl --install --no-distribution` need administrator rights. Deploy
+  them through Intune or SCCM.
+- **macOS**: deploy Podman Desktop and the biolaunch `.dmg` through Jamf/Self
+  Service. Unsigned builds need an exception, or sign them (the Installers workflow
+  signs and notarises when `MACOS_SIGN_IDENTITY` and `MACOS_NOTARY_PROFILE` secrets
+  exist).
+- **Linux**: `podman`, `uidmap`, subuid/subgid ranges for users, and
+  `libxcb-cursor0` for the desktop app.
+- **Proxies**: configure the engine's proxy (Podman machine / Docker Desktop settings)
+  and `HTTPS_PROXY`. Allow `quay.io` and `ghcr.io`.
+- **Docker Desktop** needs a paid subscription in larger organisations: check your
+  licence before deploying it. Podman Desktop is free (Apache-2.0).
+
+## Resource limits on shared workstations
+
+Set `memory:` and `cpus:` in `site.yaml` as defaults for every container, and lock
+them if needed. On HPC, the scheduler's limits apply automatically.

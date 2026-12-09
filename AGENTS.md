@@ -10,11 +10,17 @@ session. People are welcome to read it too: it's the short version of
 
 <!-- Fill in during setup (the start-project skill does this). Keep it short. -->
 
-- **Purpose:** one or two sentences on what this software does, for which data.
-- **Users:** who runs it, and how (napari, command line, notebooks, HPC).
-- **Data:** typical inputs (e.g. FIB-SEM / SBF-SEM / array tomography volumes,
-  light microscopy for CLEM), sizes, and where they live. Never in this repo.
-- **Maintainers:** who reviews and merges pull requests.
+- **Purpose:** biolaunch launches curated bioimage-analysis containers (napari,
+  Fiji, ilastik, IMOD, …) with their GUIs. It picks how to show them (native X11,
+  Xpra windows, browser, Jupyter, headless), starts and stops the container engine,
+  checks the folders it shares, shows resource use, and records every launch for
+  reproducibility.
+- **Users:** biologists on Windows/macOS/Linux laptops and workstations (desktop app),
+  HPC users (command line, Slurm), and administrators (admin mode, site policy).
+- **Data:** the tools read volume EM / CLEM data from folders the user chooses. This
+  project never processes or stores data itself. Never commit data or screenshots
+  containing real data.
+- **Maintainers:** to be filled in by the project owners.
 
 ## Who you're working with
 
@@ -345,5 +351,17 @@ Before installing anything, check that the virtual environment is active
 guidance/ (which gets overwritten by updates). -->
 
 - Left out: Container (Docker, Apptainer) (`container`). Add it with the add-part skill.
+  (The project's own container recipes live in `images/`; see docs/decisions.md.)
 - Left out: Fiji scripts (`fiji`). Add it with the add-part skill.
 - Left out: Jupyter notebooks (`notebooks`). Add it with the add-part skill.
+- Extra top-level folders, agreed in docs/decisions.md: `images/` (the shared display
+  sidecar and layered tool images) and `packaging/` (PyInstaller, Inno Setup, dmg,
+  AppImage).
+- Security is the core feature: never weaken a check in `binds.py`, the hardened
+  flags in `runtimes/`, or the "no secrets on command lines" rule without an entry in
+  docs/decisions.md and a maintainer's agreement. `tests/test_planner.py` and
+  `tests/test_binds.py` encode these rules.
+- Users are biologists: every message shown to them must say, in plain words, what
+  happened and what to do. New failure patterns go in `troubleshoot.py`.
+- Tests that start real containers are marked `engine` and need
+  `BIOLAUNCH_TEST_ENGINE`. GUI tests run with `QT_QPA_PLATFORM=offscreen`.

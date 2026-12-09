@@ -1,0 +1,16 @@
+# Example extra catalogue (site: /etc/biolaunch/catalog.yaml, or yours in the settings
+# folder). Same format as src/biolaunch/catalog.yaml; entries with the same name replace
+# built-in ones.
+tools:
+  napari-clemreg-empanada:            # pin the built-in tool to an exact version
+    title: "napari + CLEM-Reg + Empanada"
+    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest
+    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000  # `biolaunch pin`
+    gpu: recommended
+    network: true
+  my-lab-cellpose:
+    title: "Lab Cellpose (napari)"
+    image: ghcr.io/my-lab/napari-cellpose:2.3.0
+    gui: qt
+    gpu: recommended
+    min_memory_gb: 16
