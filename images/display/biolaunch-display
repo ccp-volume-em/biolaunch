@@ -1,0 +1,136 @@
+#!/bin/sh
+# biolaunch display sidecar: a private virtual X display (Xvfb) managed by Xpra.
+#
+# Configured only through BL_* environment variables (set by the launcher):
+#   BL_STATE         control dir (0700, owned by the user)            [/run/biolaunch]
+#   BL_DISPLAY       ":N" or "auto" (pick a free display on shared hosts)  [:100]
+#   BL_BACKEND       xpra | xvfb  (xvfb = bare virtual display, no remote access) [xpra]
+#   BL_HTML          on | off     serve the Xpra HTML5 client            [off]
+#   BL_UNIX_SOCKET   path of an Xpra unix socket (auth: same uid only)
+#   BL_TCP           host:port for an Xpra TCP/WebSocket listener (auth: password file)
+#   BL_PASSWORD_FILE password file for TCP listeners
+#   BL_SSL_CERT/KEY  enable TLS on the TCP listener
+#   XAUTHORITY       cookie file shared (read-only) with the application container
+#
+# The X socket lives in /tmp/.X11-unix, which the launcher maps to a per-session
+# private directory (or tmpfs volume) shared with the app container only.
+set -eu
+
+: "${BL_STATE:=/run/biolaunch}" "${BL_DISPLAY:=:100}" "${BL_BACKEND:=xpra}" "${BL_HTML:=off}"
+: "${XAUTHORITY:=/tmp/.X11-unix/Xauthority}" "${HOME:=/tmp/xpra-home}" "${XDG_RUNTIME_DIR:=/tmp/xdg-runtime}"
+# Arbitrary --user UIDs have no passwd entry; python's getpass (used by xpra auth) and
+# many tools fall back to these variables.
+: "${USER:=biolaunch}" "${LOGNAME:=$USER}"
+export XAUTHORITY HOME XDG_RUNTIME_DIR USER LOGNAME
+XDIR=/tmp/.X11-unix
+XPRA_MAJOR=0
+if [ "$BL_BACKEND" = xpra ]; then
+    XPRA_MAJOR=$(xpra --version 2>/dev/null | sed -n 's/^xpra v\{0,1\}\([0-9][0-9]*\).*/\1/p')
+    : "${XPRA_MAJOR:=0}"
+fi
+umask 077
+mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$BL_STATE"
+[ -w "$XDIR" ] || { echo "biolaunch-display: $XDIR is not writable" >&2; exit 2; }
+
+log() { echo "biolaunch-display: $*" >&2; }
+
+display_in_use() {
+    n=$1
+    [ -e "$XDIR/X$n" ] || [ -e "/tmp/.X$n-lock" ] && return 0
+    # abstract sockets are shared by everything in this network namespace (apptainer, shared nodes)
+    grep -qE "@/tmp/\.X11-unix/X$n( |\$)" /proc/net/unix 2>/dev/null
+}
+
+pick_display() {
+    if [ "$BL_DISPLAY" != auto ]; then echo "$BL_DISPLAY"; return; fi
+    n=$(( $(od -An -N2 -tu2 /dev/urandom | tr -d ' ') % 5000 + 1000 ))
+    while display_in_use "$n"; do n=$((n + 1)); done
+    echo ":$n"
+}
+
+new_cookie() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n'; }
+
+wildcard_cookie() {
+    # Make the cookie valid regardless of the client's hostname (family ffff), so the
+    # app container can use it. Only holders of the file (same user) can connect.
+    # (two sequential calls: piping xauth into xauth on the same file deadlocks on its lock)
+    entries=$(xauth -q -f "$XAUTHORITY" nlist "$1" | sed -e 's/^..../ffff/')
+    [ -n "$entries" ] || { log "no X cookie found for $1"; return 1; }
+    printf '%s\n' "$entries" | xauth -q -f "$XAUTHORITY" nmerge -
+}
+
+XVFB="Xvfb +extension GLX +extension Composite +extension RANDR +extension RENDER \
+-screen 0 7680x4320x24+32 -dpi 96 -nolisten tcp -noreset -auth $XAUTHORITY"
+
+child=""
+cleanup() {
+    [ -n "$child" ] && kill "$child" 2>/dev/null && wait "$child" 2>/dev/null
+    rm -f "$BL_STATE/display"
+}
+trap 'cleanup; exit 0' TERM INT HUP
+
+attempt=0
+while :; do
+    attempt=$((attempt + 1))
+    D=$(pick_display)
+    N=${D#:}
+    : > "$XAUTHORITY"
+    xauth -q -f "$XAUTHORITY" add "$D" . "$(new_cookie)"
+
+    if [ "$BL_BACKEND" = xvfb ]; then
+        # shellcheck disable=SC2086
+        $XVFB "$D" &
+        child=$!
+    else
+        set -- start "$D" --daemon=no --xvfb="$XVFB" \
+            --mdns=no --pulseaudio=no --speaker=off --microphone=off --webcam=no \
+            --printing=no --file-transfer=no --open-files=no --open-url=no \
+            --notifications=no --dbus-proxy=no --start-new-commands=no \
+            --exit-with-children=no --sharing=no --clipboard=yes --html="$BL_HTML" \
+            --socket-dirs="$BL_STATE/xpra" --log-dir="$BL_STATE" --log-file=xpra.log
+        if [ "$XPRA_MAJOR" -ge 4 ]; then
+            # per-socket auth options (xpra >= 4); xpra.org LTS/stable are 6.x
+            set -- "$@" --dbus-launch= --lock=yes
+            UNIX_AUTH=",auth=peercred"; TCP_AUTH=",auth=file,filename=${BL_PASSWORD_FILE:-}"
+        else
+            # legacy xpra 3.x (e.g. Ubuntu 24.04's own package): global auth options
+            set -- "$@" --dbus-launch=no --auth=peercred \
+                --tcp-auth="file:filename=${BL_PASSWORD_FILE:-}" \
+                --ssl-auth="file:filename=${BL_PASSWORD_FILE:-}"
+            UNIX_AUTH=""; TCP_AUTH=""
+        fi
+        if [ -n "${BL_UNIX_SOCKET:-}" ]; then
+            set -- "$@" --bind="$BL_UNIX_SOCKET$UNIX_AUTH"
+        else
+            set -- "$@" --bind=none
+        fi
+        if [ -n "${BL_TCP:-}" ]; then
+            [ -s "${BL_PASSWORD_FILE:-}" ] || { log "refusing to listen on TCP without a password file"; exit 2; }
+            if [ -n "${BL_SSL_CERT:-}" ]; then
+                set -- "$@" --bind-ssl="$BL_TCP$TCP_AUTH" \
+                    --ssl-cert="$BL_SSL_CERT" --ssl-key="$BL_SSL_KEY" --ssl=on
+            else
+                set -- "$@" --bind-tcp="$BL_TCP$TCP_AUTH"
+            fi
+        fi
+        xpra "$@" &
+        child=$!
+    fi
+
+    i=0
+    while [ ! -S "$XDIR/X$N" ] && kill -0 "$child" 2>/dev/null && [ $i -lt 300 ]; do
+        sleep 0.1; i=$((i + 1))
+    done
+    if [ -S "$XDIR/X$N" ]; then break; fi
+    log "display $D failed to start (attempt $attempt)"
+    kill "$child" 2>/dev/null || true
+    wait "$child" 2>/dev/null || true
+    child=""
+    [ "$BL_DISPLAY" = auto ] && [ $attempt -lt 5 ] || exit 1
+done
+
+wildcard_cookie "$D"
+chmod 0600 "$XAUTHORITY"
+printf '%s\n' "$D" > "$BL_STATE/display.tmp" && mv "$BL_STATE/display.tmp" "$BL_STATE/display"
+log "display $D ready (backend=$BL_BACKEND html=$BL_HTML)"
+wait "$child"

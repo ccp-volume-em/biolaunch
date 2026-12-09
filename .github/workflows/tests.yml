@@ -41,17 +41,39 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
+      - name: Qt's system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libgl1
       - name: Install
         run: python -m pip install ".[test]"
       - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen # the desktop-app tests need no screen
         run: python -m pytest -v --cov --cov-report=term-missing
+
+  # Real containers: build the display image and run the `engine` tests with Docker.
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ".[test]"
+      - run: docker build -t localhost/biolaunch-display:test images/display
+      - name: Run the engine tests
+        env:
+          BIOLAUNCH_TEST_ENGINE: docker
+          BIOLAUNCH_TEST_DISPLAY_IMAGE: localhost/biolaunch-display:test
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -v -m engine
 
   # The one test check that the rule protecting main requires
   # (.github/rulesets/main.json), so the rule needn't list every platform and
   # Python version, and keeps working when the matrix changes.
   all-tests:
     if: always()
-    needs: test
+    needs: [test, engine]
     runs-on: ubuntu-latest
     steps:
-      - run: test "${{ needs.test.result }}" = success
+      - run: test "${{ needs.test.result }}" = success && test "${{ needs.engine.result }}" = success

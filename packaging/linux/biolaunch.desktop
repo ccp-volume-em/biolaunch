@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=biolaunch
+GenericName=Bioimage analysis tools
+Comment=Open curated bioimage-analysis containers (napari, Fiji, ilastik…)
+Exec=biolaunch-gui
+Icon=biolaunch
+Terminal=false
+Categories=Science;Biology;Graphics;
+Keywords=napari;fiji;microscopy;container;

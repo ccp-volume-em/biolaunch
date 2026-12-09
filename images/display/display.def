@@ -1,0 +1,28 @@
+# Apptainer recipe for the shared display sidecar (HPC sites without Docker).
+#   apptainer build biolaunch-display.sif images/display/display.def
+# then set `display_sif: /path/to/biolaunch-display.sif` in /etc/biolaunch/site.yaml.
+#
+# Alternatively convert the OCI image you already publish (keeps one source of truth):
+#   apptainer build biolaunch-display.sif docker://<registry>/biolaunch-display:<tag>
+Bootstrap: docker
+From: ubuntu:24.04
+
+%files
+    biolaunch-display /usr/local/bin/biolaunch-display
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update && apt-get install -y --no-install-recommends ca-certificates wget gnupg
+    wget -qO /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc
+    . /etc/os-release
+    wget -qO /etc/apt/sources.list.d/xpra.sources \
+        "https://raw.githubusercontent.com/Xpra-org/xpra/master/packaging/repos/${VERSION_CODENAME}/xpra-lts.sources"
+    apt-get update
+    apt-get install -y --no-install-recommends xpra xpra-html5 xvfb xauth \
+        x11-xserver-utils python3-pil python3-cairo python3-gi-cairo \
+        fonts-dejavu-core fonts-liberation libgl1-mesa-dri mesa-utils
+    apt-get purge -y wget gnupg && apt-get autoremove -y && rm -rf /var/lib/apt/lists/*
+    chmod 0755 /usr/local/bin/biolaunch-display
+
+%runscript
+    exec /usr/local/bin/biolaunch-display "$@"
