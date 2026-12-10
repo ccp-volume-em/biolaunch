@@ -82,3 +82,16 @@ def test_main_window_builds_without_a_container_engine(qapp, monkeypatch):
         w.quitting = True
         w.timer.stop()
         w.close()
+
+
+def test_launch_window_warns_about_emulation_on_an_arm_mac(qapp, tmp_path):
+    from helpers import MAC
+
+    from biolaunch.gui.launch_dialog import LaunchDialog
+
+    tool = load_catalog()["napari-clemreg-empanada"]  # built for linux/amd64 only
+    d = LaunchDialog(tool, host(**MAC), Settings(), LaunchConfig(tool.name))
+    assert d.emulated and "emulation" in d.arch_note.text()
+    assert d.platform.currentData() == "auto"
+    assert d.platform.findData("linux/arm64") >= 0  # offered, marked "not listed"
+    assert d.current_config().platform == "auto"

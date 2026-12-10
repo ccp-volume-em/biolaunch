@@ -372,11 +372,15 @@ class MainWindow(QMainWindow):
             self,
         )
         if dlg.exec() == QDialog.Accepted and dlg.result_config:
-            self.launch(dlg.result_config, dlg.confirmed)
+            self.launch(dlg.result_config, dlg.confirmed, arch_seen=True)
 
     # ------------------------------------------------------------------
-    def launch(self, cfg: LaunchConfig, confirmed: bool) -> None:
-        """Start the engine if needed, check everything, then start a background session."""
+    def launch(self, cfg: LaunchConfig, confirmed: bool, arch_seen: bool = False) -> None:
+        """Start the engine if needed, check everything, then start a background session.
+
+        ``arch_seen``: the person already saw any emulation warning (in the launch
+        window), so don't ask again.
+        """
         facts = self.facts or detect()
         try:
             rt_name = choose_runtime(facts, self.settings, cfg.runtime)
@@ -394,7 +398,7 @@ class MainWindow(QMainWindow):
             def started(_):
                 dlg.accept()
                 self.facts = detect()
-                self.launch(cfg, confirmed)
+                self.launch(cfg, confirmed, arch_seen)
 
             def failed(e):
                 dlg.reject()
@@ -413,13 +417,23 @@ class MainWindow(QMainWindow):
                     QMessageBox.question(self, "Please confirm", str(e) + "\n\nShare anyway?")
                     == QMessageBox.Yes
                 ):
-                    self.launch(cfg, True)
+                    self.launch(cfg, True, arch_seen)
                 return
             error_box(self, "Can't launch", str(e))
             return
         except Exception as e:  # noqa: BLE001 - shown to the person
             error_box(self, "Can't launch", str(e))
             return
+        if prep.plan.emulated and not arch_seen:
+            text = "\n\n".join(w for w in prep.plan.warnings if "emulation" in w or "Rosetta" in w)
+            if (
+                QMessageBox.question(
+                    self, "This tool will run more slowly here", text + "\n\nLaunch anyway?"
+                )
+                != QMessageBox.Yes
+            ):
+                prep.discard()
+                return
         prep.discard()  # the background supervisor builds its own plan from the same config
         cfg = prep.cfg
         cfgdir = paths.state_dir() / "pending"
