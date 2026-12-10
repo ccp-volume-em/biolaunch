@@ -145,6 +145,14 @@ launch or running session. Favourites are kept in
 `favourites.yaml` in your settings folder, a plain text file you can back up or
 copy to another computer.
 
+## Your own tools and plugins
+
+To add the napari or Fiji plugins your lab uses to a curated tool, and share the result,
+follow the tutorial [Make your own image with extra plugins](tutorials/custom-images.md).
+Tools you add yourself go in `catalog.yaml` in your settings folder (same format as the
+built-in catalogue); `biolaunch biocontainers add` adds command-line tools from
+BioContainers.
+
 ## Command line
 
 ```bash

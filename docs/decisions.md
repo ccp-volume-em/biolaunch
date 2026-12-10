@@ -156,6 +156,22 @@ their own words, and record who decided.*
   stay on 5.1 (still offered, but older and will be dropped first).
 - **Effect on results:** none. Xpra only shows the tool's windows.
 
+### Keep the documentation website in this repository
+
+- **Decision:** the website is built from `docs/` in this repository with Material for
+  MkDocs, and published to `ccp-volume-em.github.io/biolaunch` from `main`. Pages are
+  grouped by what the reader needs (Diátaxis: tutorials, guides, background,
+  reference). Claude proposed this; to be confirmed.
+- **Why:** the documentation changes in the same pull request as the code it
+  describes, the *Docs* check catches broken links before merging, and contributors
+  have one place to work.
+- **Alternatives considered:** a separate website repository (useful only for a
+  different toolchain or team, e.g. a designed marketing site; the docs drift from
+  the code); a GitHub wiki (no review, no checks); one CCP-volumeEM site for every
+  project (complements this one as a landing page linking each project's own docs,
+  rather than replacing it).
+- **Effect on results:** none.
+
 ### Two extra top-level folders: `images/` and `packaging/`
 
 - **Decision:** container recipes live in `images/` and installer recipes in

@@ -41,6 +41,11 @@ Development (tests, CI and developer docs).
   tags. An *Images* workflow publishes OCI images and SIFs to quay.io.
 - Guides: getting started for each OS and for managed laptops, usage,
   troubleshooting, administrator guide, and design.
+- Tutorial: [Make your own image with extra plugins](docs/tutorials/custom-images.md),
+  for adding napari or Fiji plugins to a curated tool and sharing the result.
+- The documentation website has a new home page, with a starting point for each kind
+  of reader, and navigation grouped into getting started, tutorials, user guide,
+  administrators, background, reference and contributing.
 - If the virtual display can't start, biolaunch says so at once (instead of after a
   minute) and shows the last lines of Xpra's own log, ready to send to IT.
 

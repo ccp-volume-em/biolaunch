@@ -6,18 +6,30 @@ site_description: Open curated bioimage-analysis containers, GUIs included, safe
 site_url: https://ccp-volume-em.github.io/biolaunch/
 repo_url: https://github.com/ccp-volume-em/biolaunch
 repo_name: biolaunch
+edit_uri: edit/main/docs/
 
+# The navigation follows the Diataxis framework (https://diataxis.fr): tutorials
+# (learn by doing), the user and administrator guides (how to do a task), background
+# (why it works this way) and reference (look things up). See docs/development.md.
 nav:
   - Home: index.md
   - Getting started: getting-started.md
-  - Using biolaunch: usage.md
-  - Troubleshooting: troubleshooting.md
-  - Administrator guide: admin.md
-  - Interoperability: interoperability.md
-  - Design: design.md
-  - API reference: reference.md
-  - Decisions: decisions.md
-  - Development: development.md
+  - Tutorials:
+      - tutorials/index.md
+      - Make your own image with plugins: tutorials/custom-images.md
+  - User guide:
+      - Using biolaunch: usage.md
+      - Troubleshooting: troubleshooting.md
+  - Administrators:
+      - Administrator guide: admin.md
+  - Background:
+      - Design: design.md
+      - Interoperability: interoperability.md
+      - Decisions: decisions.md
+  - Reference:
+      - API reference: reference.md
+  - Contributing:
+      - Development: development.md
 
 theme:
   name: material
@@ -33,8 +45,16 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
   features:
+    - content.action.edit
     - content.code.copy
     - content.tabs.link
+    - navigation.footer
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
 
 plugins:
   - search
@@ -48,6 +68,11 @@ plugins:
 
 markdown_extensions:
   - admonition
+  # Cards on the home page (<div class="grid cards" markdown>).
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
   # Reuses README sections (between --8<-- markers) so they're written once.
   - pymdownx.snippets:
       check_paths: true
