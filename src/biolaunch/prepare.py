@@ -155,6 +155,7 @@ def prepare(
     except Exception:
         shutil.rmtree(sess.dir, ignore_errors=True)
         raise
+    cfg.image_platform, cfg.emulated = plan.platform, plan.emulated
     return Prepared(
         tool, facts, settings, cfg, flags, runtime, mode, how, ranked, report, sess, plan, notes
     )
