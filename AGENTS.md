@@ -171,22 +171,22 @@ so it's set up the same way as in every other project.
 
 | Folder | What goes there |
 | --- | --- |
-| `src/<package>/` | Reusable Python code that others run: the analysis, as plain functions, with thin interfaces (CLI, napari) on top |
-| `fiji/` | Reusable Fiji scripts (Script Parameters; Groovy by default) |
-| `notebooks/` | The project's own analysis: exploring data, choosing parameters, making figures. Uses the code above; outputs are stripped on commit |
-| `examples/` | How to run the code: parameter files, and `make_example_data.py`, which writes a test volume for both Python (OME-Zarr) and Fiji (TIFF) |
-| `tests/` | Tests of the project's code, Python and Fiji |
+| `src/biolaunch/` | The launcher: engine handling, planning and security checks, with thin interfaces on top (desktop app in `gui/`, command line) |
+| `images/` | Container recipes: the shared display image and the layered tool images |
+| `packaging/` | Installers for Windows, macOS and Linux |
+| `examples/` | Example site settings, extra catalogue entries, an HPC job script and the admin sudo rule |
+| `tests/` | Tests of the launcher |
 | `tests/repository/` | The template's checks on the repository itself. Kept up to date by `update-from-template`; don't edit |
 | `.github/` | How to contribute and review, the checks that run on GitHub, and scripts that maintain the repository (`tools/`), not analysis |
-| `docs/` | The documentation site, if the project has one, and the decision log (`decisions.md`) |
+| `docs/` | The documentation site (user guide, admin guide, design) and the decision log (`decisions.md`) |
 | `guidance/` | The CCP-volumeEM guide, distilled. Updated by `update-guidance`; don't edit |
 | `data/`, `results/` | Never in git: data stays on institute storage |
 
 ## Code
 
-- Python, `src/` layout, packaged with `pyproject.toml`. Keep analysis logic in
-  plain functions, separate from interfaces (CLI, napari widgets,
-  notebooks), so every interface uses the same code.
+- Python, `src/` layout, packaged with `pyproject.toml`. Keep the logic in
+  plain functions, separate from interfaces (desktop app, command line), so
+  every interface uses the same code.
 - Every public function, class and module gets a
   [NumPy-style docstring](https://numpydoc.readthedocs.io/en/latest/format.html).
 - Comments explain *why* (a constraint, a workaround, a non-obvious choice),
@@ -198,49 +198,6 @@ so it's set up the same way as in every other project.
   new tool or feature, check whether one already exists (the
   **find-existing-tools** skill). Ask before adding a dependency, and add it
   to `pyproject.toml`.
-- Notebooks (`notebooks/`) are for the project's own analysis and figures,
-  not reusable code. Keep parameters in the first code cell, import from the
-  package, and once a function is reused or others will run it, move it into
-  `src/` with a docstring and a test. Before committing, restart the kernel
-  and run all cells. Outputs are stripped automatically; never commit them.
-  See `notebooks/README.md`.
-
-## Fiji scripts
-
-Write Fiji work in `fiji/` with **Script Parameters**, whatever the
-language. The language is **Groovy** unless the user asks for another (e.g.
-the ImageJ macro language, Jython or a Java plugin). People often say "macro"
-for any Fiji script: if they do, ask whether they need the ImageJ macro
-language itself, and explain that Groovy is the default because it's easier
-to test. One-off scripts outside a project (the **quick-script** skill) are
-the exception: there a "macro" means an ImageJ macro. Use the
-**new-fiji-script** skill, and `fiji/measure_object_volumes.groovy` as the
-model.
-
-- Declare every input as a Script Parameter (`#@ File`, `#@ Double`,
-  `#@ String (choices = …)`, …) at the top, with a label, a default, and
-  limits where they make sense. This works in every Fiji scripting language,
-  including ImageJ macros (`.ijm`). Fiji builds the dialog from them; never
-  build one by hand (`GenericDialog` in Groovy or Jython; `Dialog.create`,
-  `getNumber`, `getString` or `File.openDialog` in a macro) or wait for the
-  user (`waitForUser`). A test checks this for `.groovy` and `.ijm` files.
-- No hard-coded paths, and nothing that needs a screen: the same script must
-  run headless (`fiji --headless --run script.groovy 'name="value",…'`), e.g.
-  on an HPC cluster. See `fiji/README.md`.
-- Check the image's calibration (voxel size and unit) and report results in
-  physical units. Stop with a clear message if it's missing, unless told
-  otherwise.
-- For large volumes, work slice by slice or block by block (virtual stacks,
-  or readers for OME-Zarr/N5), not on the whole volume in memory.
-- Write a `provenance.json` with every output: parameters, inputs, ImageJ
-  version, date, and the script's SHA-256 checksum.
-- Start with a comment saying what the script does, its inputs and outputs.
-  Comment *why*, as for Python. Use explicit getters (`imp.getStack()`), not
-  Groovy property shortcuts, which can pick the wrong method.
-- Test scripts on small synthetic images in `tests/test_fiji_scripts.py`,
-  marked `fiji`. They run only where Fiji is installed:
-  `FIJI=/path/to/Fiji.app/fiji pytest -m fiji`. Run them before opening a PR
-  that changes a script, since GitHub Actions has no Fiji.
 
 ## Tests
 
@@ -334,7 +291,6 @@ python -m pip install -e ".[dev]"                   # install for development
 pre-commit install                                  # once per copy: checks before each commit
 pytest                                              # run the tests
 pytest --cov --cov-report=term-missing              # with coverage
-FIJI=/path/to/Fiji.app/fiji pytest -m fiji          # run the Fiji scripts too
 ruff check . && ruff format --check .               # lint
 mkdocs serve                                        # preview the docs site, if there is one
 python .github/tools/check_guidance.py                      # has the guide changed?

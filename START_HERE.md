@@ -1,8 +1,8 @@
 # Start here
 
 **For researchers who are new to coding or GitHub.** You don't need to know how
-to program to use this project. An AI assistant writes and runs the code. You
-decide what it should do, check the results, and stay in charge of the science.
+to program to work on this project. An AI assistant writes and runs the code.
+You decide what it should do, check that it works, and stay in charge.
 
 This page covers everything you need to get going. Read it once, then keep it
 open while you work.
@@ -11,26 +11,18 @@ open while you work.
 
 ## What is this?
 
-This is a ready-made starting point for writing analysis code for volume EM
-and CLEM data. Good habits are built in: your work is saved step by step,
-every change is checked by another person before it counts, and tests run
+This page is for people who want to **work on biolaunch itself**: fix a bug,
+add a tool to the catalogue, or improve the desktop app. To *use* biolaunch,
+see the [Getting started guide](docs/getting-started.md) instead.
+
+biolaunch opens bioimage-analysis tools (napari, Fiji, ilastik, IMOD, …)
+packaged as containers, on laptops, workstations and HPC clusters. Good
+habits are built into the project: your work is saved step by step, every
+change is checked by another person before it counts, and tests run
 automatically to catch mistakes.
 
 It lives on **GitHub**, a website that stores code and keeps its full history,
 much like a lab notebook that never loses a page.
-
-**Just need one script?** For a small, one-off job, such as measuring the
-objects in a single segmentation, you don't have to set up a project. Ask
-your AI assistant:
-
-> Read https://github.com/ccp-volume-em/vem-project-template and follow its
-> quick-script skill (`.agents/skills/quick-script/SKILL.md`) to write me a
-> script that …
-
-It writes a single file that follows the same good practice. If the script
-grows, gets reused or shared, or its results go into a paper, move it into a
-full project: that keeps its history, tests and reviews, and makes it
-citable.
 
 ## What you need
 
@@ -46,13 +38,13 @@ citable.
 
 ## What's in the project
 
-- **`src/`**: the Python code: the launcher, its desktop app (`src/biolaunch/gui/`) and
-  command line. **`images/`**: container recipes. **`packaging/`**: the installers.
-- **`notebooks/`**: your own analysis and figures, using that code.
-- **`examples/`**: how to try it, including a script that makes a small
-  test volume.
-- **`tests/`**: automatic checks that the code gives the right answers.
-- **`docs/decisions.md`**: why you made each scientific choice.
+- **`src/biolaunch/`**: the Python code: the launcher, its desktop app
+  (`src/biolaunch/gui/`) and command line.
+- **`images/`**: container recipes. **`packaging/`**: the installers.
+- **`examples/`**: example settings for a site or HPC cluster.
+- **`tests/`**: automatic checks that the code behaves as it should.
+- **`docs/`**: the user and admin guides, and **`docs/decisions.md`**: why
+  each design choice was made.
 - Folders you don't need to touch: `tests/repository/`, `guidance/`, and the
   hidden `.agents/` and `.github/`. They keep the project tidy and up to date.
 - Your data is never stored here.
@@ -96,9 +88,6 @@ you. The AI never merges its own work.
 
 ## Your first session
 
-This page is for people who want to **work on biolaunch itself**. To *use* biolaunch,
-see the [Getting started guide](docs/getting-started.md) instead.
-
 1. **Get access.** Ask a maintainer to add you to the `ccp-volume-em/biolaunch`
    repository on GitHub.
 2. **Open the repository in your AI assistant.** Browser-based assistants let you pick
@@ -117,18 +106,18 @@ helpful colleague. Some examples:
 
 | You want to… | Try saying… |
 | --- | --- |
-| Check what already exists | "Is there already a tool that measures surface area in 3D? Search before we write anything, and tell me the options." |
-| Start something new | "I'd like to measure the surface area of each mitochondrion in my segmentation. Before writing anything, can you suggest how, and what could go wrong?" |
-| Understand code | "Explain what `measure.py` does, in plain words, without jargon." |
+| Check what already exists | "Is there already a container for ilastik we could use? Search before we write anything, and tell me the options." |
+| Start something new | "I'd like to add Cellpose to the tool list. Before writing anything, can you suggest how, and what could go wrong?" |
+| Understand code | "Explain what `binds.py` does, in plain words, without jargon." |
 | Check it works | "Run the tests and tell me what they check." |
-| Check it on real data | "Run it on the example data and show me the results. How can I check one value by hand?" |
+| Check it for real | "Launch napari with this change and show me what happens. What should I look for?" |
 | Save your progress | "Commit what we've done so far, with a clear message." |
 | Get it reviewed | "Open a pull request for this, and summarise it for my reviewer." |
 | Review it yourself | "I'm reviewing this alone. Walk me through the changes file by file, and tell me what could make it wrong." |
 | See what's changed | "What has changed in the project since last week?" |
 | Get unstuck | "Stop. Explain what went wrong, and don't change anything yet." |
 | Plan ahead | "Make an issue for adding a 3D view, so we don't forget." |
-| Record a choice | "Add a decision: we use a 50 nm minimum size because smaller objects are noise in our data." |
+| Record a choice | "Add a decision: data folders are shared read-only, because a tool must never change the originals." |
 | Tidy up | "The pull request was merged. Please tidy up the branch." |
 
 ## Before you merge
@@ -138,10 +127,10 @@ ask about them too.
 
 - [ ] **I understand what the change does.** If not, ask the AI to explain
       until you do. You're responsible for it, not the AI.
-- [ ] **It gives the right answer on something I can check.** For example,
-      a small example where you can work out the answer by hand.
+- [ ] **It does what I expect when I try it.** For example, launch a tool
+      with the change and check the behaviour you asked for.
 - [ ] **The tests are right.** Ask the AI what each new test checks, and
-      whether *you* agree the expected numbers are correct. An AI can write a
+      whether *you* agree with what it expects. An AI can write a
       test that agrees with its own mistake.
 - [ ] **The checks passed** (green tick ✅ on the pull request).
 - [ ] **No data, images, passwords or personal information** were added.
@@ -162,8 +151,8 @@ it. A few habits help:
 - **Ask the AI to break it on purpose,** and check that a test catches it.
 - **Ask a fresh AI session** (one that didn't write it) "what could make this
   wrong?", and check what it says yourself.
-- **For anything that changes your results,** try to get a colleague to look,
-  even briefly.
+- **For anything that touches security** (which folders a tool can see, how
+  containers are started), try to get a colleague to look, even briefly.
 
 The full checklist is in [REVIEWING.md](.github/REVIEWING.md#reviewing-your-own-pr).
 
@@ -176,8 +165,8 @@ The full checklist is in [REVIEWING.md](.github/REVIEWING.md#reviewing-your-own-
    unless your institute has approved that tool for such data.
 3. **Every change is reviewed before it's merged,** by a colleague if
    possible, otherwise carefully by you. The AI never merges.
-4. **Scientific decisions are yours.** Thresholds, methods and parameters
-   should be your choice, not the AI's default. Ask it for the options and
+4. **Design decisions are yours.** What users see, which tools are offered,
+   and what a tool may access should be your choice, not the AI's default. Ask it for the options and
    their trade-offs, and record what you chose and why in
    [docs/decisions.md](docs/decisions.md).
 5. **When unsure, stop and ask** a person.
@@ -192,7 +181,7 @@ Ask your reviewer or the maintainer, rather than letting the AI decide, if:
   make it pass;
 - you're asked about **licences**, **making the project public**, or
   **publishing** a release;
-- results look **surprising**, or you can't explain them.
+- something behaves in a way that's **surprising**, or you can't explain it.
 
 ## If something goes wrong
 
