@@ -78,5 +78,7 @@ Development (tests, CI and developer docs).
   for every pull request, and publishes multi-platform (amd64 + arm64) images.
 - Weekly *Newest Xpra* check: builds the display with the newest Xpra and runs the
   real-container tests, as early warning before moving to a new Xpra series.
+- The real-container test no longer fails at random: it gives Docker a few seconds
+  to remove stopped containers before checking that none are left.
 
 [Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main
