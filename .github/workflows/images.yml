@@ -3,6 +3,11 @@
 #   OCI image:      quay.io/ccp-volume-em/<name>:<version>--<build>
 #   Apptainer SIF:  oras://quay.io/ccp-volume-em/<name>-sif:<version>--<build>
 #
+# Processor types: published OCI images hold an Intel/AMD (linux/amd64) and an ARM
+# (linux/arm64) build under one name, so Apple Silicon Macs and ARM servers run them
+# natively. Pull requests build the display image natively on both kinds of runner.
+# The SIF is the Intel/AMD build only (Apptainer converts one processor type).
+#
 # Publishing is off until the repository variable PUBLISH_IMAGES is "true", and
 # needs a quay.io robot account with write access (secrets QUAY_ROBOT_USER and
 # QUAY_ROBOT_TOKEN). On a free quay.io plan, create each repository as PUBLIC in
@@ -18,6 +23,9 @@ on:
       build:
         description: "Build number (bump to republish the same software version)"
         default: "0"
+      platforms:
+        description: "Processor types to publish (advanced)"
+        default: "linux/amd64,linux/arm64"
 
 permissions:
   contents: read
@@ -28,8 +36,13 @@ jobs:
     env:
       BUILD: ${{ inputs.build || '0' }}
       PUBLISH: ${{ github.event_name == 'workflow_dispatch' && vars.PUBLISH_IMAGES == 'true' }}
+      # Empty on pull requests: the runner's own type (linux/amd64), loaded and tested.
+      PLATFORMS: ${{ github.event_name == 'workflow_dispatch' && vars.PUBLISH_IMAGES == 'true' && (inputs.platforms || 'linux/amd64,linux/arm64') || '' }}
     steps:
       - uses: actions/checkout@v7
+      - name: Emulate other processor types (multi-platform publishing only)
+        if: env.PUBLISH == 'true'
+        uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v4
       - name: Log in to quay.io
         if: env.PUBLISH == 'true'
@@ -53,6 +66,22 @@ jobs:
       - name: Test the display image
         if: env.PUBLISH != 'true'
         run: docker run --rm --entrypoint xpra localhost/biolaunch-display:latest --version
+
+  build-arm64:
+    # The same display image, built and tested natively on an ARM runner, so a
+    # change that breaks ARM (Apple Silicon, ARM servers) is caught before publishing.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build natively for linux/arm64
+        working-directory: images
+        run: docker buildx bake --load display
+      - name: Test the display image
+        run: |
+          docker image inspect --format '{{.Architecture}}' localhost/biolaunch-display:latest | grep -qx arm64
+          docker run --rm --entrypoint xpra localhost/biolaunch-display:latest --version
 
   sif:
     needs: build
