@@ -38,6 +38,7 @@ flowchart TB
 | --- | --- |
 | `detect.py` | What this computer is: OS, CPU type, display, SSH, scheduler, cloud, GPU, engines (running? rootless? in a VM? GPU toolkit?) |
 | `engine.py` | Starts Podman's machine, Docker Desktop or rootless Docker when needed. Remembers whether *it* started it, so it stops only what it started |
+| `arch.py` | Processor types: picks the native image build, or the emulated one with a warning and a slowdown estimate; the same advice for builds |
 | `decide.py` | Scores each display mode, blocks impossible ones with a reason, then picks automatically or asks |
 | `binds.py` | Folder safety checks (block / confirm / warn / info) |
 | `planner.py` | Builds runtime-neutral `ContainerSpec`s with the hardened profile; `runtimes/` renders them for each engine |

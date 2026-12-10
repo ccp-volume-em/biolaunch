@@ -61,10 +61,12 @@ or installing asks for an administrator password you don't have.
    [podman-desktop.io/downloads](https://podman-desktop.io/downloads), or from your
    institute's **Self Service** app if it's there. Open it once and accept the
    offer to set up Podman.
-2. **Apple Silicon (M1, M2, …)?** Most bioimage tools are built for Intel
-   processors and run under emulation. In Podman Desktop, turn on **Rosetta**
-   (Settings → Preferences). Expect them to be slower, and note that **NVIDIA GPU
-   features are not available on any Mac**. GPU-heavy steps, like Empanada training,
+2. **Apple Silicon (M1, M2, …)?** biolaunch detects this and uses ARM builds of tools
+   when they exist. Many bioimage tools are built only for Intel processors: those
+   run under emulation, and the launch window warns you with an estimate of how much
+   slower (about 1.5–2× with Rosetta). In Podman Desktop, turn on **Rosetta**
+   (Settings → Preferences) to keep that as small as possible. **NVIDIA GPU features
+   are not available on any Mac**. GPU-heavy steps, like Empanada training,
    belong on a workstation or the cluster.
 3. **Install biolaunch.** Open the `.dmg` for your Mac (`arm64` for Apple Silicon,
    `x86_64` for Intel) and drag **biolaunch** into **Applications**.
