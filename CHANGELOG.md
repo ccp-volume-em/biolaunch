@@ -80,5 +80,9 @@ Development (tests, CI and developer docs).
   real-container tests, as early warning before moving to a new Xpra series.
 - The real-container test no longer fails at random: it gives Docker a few seconds
   to remove stopped containers before checking that none are left.
+- `START_HERE.md`, `AGENTS.md` and `data/README.md` describe biolaunch, not the
+  analysis project the template starts from: no notebooks, Fiji-script or example-data
+  instructions, and the folder list matches the repository
+  ([#7](https://github.com/ccp-volume-em/biolaunch/pull/7)).
 
 [Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main
