@@ -82,6 +82,9 @@ Report bugs in the [issue tracker](https://github.com/ccp-volume-em/biolaunch/is
 For questions about the image-analysis tools themselves, use the
 [image.sc forum](https://forum.image.sc/).
 
+To add your lab's napari or Fiji plugins to a tool and share it, follow the tutorial
+[Make your own image with extra plugins](docs/tutorials/custom-images.md).
+
 Administrators: see the [admin guide](docs/admin.md) for site policy, HPC set-up and
 administrator mode. [Interoperability](docs/interoperability.md) covers BioContainers,
 publishing images on quay.io, and Nextflow pipelines.
