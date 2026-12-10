@@ -20,6 +20,23 @@ What's left to do, most important first. Finished work moves to
 - [ ] Usability test with biologists on managed laptops; simplify whatever confuses
       them.
 
+## Documentation website
+
+The site is ready to publish: `docs/`, built with Material for MkDocs, grouped by what
+readers need (see docs/development.md).
+
+- [ ] Publish it. This needs the repository to be public (GitHub Pages on the free
+      plan) and Pages turned on (Settings → Pages → Deploy from a branch → `gh-pages`).
+      Both are maintainer decisions.
+- [ ] Move the build to Zensical before Material for MkDocs reaches end of life (May
+      2027). Zensical already builds this site unchanged.
+- [ ] Once there are releases, keep each release's documentation available (a version
+      menu), so instructions always match the version people installed.
+- [ ] Screenshots or short screen recordings for each tutorial, and more step-by-step
+      pages split out of the user guide as it grows (e.g. sharing folders, Slurm).
+- [ ] A CCP-volumeEM landing page (`ccp-volume-em.github.io`) linking biolaunch, the
+      project template and the good practice guide, if there isn't one already.
+
 ## Interoperability principles (apply to all new work)
 
 - [ ] **Follow BioContainers conventions** for everything we publish: OCI images on
@@ -69,7 +86,9 @@ Nextflow label with the same containers and safety settings.)*
 ## Custom images: add plugins to Fiji and napari, then share them
 
 Let users install plugins and save the result as a new, named and tagged image that
-others can install. Build each one from a **recipe** (the exact original image
+others can install. Until then, the tutorial
+[Make your own image with extra plugins](docs/tutorials/custom-images.md) does the same
+by hand. Build each one from a **recipe** (the exact original image
 plus the exact plugins), not a snapshot of a running container: tools run with a
 read-only system disk, Apptainer can't save running containers, and a recipe can be
 reviewed, rebuilt and moved onto a newer base. Each custom image adds one thin layer,
