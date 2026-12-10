@@ -12,6 +12,7 @@ if it can reach the virtual display through the shared socket and cookie.
 
 import os
 import subprocess
+import time
 
 import pytest
 
@@ -27,6 +28,25 @@ pytestmark = pytest.mark.engine
 
 ENGINE = os.environ.get("BIOLAUNCH_TEST_ENGINE", "docker")
 IMAGE = os.environ.get("BIOLAUNCH_TEST_DISPLAY_IMAGE", "localhost/biolaunch-display:test")
+
+
+def containers_left(session_id: str, timeout: float = 10.0) -> list[str]:
+    """The session's containers that still exist, after giving the engine time to remove them.
+
+    The containers run with ``--rm``: ``stop`` returns once a container has stopped,
+    and the engine removes it a moment later, so an immediate ``ps -a`` can still
+    list it.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        left = subprocess.run(
+            [ENGINE, "ps", "-aq", "--filter", f"label=org.biolaunch.session={session_id}"],
+            capture_output=True,
+            text=True,
+        ).stdout.split()
+        if not left or time.monotonic() > deadline:
+            return left
+        time.sleep(0.5)
 
 
 def tool():
@@ -59,12 +79,7 @@ def test_tool_reaches_the_display_and_cleans_up(mode, tmp_path):
         prep.plan, prep.session, prep.cfg, renderer_for(prep.runtime, prep.facts), work=work
     )
     assert rc == 0
-    left = subprocess.run(
-        [ENGINE, "ps", "-aq", "--filter", f"label=org.biolaunch.session={prep.session.id}"],
-        capture_output=True,
-        text=True,
-    ).stdout.split()
-    assert left == []
+    assert containers_left(prep.session.id) == []
     assert last_config("xcheck").mode == mode
     if mode == "headless":
         assert (work / "ok").exists()  # /work is writable and files belong to us
