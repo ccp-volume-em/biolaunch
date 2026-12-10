@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import paths
+from .arch import AMD64, PlatformChoice, choose_platform
 from .binds import WORK_TARGET, Bind
 from .catalog import Settings, Tool
 from .detect import HostFacts, hidden_window
@@ -101,6 +102,23 @@ class Planner:
         self.apptainer = self.rt_name == "apptainer"
         self.vm = facts.runtimes[self.rt_name].desktop_vm
         self.plan = Plan()
+        requested = cfg.platform or "auto"
+        exact_platform = requested == "auto" and cfg.exact and cfg.image_digest
+        if exact_platform and cfg.image_platform:
+            # One digest can name builds for several processor types; "exactly the same
+            # container" means the same build, even if that needs emulation here.
+            requested = cfg.image_platform
+        self.choice: PlatformChoice = choose_platform(
+            tool.title, tool.platforms, facts, facts.runtimes[self.rt_name], requested
+        )
+        if exact_platform and cfg.image_platform and not self.choice.native:
+            self.plan.warnings.append(
+                f"Repeating the recorded launch exactly, so the same {cfg.image_platform} "
+                f"build runs. Untick 'exactly the same container version' (or use --latest) "
+                f"to use this computer's own build instead."
+            )
+        self.plan.platform, self.plan.emulated = self.choice.platform, not self.choice.native
+        self.plan.warnings += self.choice.warnings
         self.ctx: dict[str, str] = {}
         self._images: dict[str, tuple[str, str | None]] = {}
         self.ctl = paths.secure_dir(session.path / "ctl")  # display sidecar only
@@ -119,6 +137,12 @@ class Planner:
     def gpu_wanted(self) -> bool:
         choice = self.cfg.gpu
         if choice == "off" or self.t.gpu == "none":
+            return False
+        if not self.choice.native:
+            if choice == "on":
+                self.plan.warnings.append(
+                    "The GPU can't be used while the tool runs under emulation: running without it."
+                )
             return False
         if choice == "on":
             return True
@@ -147,6 +171,13 @@ class Planner:
         p.mkdir(parents=True, exist_ok=True, mode=0o700)
         return str(p)
 
+    def platform_key(self, key: str) -> str:
+        """A cache key per processor type, so one shared store serves mixed clusters.
+
+        Intel/AMD keeps the plain key, so caches made before ARM support stay valid.
+        """
+        return key if self.choice.arch == AMD64 else f"{key}_{self.choice.arch}"
+
     def image_for(self, tool: Tool) -> tuple[str, str | None]:
         """``(OCI reference, SIF path or None)``, prepared once per plan."""
         if tool.name not in self._images:
@@ -165,19 +196,24 @@ class Planner:
         key = tool.cache_key
         if self.cfg.exact and self.cfg.image_digest:
             key = f"{tool.name}_{self.cfg.image_digest.split(':')[-1][:16]}"
+        key = self.platform_key(key)
+        # Ready-made SIFs (BioContainers depot, CVMFS, our CI) are Intel/AMD builds.
+        prebuilt_ok = self.choice.arch == AMD64
         for store in filter(None, [self.s.sif_store, self.s.user_sif_store]):
             cand = Path(store) / f"{key}.sif"
             if cand.is_file():
                 return ref, str(cand)
         exact = self.cfg.exact and self.cfg.image_digest
-        if tool.cvmfs_path and Path(tool.cvmfs_path).is_file() and not exact:
+        if prebuilt_ok and tool.cvmfs_path and Path(tool.cvmfs_path).is_file() and not exact:
             return ref, tool.cvmfs_path  # BioContainers on CVMFS: no download, no conversion
         dest = Path(self.s.user_sif_store) / f"{key}.sif"
-        source = tool.sif_url if tool.sif_url and not exact else None
+        source = tool.sif_url if tool.sif_url and not exact and prebuilt_ok else None
         argv_for = (
             (lambda tmp: [self.r.exe, "pull", tmp, source])
             if source
-            else (lambda tmp: self.r.pull(ref, tmp))
+            else (
+                lambda tmp: self.r.pull(ref, tmp, self.choice.arch if self.choice.forced else None)
+            )
         )
 
         def pull():
@@ -232,6 +268,7 @@ class Planner:
             role="app",
             image=ref,
             sif=sif,
+            platform=self.choice.platform if self.choice.forced else None,
             entrypoint=self.t.entrypoint,
             command=command,
             mounts=self.user_mounts(),
@@ -643,7 +680,7 @@ class Planner:
         No image is rebuilt and no layers are duplicated; works the same with
         every engine. A site-wide pre-built add-on folder is used if present.
         """
-        key = self.t.cache_key
+        key = self.platform_key(self.t.cache_key)  # compiled wheels differ per processor
         for root in filter(None, [self.s.addons_dir, self.s.user_addons_dir]):
             d = Path(root) / key / "jupyter"
             if (d / ".complete").is_file():
@@ -660,6 +697,7 @@ class Planner:
             role="helper",
             image=ref,
             sif=sif,
+            platform=self.choice.platform if self.choice.forced else None,
             command=["sh", "-c", INSTALL_ADDON_SH, "biolaunch-addon", candidates, self.t.title],
             mounts=[Mount(str(d), ADDON_MOUNT)],
             network=True,

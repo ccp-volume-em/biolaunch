@@ -68,8 +68,17 @@ so **Launch** stays greyed out until the box is ticked:
 | ⚠ warning | Allowed, but read the advice | a OneDrive/Dropbox folder read-write (deletions sync to the cloud); a folder Docker Desktop can't see by default |
 | ℹ | Good to know | a network drive (slower); cloud files kept "online only" |
 
-**More options**: memory and processor limits (useful on shared workstations), and
-the command for *No window* mode.
+**Processor** (under *How to open it*): biolaunch detects your computer's processor
+type and says which build of the tool will run. Tools built for your type run at full
+speed (✓). On an ARM computer (Apple Silicon Mac, Windows on Snapdragon, an ARM
+server) a tool that only has an Intel/AMD build runs under **emulation**: it works,
+but you'll see a ⚠ warning with an estimate of how much slower it will be (roughly
+1.5–2× with Rosetta on a Mac, 3–10× with QEMU), and the GPU can't be used.
+
+**More options**: memory and processor limits (useful on shared workstations), the
+command for *No window* mode, and **Processor type** (advanced). Leave it on
+*Automatic*, which picks your computer's own type when the tool has one. Choose
+another only to compare builds or to work around a broken one.
 
 **Preview commands…** shows exactly what biolaunch will run, for the curious or for
 your IT team. **★ Add to Quick Access…** saves the whole set-up under a name.
@@ -165,6 +174,7 @@ biolaunch run TOOL [options] [-- COMMAND …]
     --work DIR                  # results folder (/work)
     --mode auto|ask|x11|xpra-html5|xpra-seamless|jupyter|headless
     --gpu auto|on|off   --memory 32g   --cpus 8
+    --platform auto|linux/amd64|linux/arm64   # advanced: which build (default: yours)
     --last | --favourite NAME | --config RECORD [--latest]
     --dry-run                   # show the commands only
     --yes                       # agree to folder warnings that need it (scripts)
@@ -175,6 +185,8 @@ biolaunch open SESSION          # reopen in the browser
 biolaunch history / favourites [add NAME | remove NAME]
 biolaunch storage [--clean [ITEM …]]
 biolaunch engine status|start|stop
+biolaunch build-display [--sif FILE] [--platform linux/amd64,linux/arm64]
+                                # builds for your processor type unless told otherwise
 biolaunch biocontainers search|info|add TOOL[:VERSION--BUILD]
 biolaunch export nextflow [TOOL …] -o biolaunch.config
 ```

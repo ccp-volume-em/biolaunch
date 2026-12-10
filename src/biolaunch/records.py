@@ -47,12 +47,15 @@ class LaunchConfig:
     image: str = ""
     image_digest: str | None = None
     exact: bool = False  # relaunch with exactly image_digest
+    platform: str = "auto"  # image build to run: auto (this computer's own) or linux/<arch>
     name: str = ""  # label for favourites
     notes: str = ""
     # filled in at launch time, for the record only:
     tool_title: str = ""
     runtime_version: str = ""
     display_image: str = ""
+    image_platform: str = ""  # the build that actually ran, e.g. linux/amd64
+    emulated: bool = False  # it ran under emulation (slower, results should not differ)
     biolaunch_version: str = __version__
     host: dict = field(default_factory=dict)
     created: str = ""

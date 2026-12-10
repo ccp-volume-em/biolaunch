@@ -49,13 +49,33 @@ Development (tests, CI and developer docs).
 - If the virtual display can't start, biolaunch says so at once (instead of after a
   minute) and shows the last lines of Xpra's own log, ready to send to IT.
 
+- ARM computers (Apple Silicon, Windows on ARM, ARM servers and clusters): biolaunch
+  detects the processor type and runs a tool's native ARM build when it has one. A tool
+  with only an Intel/AMD build still works, under emulation, with a clear warning
+  before launching that estimates the slowdown and says how to reduce it (Rosetta).
+  The launch window shows which build will run; **More options → Processor type** and
+  `biolaunch run --platform` choose another (advanced). Launch records note the build
+  that ran, and exact relaunches repeat it.
+- `biolaunch build-display` builds for this computer's processor type by default and
+  explains the choice; `--platform linux/amd64,linux/arm64` builds for others
+  (advanced). The in-house images do the same with `docker buildx bake`
+  (`PLATFORMS=…`), and are published for both Intel/AMD and ARM.
+- `biolaunch doctor` lists the tools that will run under emulation here, and whether
+  emulation is set up. New explanations for "no matching manifest", "exec format
+  error" and "Illegal instruction" errors.
+
 ### Fixed
 
+- Intel/AMD-only tools failed to start on Apple Silicon with recent Docker Desktop
+  ("no matching manifest for linux/arm64"): biolaunch now asks for the Intel/AMD build
+  explicitly.
 - The display image works with Xpra 7.0, now xpra.org's long-term-support version,
   and is locked to the 7.0 series so a new Xpra can't break it unannounced.
 
 ### Development
 
+- The *Images* workflow builds and tests the display image natively on an ARM runner
+  for every pull request, and publishes multi-platform (amd64 + arm64) images.
 - Weekly *Newest Xpra* check: builds the display with the newest Xpra and runs the
   real-container tests, as early warning before moving to a new Xpra series.
 

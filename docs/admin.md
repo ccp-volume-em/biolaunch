@@ -83,6 +83,13 @@ with `biolaunch sessions` / `biolaunch stop`.
   don't each download and convert 10 GB. Name each file `<tool>_<first 16 hex of the
   digest>.sif`. Users then read it in place. Per-user conversions are lock-protected
   and written atomically, so parallel jobs don't collide.
+- **ARM nodes** (e.g. Grace, Graviton, Ampere): biolaunch pulls the ARM build when a
+  tool has one, and otherwise the Intel/AMD build with `apptainer pull --arch amd64`,
+  which needs `qemu-user-static` registered with binfmt_misc on the nodes. SIFs for
+  ARM are stored as `<tool>_<digest16>_arm64.sif` (Jupyter add-ons likewise), so one
+  shared store serves mixed Intel and ARM partitions. Ready-made SIFs (BioContainers,
+  CVMFS) are Intel/AMD builds and are used on ARM only under emulation. Build the
+  display SIF on a node of each type you support.
 - **Apptainer cache**: set `apptainer_cachedir` to scratch space. The default
   (`~/.apptainer/cache`) easily fills home quotas.
 - **Jupyter add-ons** (`addons_dir`): pre-install once per image digest so compute

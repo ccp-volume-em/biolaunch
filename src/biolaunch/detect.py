@@ -97,6 +97,7 @@ class HostFacts:
     nvidia_gpu: bool = False
     dri: bool = False
     selinux: bool = False
+    binfmt: list[str] = field(default_factory=list)  # Linux emulators, e.g. qemu-x86_64
     runtimes: dict[str, RuntimeInfo] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
@@ -130,6 +131,27 @@ def _os_name() -> tuple[str, bool, bool]:
 def _arch() -> str:
     m = platform.machine().lower()
     return "arm64" if m in ("arm64", "aarch64") else "x86_64" if m in ("x86_64", "amd64") else m
+
+
+def _binfmt() -> list[str]:
+    """Names of the emulators registered with the Linux kernel (binfmt_misc).
+
+    An x86-64 emulator here (``qemu-x86_64``, ``rosetta``) lets an ARM computer run
+    Intel/AMD images, and vice versa.
+    """
+    root = Path("/proc/sys/fs/binfmt_misc")
+    try:
+        names = sorted(p.name for p in root.iterdir() if p.name not in ("register", "status"))
+    except OSError:
+        return []
+    enabled = []
+    for n in names:
+        try:
+            if (root / n).read_text().startswith("enabled"):
+                enabled.append(n)
+        except OSError:
+            continue
+    return enabled
 
 
 def _display(os_name: str) -> tuple[str | None, bool, bool, str | None]:
@@ -324,6 +346,7 @@ def detect() -> HostFacts:
         dri=Path("/dev/dri").is_dir(),
         selinux=Path("/sys/fs/selinux/enforce").exists()
         and Path("/sys/fs/selinux/enforce").read_text().strip() == "1",
+        binfmt=_binfmt() if os_name == "linux" else [],
         runtimes=detect_runtimes(os_name),
     )
     facts.shared_host = facts.scheduler is not None or login or _other_humans_logged_in()

@@ -74,9 +74,34 @@ KNOWN_PROBLEMS: list[tuple[str, str]] = [
         "A network port was taken at the last moment. Just launch again.",
     ),
     (
+        r"no matching manifest for|no image found in (the )?manifest list for architecture|"
+        r"no match for platform in manifest",
+        "This container has no build for this computer's processor type, and the engine "
+        "wasn't told to emulate one. Launch again with biolaunch (it now asks for the "
+        "Intel/AMD build and emulates it automatically), or choose a processor type under "
+        "More options → Processor type (`--platform linux/amd64` on the command line).",
+    ),
+    (
         r"exec format error|platform .* does not match",
-        "This container is built for a different kind of processor (e.g. Intel images on an "
-        "Apple Silicon Mac). Turn on Rosetta/x86 emulation in your engine's settings.",
+        "This container is built for a different kind of processor (e.g. Intel/AMD images "
+        "on an Apple Silicon Mac or an ARM server), and emulation isn't working. On a Mac, "
+        "turn on Rosetta in Podman Desktop (Settings → Preferences) or Docker Desktop "
+        "(Settings → General). On Linux, ask IT to install `qemu-user-static` (with "
+        "binfmt support). `biolaunch doctor` checks this.",
+    ),
+    (
+        r"docker exporter does not currently support exporting manifest lists|"
+        r"multi-platform build is not supported for the docker driver",
+        "Docker can't keep an image built for several processor types with its current "
+        "settings. Turn on the containerd image store (Docker Desktop: Settings → General), "
+        "build one --platform at a time, or use Podman.",
+    ),
+    (
+        r"illegal instruction|sigill|cpu does not support (avx|x86-64-v)",
+        "The tool used processor instructions that this computer can't emulate (common "
+        "for deep-learning libraries running as Intel/AMD builds on ARM). Use a native "
+        "build if the tool has one (More options → Processor type: Automatic), or run it "
+        "on an Intel/AMD computer or the cluster.",
     ),
     (
         r"\boom\b|oomkilled|out of memory|exit code 137",

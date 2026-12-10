@@ -128,8 +128,41 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
   limit (shown at the top). Raise it in Podman/Docker Desktop → Settings →
   Resources.
 - Close other programs, or use a workstation or the cluster for large volumes.
-- On Apple Silicon, tools built for Intel run under emulation (Rosetta), which is
-  slower.
+- On an ARM computer (Apple Silicon, Snapdragon, ARM servers), tools built only for
+  Intel/AMD run under emulation, which is slower. See *Processor type* below.
+
+## Processor type: ARM computers and emulation
+
+Containers are built for a processor type: **Intel/AMD** (`linux/amd64`, also called
+x86-64) or **ARM** (`linux/arm64`). biolaunch detects yours and always uses a build
+made for it when the tool has one. Otherwise the Intel/AMD build runs under
+emulation, and biolaunch warns you first, with an estimate of the slowdown.
+
+| Situation | What biolaunch does | Speed |
+| --- | --- | --- |
+| The tool has a build for your processor | Uses it | Full speed |
+| Apple Silicon Mac, Intel/AMD-only tool | Runs it with `--platform linux/amd64` | About 1.5–2× slower with Rosetta; 3–10× without |
+| ARM Linux or Windows on ARM, Intel/AMD-only tool | The same, through QEMU | About 3–10× slower, sometimes more |
+
+These are rough estimates: start-up, deep learning, segmentation and 3D rendering
+slow down most, and NVIDIA GPUs can't be used under emulation. For heavy work, use
+an Intel/AMD workstation or the cluster.
+
+- **Mac: make emulation faster.** Turn on **Rosetta**: Podman Desktop → Settings →
+  Preferences, or Docker Desktop → Settings → General ("Use Rosetta for x86_64/amd64
+  emulation", with the Apple Virtualization framework).
+- **"exec format error"** on Linux: emulation isn't installed. It needs administrator
+  rights once: ask IT to install `qemu-user-static` (with `binfmt-support` on
+  Ubuntu/Debian). `biolaunch doctor` shows whether it's there.
+- **"no matching manifest" / "no image found in manifest list"**: the engine wasn't
+  told to emulate. biolaunch does this for you; if you ran the engine yourself, add
+  `--platform linux/amd64`.
+- **"Illegal instruction"**: the tool uses processor features that emulation can't
+  provide (some deep-learning builds). Use a native build or another computer.
+- **Building images** (`biolaunch build-display`, `docker buildx bake` in `images/`)
+  builds for your own processor type by default. Building for others
+  (`--platform linux/amd64,linux/arm64`, or `PLATFORMS=…` for bake) is an advanced
+  option: much slower, because every build step is emulated.
 
 ## A session is stuck, or shows "lost"
 

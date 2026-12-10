@@ -124,7 +124,7 @@ def _config_from_args(args, catalog) -> LaunchConfig:
         Path(args.work).expanduser().mkdir(parents=True, exist_ok=True)
         binds.append(Bind(args.work, WORK_TARGET, "rw", role="work"))
     cfg.binds = binds
-    for attr in ("mode", "runtime", "gpu", "memory", "cpus"):
+    for attr in ("mode", "runtime", "gpu", "memory", "cpus", "platform"):
         if getattr(args, attr, None):
             setattr(cfg, attr, getattr(args, attr))
     if args.command:
@@ -192,6 +192,9 @@ def cmd_run(args, catalog, settings):
             f"change with --mode",
             file=sys.stderr,
         )
+    if prep.plan.platform:
+        how = "emulated, slower: see the note below" if prep.plan.emulated else "native"
+        print(f"» image build: {prep.plan.platform} ({how})", file=sys.stderr)
     if args.dry_run:
         for w in prep.plan.warnings:
             print(f"# note: {w}")
@@ -367,13 +370,67 @@ def cmd_build_display(args, catalog, settings):
             "The display image recipe isn't included in this installation; "
             "use a published display image (setting display_image)."
         )
-    if args.sif:
-        argv = ["apptainer", "build", args.sif, str(ctx / "display.def")]
-    else:
-        exe = "podman" if shutil.which("podman") else "docker"
-        argv = [exe, "build", "-t", settings.display_image, str(ctx)]
+    argv, choice = build_display_command(detect(), settings, ctx, args.platform, args.sif)
+    for m in choice.messages:
+        print(f"» {m}", file=sys.stderr)
+    for w in choice.warnings:
+        print(f"⚠ {w}", file=sys.stderr)
+    if choice.cross and not args.yes and sys.stdin.isatty():
+        if not _confirm("\nBuild for another processor type anyway?"):
+            return 2
     print("+ " + " ".join(argv), file=sys.stderr)
     return subprocess.call(argv)
+
+
+def build_display_command(facts, settings, ctx: Path, platforms=None, sif: str | None = None):
+    """The command that builds the display image, and the processor-type advice for it.
+
+    Returns
+    -------
+    (list of str, arch.BuildChoice)
+    """
+    from . import arch
+
+    if sif:
+        choice = arch.choose_build(facts, facts.runtimes.get("apptainer"), platforms)
+        if choice.platforms != [choice.native]:
+            raise SystemExit(
+                f"Apptainer builds only for this computer's own processor type "
+                f"({choice.native}). Build the SIF on a computer of the type you need."
+            )
+        return ["apptainer", "build", sif, str(ctx / "display.def")], choice
+    exe = "podman" if shutil.which("podman") else "docker"
+    choice = arch.choose_build(facts, facts.runtimes.get(exe), platforms)
+    plats = ",".join(choice.platforms)
+    if exe == "podman" and len(choice.platforms) > 1:
+        # A manifest list holds one image per processor type under a single name.
+        return [
+            exe,
+            "build",
+            "--platform",
+            plats,
+            "--manifest",
+            settings.display_image,
+            str(ctx),
+        ], choice
+    if exe == "docker" and len(choice.platforms) > 1:
+        choice.messages.append(
+            "Docker keeps a multi-platform image only with the containerd image store "
+            "(Docker Desktop: Settings → General → 'Use containerd for pulling and storing "
+            "images'). Otherwise build one platform at a time, or use Podman."
+        )
+        return [
+            exe,
+            "buildx",
+            "build",
+            "--platform",
+            plats,
+            "--load",
+            "-t",
+            settings.display_image,
+            str(ctx),
+        ], choice
+    return [exe, "build", "--platform", plats, "-t", settings.display_image, str(ctx)], choice
 
 
 def cmd_admin(args, catalog, settings):
@@ -513,6 +570,12 @@ def build_parser() -> argparse.ArgumentParser:
         "(default: the current folder, unless that's your home folder)",
     )
     r.add_argument("--gpu", choices=["auto", "on", "off"])
+    r.add_argument(
+        "--platform",
+        metavar="auto|linux/amd64|linux/arm64",
+        help="advanced: which build of the image to run (default auto: this computer's own "
+        "processor type when there is one; others run under emulation, more slowly)",
+    )
     r.add_argument("--memory", help="memory limit, e.g. 32g")
     r.add_argument("--cpus", help="processor limit, e.g. 8")
     r.add_argument("--detach", action="store_true", help="keep running after this command ends")
@@ -555,6 +618,14 @@ def build_parser() -> argparse.ArgumentParser:
     pn.add_argument("tool")
     b = sub.add_parser("build-display", help="build the shared display image")
     b.add_argument("--sif", help="build an Apptainer SIF at this path instead")
+    b.add_argument(
+        "--platform",
+        action="append",
+        metavar="linux/ARCH[,…]",
+        help="advanced: processor types to build for, e.g. linux/amd64,linux/arm64 "
+        "(default: this computer's own, detected automatically)",
+    )
+    b.add_argument("--yes", action="store_true", help="don't ask before a cross-platform build")
 
     bcp = sub.add_parser("biocontainers", help="find and add BioContainers tools")
     bcp.add_argument("action", choices=["search", "info", "add"])

@@ -68,5 +68,6 @@ class ApptainerRenderer:
     def list_instances(self) -> list[str]:
         return [self.exe, "instance", "list", "--json"]
 
-    def pull(self, ref: str, dest: str) -> list[str]:
-        return [self.exe, "pull", dest, f"docker://{ref}"]
+    def pull(self, ref: str, dest: str, arch: str | None = None) -> list[str]:
+        # --arch picks the image build; Apptainer otherwise takes this computer's own.
+        return [self.exe, "pull", *(["--arch", arch] if arch else []), dest, f"docker://{ref}"]

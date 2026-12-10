@@ -49,6 +49,10 @@ class OCIRenderer:
     ) -> list[str]:
         a = [self.exe, "run", "--rm", "--name", s.name, "--hostname", "biolaunch"]
         a += ["-d"] if s.detach else ["--init", "-i"]
+        if s.platform:
+            # Without it, Docker Desktop and Podman refuse images that lack a build for
+            # this computer's processor instead of emulating them.
+            a += ["--platform", s.platform]
         a += self._user()
         a += ["--cap-drop=ALL", "--security-opt=no-new-privileges", f"--pids-limit={pids_limit}"]
         if self.facts.selinux:
@@ -128,8 +132,8 @@ class OCIRenderer:
     def volume_rm(self, name: str) -> list[str]:
         return [self.exe, "volume", "rm", "-f", name]
 
-    def pull(self, ref: str) -> list[str]:
-        return [self.exe, "pull", ref]
+    def pull(self, ref: str, platform: str | None = None) -> list[str]:
+        return [self.exe, "pull", *(["--platform", platform] if platform else []), ref]
 
     def image_exists(self, ref: str) -> list[str]:
         return [self.exe, "image", "inspect", "--format", "{{.Id}}", ref]

@@ -3,6 +3,14 @@
 #   cd images && docker buildx bake                       # everything, local
 #   cd images && BUILD=1 docker buildx bake --push        # publish (CI: .github/workflows/images.yml)
 #
+# Processor types: by default each image is built for THIS computer's own type
+# (linux/arm64 on Apple Silicon, linux/amd64 on Intel/AMD), which is fast and runs
+# natively here. Building for other types too is an advanced option: it emulates
+# every build step (much slower) and needs a builder that can store multi-platform
+# images (or --push):
+#   cd images && PLATFORMS=linux/amd64,linux/arm64 docker buildx bake --push
+# CI publishes both, so Apple Silicon and ARM servers run our images natively.
+#
 # Tags follow the BioContainers convention, <software version>--<build>, and are
 # never moved: change the software version or bump BUILD to publish something new.
 # `contexts` wires each child to the *just-built* parent target, so every child
@@ -12,6 +20,7 @@
 variable "REGISTRY"          { default = "quay.io/ccp-volume-em" }
 variable "BUILD"             { default = "0" }
 variable "SOURCE_DATE_EPOCH" { default = "1735689600" }   # 2025-01-01
+variable "PLATFORMS"         { default = "" }   # empty: this computer's own processor type
 
 variable "DISPLAY_VERSION"   { default = "0.1.0" }   # the display sidecar's own version
 variable "NAPARI_VERSION"    { default = "0.4.18" }
@@ -26,7 +35,8 @@ group "default" {
 target "_common" {
   args      = { SOURCE_DATE_EPOCH = "${SOURCE_DATE_EPOCH}", BUILD = "${BUILD}" }
   output    = ["type=image,rewrite-timestamp=true"]
-  platforms = ["linux/amd64"]
+  # null leaves the choice to the builder, which picks its own (native) platform.
+  platforms = PLATFORMS == "" ? null : split(",", PLATFORMS)
 }
 
 target "display" {

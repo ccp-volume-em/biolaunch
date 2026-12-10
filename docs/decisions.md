@@ -25,6 +25,48 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-10: Processor types and emulation (proposed, to be confirmed)
+
+*Drafted by an AI assistant (Claude Opus 5.5) from the request "cover ARM chips rather
+than running in emulation; clear warnings with an estimate of effects when running
+AMD on ARM, but it should work; auto-detect and advise wherever a build is launched,
+with other architectures as an advanced option". The defaults and estimates below
+were picked by the assistant: maintainers should confirm or change them, in their
+own words.*
+
+- **Decision:**
+  1. Run the build made for this computer's processor type whenever the catalogue
+     lists one (`platforms`). Otherwise run the first listed build under emulation,
+     **warn but don't block**, and pass `--platform` (Docker/Podman) or `--arch`
+     (Apptainer) explicitly.
+  2. Slowdown estimates shown to users: Rosetta about **1.5–2×**, QEMU about
+     **3–10×** (and "5–20×" for build steps under emulation). These are rough
+     figures from published comparisons, not measurements of our tools.
+  3. No NVIDIA GPU under emulation (the GPU is turned off, with a warning if asked for).
+  4. An exact relaunch from a launch record repeats the recorded build
+     (`image_platform`), even if that means emulation, because one digest can name
+     different builds per processor type. `--latest` (or unticking the box) uses the
+     native build.
+  5. ARM SIFs and Jupyter add-ons get an `_arm64` suffix; Intel/AMD keep their old
+     names, so existing caches stay valid and mixed clusters can share a store.
+     Ready-made SIFs (BioContainers, CVMFS, our CI) are treated as Intel/AMD.
+  6. Builds (`build-display`, `docker buildx bake`) default to this computer's type;
+     other types are opt-in (`--platform`, `PLATFORMS=`), with a warning. CI publishes
+     amd64 + arm64.
+  7. ARM builds of our napari images take PyQt5 from conda-forge and the CPU-only
+     torch from PyPI, because PyPI has no ARM Linux PyQt5 (Qt 5.15) or CUDA torch
+     wheels for these versions. Intel/AMD builds are unchanged.
+- **Why:** *to be written by the maintainers.*
+- **Alternatives considered:** blocking emulated launches (rejected: the request was
+  that it should still work); always passing `--platform` (rejected: would force
+  single-arch digests and adds noise on native launches); measuring slowdowns per tool
+  (better, later: needs ARM hardware in CI).
+- **Effect on results:** native and emulated builds of the same tool version should
+  give the same results, but floating-point details can differ between processor
+  types (and torch CPU vs CUDA). Launch records now say which build ran
+  (`image_platform`, `emulated`). No earlier results need re-running.
+- **Decided by:** *to be confirmed.* **Links:** pull request (this change).
+
 ## 2026-12-09: Initial design choices (proposed, to be confirmed)
 
 *These entries were drafted by an AI assistant from the project brief. The reasons

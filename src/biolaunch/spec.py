@@ -37,6 +37,7 @@ class ContainerSpec:
     role: str  # app | display | helper
     image: str
     sif: str | None = None
+    platform: str | None = None  # e.g. linux/amd64: set only to run a non-native build
     command: list[str] | None = None  # None: the image's default command
     entrypoint: list[str] | None = None  # None: the image's own; [""]: none
     env: dict[str, str] = field(default_factory=dict)
@@ -85,6 +86,8 @@ class Plan:
     open_url: str | None = None  # opened in a browser automatically
     session_url: str | None = None  # what the Open button uses (contains a password)
     wait_tcp: tuple[str, int] | None = None
+    platform: str = ""  # the tool image's platform, e.g. linux/arm64
+    emulated: bool = False  # the tool runs under emulation (slower)
 
     def add(self, *a, **kw) -> Step:
         st = Step(*a, **kw)

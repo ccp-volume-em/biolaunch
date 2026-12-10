@@ -52,7 +52,10 @@ readers need (see docs/development.md).
       `extra.identifiers.biotools` filled in.
 - [ ] Accept Seqera Containers (Wave) references alongside BioContainers, as nf-core
       is moving to them; offer multi-architecture (amd64 + arm64) builds so Apple
-      Silicon runs natively.
+      Silicon runs natively. *(Started: native-build selection and emulation warnings,
+      multi-platform `images/` builds and publishing. Still to do: check the arm64
+      napari/torch images on real ARM hardware; ARM SIFs; a CUDA torch build for ARM
+      GPU servers.)*
 - [ ] Use GA4GH TRS for our own catalogue (serve `catalog.yaml` as a TRS endpoint),
       so Galaxy, Nextflow and other tools can discover our images.
 

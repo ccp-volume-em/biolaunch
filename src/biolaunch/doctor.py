@@ -16,7 +16,7 @@ import urllib.request
 import webbrowser
 from dataclasses import dataclass
 
-from . import engine, paths, storage
+from . import arch, engine, paths, storage
 from .catalog import Settings, Tool, user_settings_file
 from .detect import HostFacts, hidden_window, run_probe
 
@@ -60,6 +60,53 @@ def _registry_reachable(host: str = "quay.io") -> bool | None:
         return True  # 401 means we reached it
     except (urllib.error.URLError, OSError):
         return False
+
+
+def arch_checks(
+    facts: HostFacts, settings: Settings, tools: list[Tool] | None = None
+) -> list[Check]:
+    """This computer's processor type, which tools run natively, and the emulation cost."""
+    from .decide import choose_runtime
+
+    native = arch.host_platform(facts)
+    try:
+        rt = facts.runtimes.get(choose_runtime(facts, settings))
+    except SystemExit:
+        rt = None
+    out = [
+        Check(
+            "Processor type",
+            "ok",
+            f"{arch.describe_host(facts)}: tools built for {native} run at full speed.",
+        )
+    ]
+    emulated = [t for t in tools or [] if native not in arch.tool_platforms(t.platforms)]
+    if not emulated:
+        return out
+    target = arch.normalise(arch.tool_platforms(emulated[0].platforms)[0])
+    emu = arch.emulation(facts, rt, target)
+    names = ", ".join(t.title for t in emulated[:6]) + (" …" if len(emulated) > 6 else "")
+    summary = (
+        f"{len(emulated)} tool{'s' * (len(emulated) != 1)} ({names}) "
+        f"{'have' if len(emulated) != 1 else 'has'} no {native} build and will run under "
+        f"emulation: {emu.slowdown or 'slower than native'}. NVIDIA GPUs can't be used "
+        "under emulation."
+    )
+    if emu.available is False:
+        out.append(
+            Check(
+                "Emulation",
+                "fail",
+                summary + " Emulation isn't set up, so these tools won't start.",
+                emu.fix,
+                needs_admin=True,
+                it_request=f"install {arch.describe(target)} emulation for containers "
+                "(qemu-user-static with binfmt_misc)",
+            )
+        )
+    else:
+        out.append(Check("Emulation", "warn", summary, emu.fix))
+    return out
 
 
 def run_checks(
@@ -180,19 +227,8 @@ def run_checks(
         else:
             add(Check("WSL 2", "ok", "Windows Subsystem for Linux is available."))
 
-    # 2. architecture --------------------------------------------------------
-    if facts.arch == "arm64" and any("linux/arm64" not in t.platforms for t in tools or []):
-        add(
-            Check(
-                "Processor type",
-                "warn",
-                "This is an ARM computer (e.g. Apple Silicon); some tools are built only "
-                "for Intel/AMD processors.",
-                "They run under emulation, more slowly. Turn on Rosetta in Podman Desktop "
-                "(Settings → Preferences) or Docker Desktop (Settings → General). NVIDIA GPU "
-                "features are never available on a Mac.",
-            )
-        )
+    # 2. processor type -----------------------------------------------------
+    out.extend(arch_checks(facts, settings, tools))
 
     # 3. GPU -----------------------------------------------------------------
     if facts.nvidia_gpu:

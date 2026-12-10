@@ -27,7 +27,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from .. import records
+from .. import arch, records
 from ..binds import WORK_TARGET, Bind, check_binds, default_target
 from ..catalog import Settings, Tool
 from ..decide import DESCRIPTIONS, MODES, rank_modes
@@ -121,6 +121,10 @@ class LaunchDialog(QDialog):
             "required": "required",
         }[tool.gpu]
         form.addRow(f"GPU ({gpu_note}):", self.gpu)
+        self.arch_note = QLabel()
+        self.arch_note.setWordWrap(True)
+        self.arch_note.setTextFormat(Qt.RichText)
+        form.addRow("Processor:", self.arch_note)
         lay.addWidget(how)
 
         # ---- folders ------------------------------------------------------
@@ -172,7 +176,14 @@ class LaunchDialog(QDialog):
         # ---- advanced -----------------------------------------------------
         adv = QGroupBox("More options")
         adv.setCheckable(True)
-        adv.setChecked(bool(self.cfg.memory or self.cfg.cpus or self.cfg.command))
+        adv.setChecked(
+            bool(
+                self.cfg.memory
+                or self.cfg.cpus
+                or self.cfg.command
+                or (self.cfg.platform or "auto") != "auto"
+            )
+        )
         af = QFormLayout(adv)
         self.memory = QLineEdit(self.cfg.memory or "")
         self.memory.setPlaceholderText("no limit, e.g. 32g")
@@ -183,6 +194,15 @@ class LaunchDialog(QDialog):
         af.addRow("Memory limit:", self.memory)
         af.addRow("Processor limit:", self.cpus)
         af.addRow("Command:", self.command)
+        self.platform = QComboBox()
+        self.platform.setToolTip(
+            "Which build of the container to run. Automatic picks this computer's own "
+            "processor type when the tool has one. Other types run under emulation: they "
+            "work, but more slowly. Change this only to compare builds or work around a "
+            "broken one."
+        )
+        self._fill_platforms()
+        af.addRow("Processor type:", self.platform)
         self.exact = QCheckBox()
         if self.cfg.image_digest:
             self.exact.setText(
@@ -211,6 +231,9 @@ class LaunchDialog(QDialog):
         self._timer.timeout.connect(self.check)
         self._load(self.cfg)
         self.runtime.currentIndexChanged.connect(lambda *_: self._refresh_modes())
+        self.runtime.currentIndexChanged.connect(lambda *_: self._refresh_arch())
+        self.platform.currentIndexChanged.connect(lambda *_: self._refresh_arch())
+        self._refresh_arch()
 
     # ------------------------------------------------------------------
     def _load(self, cfg: LaunchConfig) -> None:
@@ -225,6 +248,52 @@ class LaunchDialog(QDialog):
             self._add_row(b)
         self._refresh_modes(cfg.mode)
         self.check()
+
+    def _fill_platforms(self) -> None:
+        native = arch.host_platform(self.facts)
+        listed = arch.tool_platforms(self.tool.platforms)
+        auto = arch.choose_platform(self.tool.title, self.tool.platforms, self.facts, None)
+        how = "this computer's own type" if auto.native else "runs under emulation, slower"
+        self.platform.addItem(f"Automatic (recommended): {auto.platform}, {how}", "auto")
+        for p in dict.fromkeys([native, *listed]):
+            notes = ["this computer's own type, full speed" if p == native else "emulated, slower"]
+            if p not in listed:
+                notes.append("not listed for this tool")
+            self.platform.addItem(f"{p}: {arch.describe(p)} ({'; '.join(notes)})", p)
+        want = self.cfg.platform or "auto"
+        idx = self.platform.findData(arch.platform_of(want) if want != "auto" else "auto")
+        self.platform.setCurrentIndex(max(0, idx))
+
+    def _runtime_info(self):
+        rtname = self.runtime.currentData()
+        if rtname and rtname != "auto":
+            return self.facts.runtimes.get(rtname)
+        from ..decide import choose_runtime
+
+        try:
+            return self.facts.runtimes.get(choose_runtime(self.facts, self.settings))
+        except SystemExit:
+            return None
+
+    def _refresh_arch(self) -> None:
+        """Say which build will run, and warn clearly when it will be emulated."""
+        choice = arch.choose_platform(
+            self.tool.title,
+            self.tool.platforms,
+            self.facts,
+            self._runtime_info(),
+            self.platform.currentData() or "auto",
+        )
+        if choice.native and not choice.warnings:
+            text = coloured(
+                f"✓ {choice.platform} build: made for this computer's "
+                f"{arch.describe_host(self.facts)} processor, so it runs at full speed.",
+                "ok",
+            )
+        else:
+            text = "<br>".join(coloured(f"⚠ {w}", "warn", True) for w in choice.warnings)
+        self.arch_note.setText(text)
+        self.emulated = not choice.native
 
     def _add_row(self, b: Bind) -> None:
         self.table.blockSignals(True)
@@ -410,6 +479,7 @@ class LaunchDialog(QDialog):
             image=self.cfg.image if self.exact.isChecked() else "",
             image_digest=self.cfg.image_digest if self.exact.isChecked() else None,
             exact=self.exact.isChecked(),
+            platform=self.platform.currentData() or "auto",
         )
 
     def preview(self) -> None:
