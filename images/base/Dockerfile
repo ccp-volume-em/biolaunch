@@ -15,9 +15,20 @@ ARG UBUNTU=ubuntu:24.04
 FROM ${UBUNTU}
 
 ARG DEBIAN_FRONTEND=noninteractive
+# security.ubuntu.com is sometimes out of step with itself: mid-sync indexes, or a
+# package listed before its file is there (a 404 that can last an hour or more).
+# archive.ubuntu.com mirrors the same security updates, so if apt fails,
+# apt_update and apt_install try again from there.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt-get update && apt-get install -y --no-install-recommends \
+    to_archive() { echo "apt failed: retrying with archive.ubuntu.com instead of security.ubuntu.com" >&2; \
+        sed -i 's|//security.ubuntu.com/|//archive.ubuntu.com/|g' \
+            /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null; \
+        apt-get update; }; \
+    apt_update() { apt-get update || to_archive; }; \
+    apt_install() { apt-get install -y --no-install-recommends "$@" \
+        || { to_archive && apt-get install -y --no-install-recommends "$@"; }; }; \
+    apt_update && apt_install \
         ca-certificates tini \
         libgl1 libegl1 libgl1-mesa-dri libglib2.0-0 libfontconfig1 libdbus-1-3 \
         libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \

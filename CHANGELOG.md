@@ -103,6 +103,9 @@ Development (tests, CI and developer docs).
 
 ### Development
 
+- The display and base images retry `apt` from `archive.ubuntu.com` when
+  `security.ubuntu.com` is mid-sync or missing a package file, so these Ubuntu faults
+  no longer fail image builds and the *engine* tests.
 - macOS tests run in their own *Tests (macOS)* workflow, with Python 3.12, on pull
   requests that change code, on `main` and nightly. A shortage of GitHub's macOS
   runners no longer fails the required *Tests* checks or the README badge. Linux and
