@@ -46,6 +46,9 @@ Development (tests, CI and developer docs).
 - The documentation website has a new home page, with a starting point for each kind
   of reader, and navigation grouped into getting started, tutorials, user guide,
   administrators, background, reference and contributing.
+- The administrator guide shows the desktop app's **Admin** tab, with a screenshot,
+  and says when it appears and how to use it
+  ([#8](https://github.com/ccp-volume-em/biolaunch/pull/8)).
 - If the virtual display can't start, biolaunch says so at once (instead of after a
   minute) and shows the last lines of Xpra's own log, ready to send to IT.
 
@@ -70,11 +73,13 @@ Development (tests, CI and developer docs).
   with "the virtual display :100 did not start". Podman's virtual machine runs with
   SELinux on, which stopped the display from making its connection point; biolaunch
   now turns SELinux labelling off for its containers there, as it already did on
-  Linux computers with SELinux.
+  Linux computers with SELinux
+  ([#9](https://github.com/ccp-volume-em/biolaunch/pull/9)).
 - With Podman on a Mac (or Windows), the browser page then said "missing remote
   username": Xpra 7 asks for an account name when it runs as root, as it does in
   Podman's virtual machine. biolaunch now tells Xpra to check only the session's
-  one-time password, as on Linux.
+  one-time password, as on Linux
+  ([#10](https://github.com/ccp-volume-em/biolaunch/pull/10)).
 - Intel/AMD-only tools failed to start on Apple Silicon with recent Docker Desktop
   ("no matching manifest for linux/arm64"): biolaunch now asks for the Intel/AMD build
   explicitly.
