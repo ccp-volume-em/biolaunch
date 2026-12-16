@@ -115,7 +115,12 @@ while :; do
         if [ "$PER_SOCKET_AUTH" = yes ]; then
             # per-socket auth options (xpra >= 4, including xpra.org's builds)
             set -- "$@" --dbus-launch= --lock=yes
-            UNIX_AUTH=",auth=peercred"; TCP_AUTH=",auth=file,filename=${BL_PASSWORD_FILE:-}"
+            # verify-username=no: when xpra runs as root (Podman's VM on macOS/Windows),
+            # xpra >= 6 otherwise also demands the account name, which the browser page
+            # doesn't send ("missing remote username"). The one-time password in the
+            # private file is still required; older xpra ignores the option.
+            UNIX_AUTH=",auth=peercred"
+            TCP_AUTH=",auth=file,filename=${BL_PASSWORD_FILE:-},verify-username=no"
         else
             # legacy xpra 3.x (e.g. Ubuntu 24.04's own package): global auth options
             set -- "$@" --dbus-launch=no --auth=peercred \
