@@ -39,6 +39,11 @@ or installing asks for an administrator password you don't have.
    Subsystem for Linux (**WSL 2**) if needed, which asks for administrator rights
    and a restart. *No rights?* Send IT the request from biolaunch's Setup check. It
    asks them to run `wsl --install --no-distribution` and restart.
+
+    *Or start with biolaunch:* if its installer finds no Podman or Docker, it offers
+    to install Podman Desktop for you (with `winget`, or by opening the download
+    page). You still do step 2 afterwards.
+
 3. **Install biolaunch.** Download `biolaunch-<version>-windows-setup.exe` from the
    Releases page and run it. It installs for you only, with no administrator
    prompt.
@@ -61,6 +66,11 @@ or installing asks for an administrator password you don't have.
    [podman-desktop.io/downloads](https://podman-desktop.io/downloads), or from your
    institute's **Self Service** app if it's there. Open it once and accept the
    offer to set up Podman.
+
+    *Or start with biolaunch:* if it finds no container engine when it opens, it
+    offers to install Podman Desktop for you (with Homebrew, if you have it,
+    otherwise by opening the download page).
+
 2. **Apple Silicon (M1, M2, …)?** biolaunch detects this and uses ARM builds of tools
    when they exist. Many bioimage tools are built only for Intel processors: those
    run under emulation, and the launch window warns you with an estimate of how much

@@ -64,8 +64,19 @@ Development (tests, CI and developer docs).
   emulation is set up. New explanations for "no matching manifest", "exec format
   error" and "Illegal instruction" errors.
 
+- When no container engine is found, biolaunch offers to install Podman Desktop: the
+  Windows installer has a *Container engine* page, and the desktop app asks the first
+  time it opens (and from **Install container engine…** on the Setup check tab). It
+  uses `winget` on Windows or Homebrew on macOS in a window you can watch, or opens
+  the download page. If Podman Desktop is installed but not set up yet, it says so
+  instead.
+
 ### Fixed
 
+- The desktop app on macOS didn't find Podman installed by Podman Desktop or
+  Homebrew, because an app opened from the Finder doesn't see `/opt/podman/bin` or
+  `/opt/homebrew/bin`. It now looks there too, and on Windows in Podman's and
+  Docker's install folders, so an engine installed while biolaunch is open is found.
 - Tools didn't open with Podman on a Mac (or Windows): the virtual display stopped
   with "the virtual display :100 did not start". Podman's virtual machine runs with
   SELinux on, which stopped the display from making its connection point; biolaunch

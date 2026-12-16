@@ -861,6 +861,7 @@ class MainWindow(QMainWindow):
         for text, fn in (
             ("Run checks again", self.run_checks),
             ("Start container engine", self.start_engine),
+            ("Install container engine…", self.offer_engine_install),
             ("Copy request for IT", self.copy_it_request),
             (
                 "Open help",
@@ -875,6 +876,7 @@ class MainWindow(QMainWindow):
         row.addStretch()
         v.addLayout(row)
         self.checks: list[doctor.Check] = []
+        self._engine_offered = False
         return w
 
     def run_checks(self) -> None:
@@ -905,6 +907,10 @@ class MainWindow(QMainWindow):
             )
             self.checks_tree.setCurrentItem(worst or self.checks_tree.topLevelItem(0))
             self._update_engine_label()
+            if not self.facts.runtimes and not self._engine_offered:
+                self._engine_offered = True
+                self.tabs.setCurrentIndex(3)
+                self.offer_engine_install()
 
         run_async(work, show, lambda e: error_box(self, "Checks failed", str(e)))
 
@@ -935,6 +941,67 @@ class MainWindow(QMainWindow):
             return
         QGuiApplication.clipboard().setText(text)
         self._show_text("Request for IT (copied to the clipboard)", text)
+
+    def offer_engine_install(self) -> None:
+        """Offer to install Podman Desktop, or say what to ask IT for."""
+        osn = self.facts.os if self.facts else sys.platform
+        inst = doctor.engine_install(osn)
+        box = QMessageBox(self)
+        box.setWindowTitle("Install a container engine")
+        box.setIcon(QMessageBox.Information)
+        box.setText(
+            "biolaunch needs a container engine to run tools. "
+            + (
+                "None was found on this computer."
+                if self.facts and not self.facts.runtimes
+                else "This installs one."
+            )
+        )
+        if inst is None:
+            box.setInformativeText(doctor.install_hint(osn))
+            box.addButton(QMessageBox.Close)
+            box.open()
+            self.engine_box = box
+            return
+        if inst.installed:
+            box.setInformativeText(inst.after)
+            box.addButton(QMessageBox.Close)
+            box.open()
+            self.engine_box = box
+            return
+        info = f"We recommend {inst.engine}: it's free. "
+        if inst.command:
+            info += (
+                f"biolaunch can install it for you with <code>{' '.join(inst.command)}</code>. "
+                "A terminal window opens to show the progress, and may ask for your "
+                "password or to accept a licence. "
+            )
+        info += (
+            f"{inst.after}<br><br>Already have Docker Desktop and a licence for it? "
+            "Open it, then click Run checks again."
+        )
+        box.setInformativeText(info)
+        install = box.addButton(f"Install {inst.engine}", QMessageBox.AcceptRole)
+        install.setVisible(bool(inst.command))
+        page = box.addButton("Open download page", QMessageBox.ActionRole)
+        box.addButton("Not now", QMessageBox.RejectRole)
+        box.setDefaultButton(install if inst.command else page)
+
+        def chosen(button) -> None:
+            if button is install:
+                try:
+                    doctor.start_engine_install(osn, inst)
+                except OSError as e:
+                    error_box(self, "Couldn't start the installer", str(e))
+                    QDesktopServices.openUrl(QUrl(inst.url))
+            elif button is page:
+                QDesktopServices.openUrl(QUrl(inst.url))
+
+        box.buttonClicked.connect(chosen)
+        # open() rather than exec(): checks run in the background, and a modal loop
+        # started from their callback would block the rest of the start-up.
+        box.open()
+        self.engine_box = box
 
     def start_engine(self) -> None:
         facts = self.facts or detect()
