@@ -107,7 +107,8 @@ Development (tests, CI and developer docs).
   requests that change code, on `main` and nightly. A shortage of GitHub's macOS
   runners no longer fails the required *Tests* checks or the README badge. Linux and
   Windows still test Python 3.11–3.13
-  ([#15](https://github.com/ccp-volume-em/biolaunch/pull/15)).
+  ([#15](https://github.com/ccp-volume-em/biolaunch/pull/15),
+  [#16](https://github.com/ccp-volume-em/biolaunch/pull/16)).
 - The *Images* workflow builds and tests the display image natively on an ARM runner
   for every pull request, and publishes multi-platform (amd64 + arm64) images.
 - Weekly *Newest Xpra* check: builds the display with the newest Xpra and runs the
