@@ -71,6 +71,10 @@ Development (tests, CI and developer docs).
   SELinux on, which stopped the display from making its connection point; biolaunch
   now turns SELinux labelling off for its containers there, as it already did on
   Linux computers with SELinux.
+- With Podman on a Mac (or Windows), the browser page then said "missing remote
+  username": Xpra 7 asks for an account name when it runs as root, as it does in
+  Podman's virtual machine. biolaunch now tells Xpra to check only the session's
+  one-time password, as on Linux.
 - Intel/AMD-only tools failed to start on Apple Silicon with recent Docker Desktop
   ("no matching manifest for linux/arm64"): biolaunch now asks for the Intel/AMD build
   explicitly.
