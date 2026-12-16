@@ -66,6 +66,11 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- Tools didn't open with Podman on a Mac (or Windows): the virtual display stopped
+  with "the virtual display :100 did not start". Podman's virtual machine runs with
+  SELinux on, which stopped the display from making its connection point; biolaunch
+  now turns SELinux labelling off for its containers there, as it already did on
+  Linux computers with SELinux.
 - Intel/AMD-only tools failed to start on Apple Silicon with recent Docker Desktop
   ("no matching manifest for linux/arm64"): biolaunch now asks for the Intel/AMD build
   explicitly.
