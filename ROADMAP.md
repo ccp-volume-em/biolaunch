@@ -23,6 +23,10 @@ What's left to do, most important first. Finished work moves to
 - [ ] Decide whether to offer a macOS `.pkg` as well as the `.dmg`, for institutes
       that deploy software with Jamf or Intune. It needs a separate "Developer ID
       Installer" certificate.
+- [ ] Decide how to keep the Intel macOS `.dmg` after August 2027, when GitHub stops
+      offering Intel (x86_64) Mac runners (`macos-15-intel` is the last). Options:
+      cross-build x86_64 on Apple Silicon (an x86_64 Python under Rosetta, or a
+      universal2 build), or stop offering an Intel download.
 - [ ] Usability test with biologists on managed laptops; simplify whatever confuses
       them.
 

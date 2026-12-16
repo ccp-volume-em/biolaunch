@@ -113,5 +113,7 @@ Development (tests, CI and developer docs).
   analysis project the template starts from: no notebooks, Fiji-script or example-data
   instructions, and the folder list matches the repository
   ([#7](https://github.com/ccp-volume-em/biolaunch/pull/7)).
+- The *Installers* workflow builds the Intel macOS disk image on the `macos-15-intel`
+  runner: GitHub retired `macos-13`, so that job waited in the queue and never ran.
 
 [Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main

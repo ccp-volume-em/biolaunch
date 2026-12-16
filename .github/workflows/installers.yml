@@ -24,7 +24,8 @@ jobs:
             kind: windows
           - os: macos-latest # Apple Silicon
             kind: macos
-          - os: macos-13 # Intel
+          # GitHub's last Intel image; x86_64 runners end in August 2027 (see ROADMAP)
+          - os: macos-15-intel
             kind: macos
           - os: ubuntu-22.04 # older glibc: the AppImage runs on more distributions
             kind: linux
