@@ -2,6 +2,7 @@
 # workflow creates it from a version tag), and attaches them to the release:
 #   Windows: per-user setup.exe (no admin rights)   macOS: .dmg (Apple Silicon and Intel)
 #   Linux:   single-file .AppImage
+# Each is attached twice, with and without the version in its name, plus SHA256SUMS.
 # Run it by hand (Actions → Installers → Run workflow) to test a build without releasing.
 name: Installers
 
@@ -90,6 +91,18 @@ jobs:
         with:
           path: installers
           merge-multiple: true
+      # A copy of each installer without the version in its name lets the docs link to
+      # .../releases/latest/download/<name>, which always gets the newest one.
+      - name: Copies with fixed names, and checksums
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          cd installers
+          for f in biolaunch-"${TAG#v}"-*; do
+            cp "$f" "biolaunch-${f#biolaunch-"${TAG#v}"-}"
+          done
+          sha256sum biolaunch-* > SHA256SUMS
+          cat SHA256SUMS
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

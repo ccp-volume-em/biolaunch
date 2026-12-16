@@ -32,6 +32,10 @@ Development (tests, CI and developer docs).
   (`base → napari → napari-torch → plugin`).
 - Installers: per-user Windows setup (no admin rights), macOS disk image, Linux
   AppImage, and a one-line installer for Linux and HPC.
+- Each release has the installers also under fixed names (e.g.
+  `biolaunch-windows-setup.exe`), so download links always get the newest version,
+  and a `SHA256SUMS` file to check the downloads
+  ([#13](https://github.com/ccp-volume-em/biolaunch/pull/13)).
 - BioContainers: search and add tools (`biolaunch biocontainers`, or **Add from
   BioContainers…**). On HPC, ready-made Apptainer images are used from CVMFS or
   downloaded, instead of converted.
