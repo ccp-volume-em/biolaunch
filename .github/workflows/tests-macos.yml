@@ -1,0 +1,46 @@
+# The tests on macOS, kept apart from the Tests workflow because GitHub's macOS
+# runners are often short: a job that waits too long for one is cancelled. Here
+# that only marks this workflow, not the required all-tests check or the README
+# badge. Check this workflow's result before releasing, and on pull requests that
+# change macOS behaviour.
+name: Tests (macOS)
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "packaging/**"
+      - "pyproject.toml"
+      - ".github/workflows/tests-macos.yml"
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *" # nightly, when macOS runners are less busy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Only the newest commit needs testing: dropping older runs means fewer macOS
+# runners to wait for.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          # The Python the macOS installers bundle
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: python -m pip install ".[test]"
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen # the desktop-app tests need no screen
+        run: python -m pytest -v --cov --cov-report=term-missing
