@@ -63,6 +63,13 @@ sudo biolaunch admin kill all         # immediately, everyone's (e.g. before mai
 sudo biolaunch admin list --json      # for scripts and monitoring
 ```
 
+In the desktop app, administrators get an extra **Admin** tab with the same list:
+select sessions, then **Stop selected** (graceful) or **Kill selected**
+(immediately). biolaunch asks you to confirm first. On Linux the tab appears when
+you run the app as root or the `sudo` rule from the previous section is in place.
+
+![The Admin tab, listing sessions of three users](images/admin.png)
+
 Sessions are found three ways, so none slip through: the registry; each engine's
 containers labelled `org.biolaunch.session` (rootful Docker/Podman, and every user's
 rootless Podman via `runuser`); and processes carrying `BIOLAUNCH_SESSION` in their
