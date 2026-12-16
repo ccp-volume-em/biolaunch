@@ -119,6 +119,12 @@ with `biolaunch sessions` / `biolaunch stop`.
   Service. Unsigned builds need an exception, or sign them (the Installers workflow
   signs and notarises when `MACOS_SIGN_IDENTITY` and `MACOS_NOTARY_PROFILE` secrets
   exist).
+- **Download links**: every release has the installers both with the version in the
+  name and without it, so
+  `https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-windows-setup.exe`
+  (and the same for the other files) always gets the newest release. Check downloads
+  against the release's `SHA256SUMS` file (`sha256sum -c SHA256SUMS --ignore-missing`,
+  or `Get-FileHash` on Windows).
 - **Linux**: `podman`, `uidmap`, subuid/subgid ranges for users, and
   `libxcb-cursor0` for the desktop app.
 - **Proxies**: configure the engine's proxy (Podman machine / Docker Desktop settings)
