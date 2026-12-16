@@ -103,6 +103,9 @@ Development (tests, CI and developer docs).
 
 ### Development
 
+- The *Tests* workflow runs on macOS with Python 3.12 only (Linux and Windows still
+  test 3.11–3.13), so a shortage of GitHub's macOS runners no longer fails runs
+  ([#15](https://github.com/ccp-volume-em/biolaunch/pull/15)).
 - The *Images* workflow builds and tests the display image natively on an ARM runner
   for every pull request, and publishes multi-platform (amd64 + arm64) images.
 - Weekly *Newest Xpra* check: builds the display with the newest Xpra and runs the
