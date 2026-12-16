@@ -182,7 +182,10 @@ PR is still open, or that has work not in `main`, without asking its owner.
 
 ## Tests
 
-- Run `pytest` before every commit. CI runs it on Linux, macOS and Windows.
+- Run `pytest` before every commit. CI runs it on Linux and Windows (*Tests*,
+  required to merge) and on macOS (*Tests (macOS)*, not required, because GitHub
+  often has too few macOS runners). If you change how biolaunch behaves on macOS,
+  check *Tests (macOS)* has passed before merging.
 - Every new feature and bug fix needs a test.
 - Work out expected values independently (e.g. by hand from a small synthetic
   volume), not by running the code and copying the result. This matters most
