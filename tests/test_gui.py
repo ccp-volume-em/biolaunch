@@ -95,3 +95,46 @@ def test_launch_window_warns_about_emulation_on_an_arm_mac(qapp, tmp_path):
     assert d.platform.currentData() == "auto"
     assert d.platform.findData("linux/arm64") >= 0  # offered, marked "not listed"
     assert d.current_config().platform == "auto"
+
+
+def test_install_offer_runs_the_package_manager(qapp, monkeypatch):
+    from biolaunch import doctor
+    from biolaunch.gui import app as gui
+
+    monkeypatch.setattr(gui, "_detect_host", lambda: host())
+    w = gui.MainWindow()
+    try:
+        inst = doctor.EngineInstall("Podman Desktop", ["brew", "x"], "https://example", "Then…")
+        started = []
+        monkeypatch.setattr(gui.doctor, "engine_install", lambda osn: inst)
+        monkeypatch.setattr(gui.doctor, "start_engine_install", lambda *a: started.append(a))
+        w.facts = host(os="darwin")
+        w.offer_engine_install()
+        install = next(b for b in w.engine_box.buttons() if b.text() == "Install Podman Desktop")
+        assert install.isVisibleTo(w.engine_box)
+        install.click()
+        assert started == [("darwin", inst)]
+    finally:
+        w.quitting = True
+        w.timer.stop()
+        w.close()
+
+
+def test_install_offer_without_a_package_manager_only_links_the_download(qapp, monkeypatch):
+    from biolaunch import doctor
+    from biolaunch.gui import app as gui
+
+    monkeypatch.setattr(gui, "_detect_host", lambda: host())
+    w = gui.MainWindow()
+    try:
+        inst = doctor.EngineInstall("Podman Desktop", [], "https://example", "Then…")
+        monkeypatch.setattr(gui.doctor, "engine_install", lambda osn: inst)
+        w.facts = host(os="windows")
+        w.offer_engine_install()
+        texts = {b.text(): b.isVisibleTo(w.engine_box) for b in w.engine_box.buttons()}
+        assert texts["Install Podman Desktop"] is False
+        assert texts["Open download page"] is True
+    finally:
+        w.quitting = True
+        w.timer.stop()
+        w.close()

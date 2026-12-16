@@ -47,6 +47,86 @@ Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "Path"; \
 Filename: "{app}\biolaunch-gui.exe"; Description: "Open biolaunch now"; Flags: nowait postinstall skipifsilent
 
 [Code]
+// Container engine page: shown only when neither Podman nor Docker is found.
+// biolaunch also checks on first start, so skipping here is always safe.
+var
+  EnginePage: TInputOptionWizardPage;
+
+const
+  PodmanDesktopUrl = 'https://podman-desktop.io/downloads';
+
+function EngineInstalled: Boolean;
+var
+  Pf: string;
+begin
+  // ProgramW6432 is the 64-bit Program Files even when setup runs as 32-bit.
+  Pf := GetEnv('ProgramW6432');
+  if Pf = '' then
+    Pf := GetEnv('ProgramFiles');
+  Result :=
+    // Podman Desktop installs per user; its set-up adds podman.exe later.
+    FileExists(ExpandConstant('{localappdata}\Programs\Podman Desktop\Podman Desktop.exe')) or
+    FileExists(Pf + '\RedHat\Podman\podman.exe') or
+    FileExists(Pf + '\Docker\Docker\resources\bin\docker.exe') or
+    (FileSearch('podman.exe', GetEnv('PATH')) <> '') or
+    (FileSearch('docker.exe', GetEnv('PATH')) <> '');
+end;
+
+function WingetPath: string;
+begin
+  // winget is an "app execution alias" in the user's WindowsApps folder.
+  Result := ExpandConstant('{localappdata}\Microsoft\WindowsApps\winget.exe');
+  if not FileExists(Result) then
+    Result := FileSearch('winget.exe', GetEnv('PATH'));
+end;
+
+procedure InitializeWizard;
+begin
+  EnginePage := CreateInputOptionPage(wpSelectTasks,
+    'Container engine',
+    'biolaunch needs a container engine to run tools. None was found on this computer.',
+    'We recommend Podman Desktop: it''s free. It needs Windows Subsystem for Linux ' +
+    '(WSL 2), which needs administrator rights once; if you don''t have them, ' +
+    'biolaunch''s Setup check writes a request you can send to IT.' + #13#10#13#10 +
+    'Already have Docker Desktop and a licence for it? Choose the last option.',
+    True, False);
+  if WingetPath <> '' then
+    EnginePage.Add('Install Podman Desktop now (a window shows the progress)')
+  else
+    EnginePage.Add('Open the Podman Desktop download page when setup finishes');
+  EnginePage.Add('Not now: I''ll install one later, or ask IT');
+  EnginePage.SelectedValueIndex := 0;
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (PageID = EnginePage.ID) and EngineInstalled;
+end;
+
+procedure InstallEngine;
+var
+  Winget: string;
+  Code: Integer;
+begin
+  Winget := WingetPath;
+  if Winget <> '' then begin
+    WizardForm.StatusLabel.Caption := 'Installing Podman Desktop...';
+    if Exec(Winget, 'install --id RedHat.Podman-Desktop --exact', '', SW_SHOW,
+            ewWaitUntilTerminated, Code) and (Code = 0) then
+      exit;
+    SuppressibleMsgBox('Podman Desktop wasn''t installed (winget exit code ' +
+      IntToStr(Code) + '). The download page opens instead.', mbInformation, MB_OK, IDOK);
+  end;
+  ShellExec('open', PodmanDesktopUrl, '', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and not WizardSilent and not ShouldSkipPage(EnginePage.ID)
+     and (EnginePage.SelectedValueIndex = 0) then
+    InstallEngine;
+end;
+
 function NeedsAddPath(Dir: string): Boolean;
 var Paths: string;
 begin

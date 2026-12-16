@@ -17,6 +17,12 @@ What's left to do, most important first. Finished work moves to
 - [ ] Publish the display image to a registry (immutable version tags), and make it
       the default `display_image`.
 - [ ] Code-sign the Windows installer, and sign and notarise the macOS app.
+- [ ] Try the *Container engine* page of the Windows installer on a clean Windows 10
+      and 11 (with and without `winget`, with and without administrator rights), and
+      the first-start offer on a Mac without Podman Desktop. Neither has been run yet.
+- [ ] Decide whether to offer a macOS `.pkg` as well as the `.dmg`, for institutes
+      that deploy software with Jamf or Intune. It needs a separate "Developer ID
+      Installer" certificate.
 - [ ] Usability test with biologists on managed laptops; simplify whatever confuses
       them.
 

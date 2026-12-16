@@ -294,8 +294,44 @@ def _apptainer() -> RuntimeInfo | None:
     return None
 
 
+def engine_dirs(os_name: str) -> list[str]:
+    """Folders where the engine installers put ``podman`` and ``docker``.
+
+    An app opened from the Finder gets only the system PATH, without the folders
+    the Podman and Homebrew installers add in shell profiles. On Windows, an engine
+    installed while biolaunch runs adds its folder to the PATH of new processes
+    only.
+    """
+    if os_name == "darwin":
+        return [
+            "/opt/podman/bin",
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            "/Applications/Docker.app/Contents/Resources/bin",
+        ]
+    if os_name == "windows":
+        pf = os.environ.get("ProgramFiles", r"C:\Program Files")
+        return [rf"{pf}\RedHat\Podman", rf"{pf}\Docker\Docker\resources\bin"]
+    return []
+
+
+def add_engine_dirs_to_path(os_name: str, env: dict | None = None) -> list[str]:
+    """Append the :func:`engine_dirs` that exist and are missing to ``PATH``.
+
+    Returns the folders added. Every later ``podman``/``docker`` call, here and in
+    the engine and admin code, then finds the engine by name.
+    """
+    env = os.environ if env is None else env
+    current = env.get("PATH", "").split(os.pathsep)
+    added = [d for d in engine_dirs(os_name) if d not in current and Path(d).is_dir()]
+    if added:
+        env["PATH"] = os.pathsep.join([p for p in current if p] + added)
+    return added
+
+
 def detect_runtimes(os_name: str) -> dict[str, RuntimeInfo]:
     """Find docker, podman and apptainer, and whether each is ready to use."""
+    add_engine_dirs_to_path(os_name)
     found = {}
     for probe in (_podman, _docker):
         if r := probe(os_name):

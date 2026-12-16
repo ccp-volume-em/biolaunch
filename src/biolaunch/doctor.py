@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import contextlib
 import os
+import shlex
 import shutil
 import subprocess
 import urllib.error
 import urllib.request
 import webbrowser
 from dataclasses import dataclass
+from pathlib import Path
 
 from . import arch, engine, paths, storage
 from .catalog import Settings, Tool, user_settings_file
@@ -378,6 +380,100 @@ def it_request(checks: list[Check], facts: HostFacts) -> str:
         "without extra privileges, and only see the folders I choose.\n\n"
         "Thank you!"
     )
+
+
+PODMAN_DESKTOP_URL = "https://podman-desktop.io/downloads"
+WINGET_PODMAN_DESKTOP = ["winget", "install", "--id", "RedHat.Podman-Desktop", "--exact"]
+BREW_PODMAN_DESKTOP = ["brew", "install", "--cask", "podman-desktop"]
+
+
+@dataclass
+class EngineInstall:
+    """How biolaunch can help install a container engine on this computer.
+
+    ``command`` is shown to the person and run in a terminal window they can watch,
+    so any question from the package manager (a licence, a password) reaches them.
+    It is empty when the only help is the download page.
+    """
+
+    engine: str
+    command: list[str]
+    url: str
+    after: str
+    installed: bool = False  # the app is there, but its set-up hasn't been run
+
+
+def podman_desktop_app(osn: str) -> Path | None:
+    """Where the Podman Desktop app is installed by default on ``osn``."""
+    if osn == "darwin":
+        return Path("/Applications/Podman Desktop.app")
+    if osn == "windows":
+        local = os.environ.get("LOCALAPPDATA", "")
+        return Path(local, "Programs", "Podman Desktop", "Podman Desktop.exe") if local else None
+    return None
+
+
+def engine_install(
+    osn: str, which=shutil.which, exists=lambda p: p.exists()
+) -> EngineInstall | None:
+    """The recommended way to install a container engine here, or ``None``.
+
+    Podman Desktop on Windows (with winget) and macOS (with Homebrew), otherwise its
+    download page. On Linux installing Podman needs administrator rights, so there
+    is no one-click option: :data:`INSTALL` says what to ask IT for. When Podman
+    Desktop is already installed, ``installed`` is set and there's nothing to run.
+    """
+    app = podman_desktop_app(osn)
+    if app is not None and exists(app):
+        return EngineInstall(
+            "Podman Desktop",
+            [],
+            PODMAN_DESKTOP_URL,
+            "Podman Desktop is installed but not set up yet. Open it and follow its set-up: "
+            "it creates the Podman 'machine' that runs the tools. Then click Run checks again.",
+            installed=True,
+        )
+    after = (
+        "When it has finished, open Podman Desktop once and follow its set-up: it creates "
+        "the Podman 'machine' that runs the tools. Then click Run checks again."
+    )
+    if osn == "windows":
+        cmd = WINGET_PODMAN_DESKTOP if which("winget") else []
+        after += (
+            " Podman needs Windows Subsystem for Linux (WSL 2), which needs administrator "
+            "rights once: if you can't install it, use Copy request for IT."
+        )
+        return EngineInstall("Podman Desktop", cmd, PODMAN_DESKTOP_URL, after)
+    if osn == "darwin":
+        cmd = BREW_PODMAN_DESKTOP if which("brew") else []
+        return EngineInstall("Podman Desktop", cmd, PODMAN_DESKTOP_URL, after)
+    return None
+
+
+def terminal_argv(osn: str, command: list[str], which=shutil.which) -> list[str]:
+    """Arguments that run ``command`` in a new terminal window the person can see.
+
+    The window stays open afterwards, so the result (or an error) can be read.
+    """
+    exe = which(command[0]) or command[0]
+    if osn == "windows":
+        # `start` opens a new console window; the first quoted argument is its title.
+        return ["cmd", "/c", "start", "biolaunch", "cmd", "/k", exe, *command[1:]]
+    if osn == "darwin":
+        line = shlex.join([exe, *command[1:]])
+        return [
+            "osascript",
+            "-e",
+            f'tell application "Terminal" to do script "{line}"',
+            "-e",
+            'tell application "Terminal" to activate',
+        ]
+    raise ValueError(f"no terminal window for {osn}")
+
+
+def start_engine_install(osn: str, inst: EngineInstall) -> None:
+    """Run ``inst.command`` in a terminal window, without waiting for it."""
+    subprocess.Popen(terminal_argv(osn, inst.command), **hidden_window())  # noqa: S603
 
 
 def install_hint(osn: str) -> str:
