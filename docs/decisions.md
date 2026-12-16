@@ -239,3 +239,24 @@ their own words, and record who decided.*
   `packaging/`, outside the template's standard folders.
 - **Why:** both are core deliverables of this project. They are not the template's
   optional "container" part, which packages the project's own command in a container.
+
+### Rebuild the local display image when its recipe changes
+
+- **Decision:** `build-display` labels the image with a fingerprint (SHA-256) of the
+  recipe in `images/display`. Before a launch, biolaunch compares the label with the
+  recipe it ships with, and builds the image if it is missing or was built from a
+  different recipe. Only the default `localhost/biolaunch-display:latest` is managed
+  this way: any other `display_image` is the administrator's own and is never
+  rebuilt. Claude chose these defaults (automatic build rather than a prompt; only
+  the default image); to be confirmed.
+- **Why:** an image built before a fix kept being used after biolaunch was updated
+  (the Mac *"missing remote username"* error came back from an image built before
+  the fix). The Setup check already promised the image is "built the first time you
+  open a tool", but the launch asked for `biolaunch build-display` instead, which
+  desktop-app users can't easily run.
+- **Alternatives considered:** a version number in the image tag (has to be bumped by
+  hand, and is easy to forget); asking the user before building (one more question
+  for a step they can't judge); publishing the display image to a registry and
+  pulling a pinned version (still on the ROADMAP; this doesn't rule it out).
+- **Effect on results:** none. The display only shows the tool's windows. An image
+  built before this change is rebuilt once, the next time a tool is opened.

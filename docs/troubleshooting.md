@@ -103,6 +103,8 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
   issue. A line like *no such option* means the display image has a newer Xpra than
   this version of biolaunch supports: ask your administrator to rebuild it with
   `biolaunch build-display`, which installs the Xpra version biolaunch was tested with.
+  (The default display image on your own computer is rebuilt automatically whenever
+  biolaunch's recipe for it changes.)
 - Linux app doesn't start with *could not load the Qt platform plugin "xcb"*: IT
   needs to install `libxcb-cursor0` (Debian/Ubuntu) or `xcb-util-cursor`
   (Fedora/RHEL). The AppImage includes it.

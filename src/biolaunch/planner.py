@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import paths
+from . import display, paths
 from .arch import AMD64, PlatformChoice, choose_platform
 from .binds import WORK_TARGET, Bind
 from .catalog import Settings, Tool
@@ -395,7 +395,7 @@ class Planner:
         if not self.apptainer:
             self.plan.add(
                 "prepare",
-                "check the display image is available",
+                "check the display image is up to date (a build, when needed, takes minutes)",
                 fn=lambda: self._ensure_display_image(ref),
                 timeout=1800,
             )
@@ -425,15 +425,34 @@ class Planner:
         return port, password
 
     def _ensure_display_image(self, ref: str) -> None:
-        have = subprocess.run(self.r.image_exists(ref), capture_output=True, **hidden_window())
+        # Only the default image is biolaunch's to build; another localhost image
+        # is the administrator's own, built their way.
+        ctx = display.recipe_dir() if ref == display.MANAGED_IMAGE else None
+        have = subprocess.run(
+            display.labels_command(self.r.exe, ref),
+            capture_output=True,
+            text=True,
+            **hidden_window(),
+        )
         if have.returncode == 0:
+            if ctx is None or display.is_current(have.stdout, ctx):
+                return
+        elif not ref.startswith("localhost/"):
+            subprocess.run(self.r.pull(ref), check=True, **hidden_window())
             return
-        if ref.startswith("localhost/"):
+        elif ctx is None:
             raise PlanError(
                 f"The display image {ref} hasn't been built yet. Run "
                 f"`biolaunch build-display` once (or ask your administrator)."
             )
-        subprocess.run(self.r.pull(ref), check=True, **hidden_window())
+        argv, _ = display.build_command(self.f, self.s, ctx, exe=self.rt_name)
+        built = subprocess.run(argv, capture_output=True, text=True, **hidden_window())
+        if built.returncode != 0:
+            tail = "\n".join((built.stderr or built.stdout or "").strip().splitlines()[-15:])
+            raise PlanError(
+                f"Couldn't build the display image {ref}. It needs an internet "
+                f"connection the first time, and after biolaunch updates it.\n{tail}"
+            )
 
     def _wait_display(self) -> str:
         # The sidecar writes ctl/display only once the X socket exists AND the cookie is
