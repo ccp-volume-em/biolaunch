@@ -73,6 +73,25 @@ own words.*
 are the assistant's proposals: maintainers should confirm or change each one, in
 their own words, and record who decided.*
 
+### Turn off SELinux labelling for containers in Podman's virtual machine
+
+- **Decision:** on macOS and Windows, containers started with Podman get
+  `--security-opt=label=disable`, as on Linux computers with SELinux enforcing.
+  Proposed by Claude after the maintainer found and tested the problem on a Mac
+  (16 December 2026); to be confirmed.
+- **Why:** Podman's virtual machine runs Fedora with SELinux enforcing. Its labels
+  stopped the display's X server from creating its socket in the shared in-memory
+  volume, so no tool could open. With labelling off, the socket appears (tested on the
+  Mac with Xpra 7.0).
+- **Alternatives considered:** relabelling the volume (`:z`), which would also
+  relabel the person's own folders shared into the VM, permanently; giving the volume
+  an SELinux context, which depends on Podman's policy version and is untested;
+  telling users to switch SELinux off in the VM (weakens it for everything else).
+- **What still protects users:** every other rule stays (no capabilities,
+  no-new-privileges, read-only system disk, private display folder, ports only on
+  this computer), and the VM itself separates containers from the Mac or PC.
+- **Effect on results:** none.
+
 ### Recommend Podman (rootless / Podman Desktop) over Docker
 
 - **Decision:** biolaunch prefers rootless Podman on Linux and Podman Desktop on

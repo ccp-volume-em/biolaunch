@@ -55,7 +55,11 @@ class OCIRenderer:
             a += ["--platform", s.platform]
         a += self._user()
         a += ["--cap-drop=ALL", "--security-opt=no-new-privileges", f"--pids-limit={pids_limit}"]
-        if self.facts.selinux:
+        # Podman's virtual machine on macOS and Windows runs Fedora with SELinux
+        # enforcing, whatever the computer itself has. Its labels stop the display from
+        # creating the X socket in the shared in-memory volume.
+        podman_vm = self.info.name == "podman" and self.info.desktop_vm
+        if self.facts.selinux or podman_vm:
             # Relabelling (:z) would permanently change the labels on the person's
             # own folders; disabling labelling for this container is the safer trade.
             a += ["--security-opt=label=disable"]

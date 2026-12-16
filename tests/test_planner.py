@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from helpers import CLOUD_SSH, HPC_JOB, LAPTOP_LINUX, MAC, WINDOWS, host
+from helpers import CLOUD_SSH, HPC_JOB, LAPTOP_LINUX, MAC, MAC_NO_XPRA, WINDOWS, host
 
 from biolaunch.binds import Bind
 from biolaunch.catalog import Settings, load_catalog
@@ -142,3 +142,26 @@ def test_tail_text_keeps_only_the_last_lines(tmp_path):
     f.write_text("".join(f"line {i}\n" for i in range(1, 101)))
     assert tail_text(f, 3) == "line 98\nline 99\nline 100"
     assert tail_text(tmp_path / "missing.log") == ""
+
+
+@pytest.mark.parametrize(
+    "facts, expected",
+    [
+        # Podman on a Mac or Windows runs containers in a Fedora VM with SELinux on,
+        # even though the computer itself has none: labelling must be turned off there,
+        # or the display can't create its X socket (seen on a Mac with Xpra 7).
+        (MAC_NO_XPRA, True),
+        (WINDOWS, True),
+        # Docker Desktop's VM has no SELinux, and nor has this Linux laptop.
+        (MAC, False),
+        (LAPTOP_LINUX, False),
+        # A Linux computer with SELinux enforcing (e.g. Fedora, RHEL).
+        ({**LAPTOP_LINUX, "selinux": True}, True),
+    ],
+)
+def test_selinux_labelling_is_off_where_selinux_runs(tmp_path, facts, expected):
+    plan, _, _, _ = make(facts, "xpra-html5", tmp_path)
+    runs = [st.argv for st in plan.steps if st.argv and st.argv[1:2] == ["run"]]
+    assert runs, "expected container runs"
+    for argv in runs:
+        assert ("--security-opt=label=disable" in argv) is expected
