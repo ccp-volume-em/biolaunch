@@ -20,10 +20,21 @@ ARG XPRA_VERSION=7.0
 ARG DEBIAN_FRONTEND=noninteractive
 
 # xpra.org is a single server: retry downloads so a brief outage doesn't fail the build.
+# security.ubuntu.com is sometimes out of step with itself: mid-sync indexes, or a
+# package listed before its file is there (a 404 that can last an hour or more).
+# archive.ubuntu.com mirrors the same security updates, so if apt fails,
+# apt_update and apt_install try again from there.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    to_archive() { echo "apt failed: retrying with archive.ubuntu.com instead of security.ubuntu.com" >&2; \
+        sed -i 's|//security.ubuntu.com/|//archive.ubuntu.com/|g' \
+            /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list 2>/dev/null; \
+        apt-get update; }; \
+    apt_update() { apt-get update || to_archive; }; \
+    apt_install() { apt-get install -y --no-install-recommends "$@" \
+        || { to_archive && apt-get install -y --no-install-recommends "$@"; }; }; \
     echo 'Acquire::Retries "8";' > /etc/apt/apt.conf.d/80-retries \
- && apt-get update && apt-get install -y --no-install-recommends ca-certificates wget gnupg \
+ && apt_update && apt_install ca-certificates wget gnupg \
  && wget -q --tries=8 --retry-connrefused --waitretry=10 -O /usr/share/keyrings/xpra.asc https://xpra.org/xpra.asc \
  && . /etc/os-release \
  && suffix=$([ "$XPRA_CHANNEL" = lts ] && echo "-lts" || echo "") \
@@ -33,10 +44,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         printf 'Package: xpra*\nPin: version %s*\nPin-Priority: 1001\n\nPackage: xpra-html5\nPin: version *\nPin-Priority: 500\n' \
             "$XPRA_VERSION" > /etc/apt/preferences.d/xpra; \
     fi \
- && apt-get update \
+ && apt_update \
  && echo "xpra versions available from xpra.org (${XPRA_CHANNEL}):" \
  && (apt-cache madison xpra xpra-html5 || true) \
- && apt-get install -y --no-install-recommends \
+ && apt_install \
         xpra xpra-server xpra-x11 xpra-codecs xpra-html5 xvfb xauth x11-xserver-utils \
         python3-pil python3-cairo python3-gi-cairo \
         fonts-dejavu-core fonts-liberation libgl1-mesa-dri mesa-utils \
