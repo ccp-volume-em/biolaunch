@@ -15,9 +15,9 @@ plugins. This image adds three plugins for volume EM:
 | | |
 | --- | --- |
 | In biolaunch | **napari + CLEM-Reg + Empanada** (`napari-clemreg-empanada`) |
-| Versions | The RFI's current build (`testing` tag, built 27 November 2026): napari with CLEM-Reg version 2, empanada-napari and aiod-napari, on Python 3.11. For exact package versions, run `pip list` in JupyterLab mode |
-| Image | `quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing`, pinned to one exact build |
-| Download | About 5.6 GB |
+| Versions | **★ `testing` (recommended)**: the RFI's current build (27 November 2026), with CLEM-Reg version 2, empanada-napari and aiod-napari, on Python 3.11. **`latest`**: the 2025 build, with napari 0.4.18, CLEM-Reg 0.2.1 and empanada-napari 1.2, on Python 3.9. For exact package versions, run `pip list` in JupyterLab mode |
+| Image | `quay.io/rosalindfranklininstitute/napari-clemreg-empanada`, each version pinned to one exact build |
+| Download | About 5.6 GB (`testing`) or 4.0 GB (`latest`) |
 | Processor types | Intel/AMD only (emulated on Apple Silicon) |
 | GPU | Recommended: NVIDIA, for Empanada and CLEM-Reg's segmentation. napari itself doesn't need one |
 | Memory | At least 16 GB |
@@ -39,6 +39,14 @@ biolaunch run napari-clemreg-empanada --ro ~/em/HeLa-01 --work ~/results/clem
 (`--mode jupyter`). Notebooks use the image's own Python 3.11, with napari and the
 plugins importable, and napari's window opens in a second browser tab. The first time,
 biolaunch installs JupyterLab for this image, which takes a few minutes.
+
+## Choosing a version
+
+The launch window's **Version** list offers both builds. Keep **★ testing** for new
+work. Choose **latest** to carry on with, or repeat, a project started with the 2025
+build: CLEM-Reg 2 and the newer Empanada can give different results. On the command
+line, add `--tag latest`. Relaunching from a launch record (**Recent → Launch again**)
+picks the version that record used.
 
 ## Working with your data
 
@@ -67,10 +75,12 @@ biolaunch installs JupyterLab for this image, which takes a few minutes.
 
 ## Known issues
 
-- **This is a testing build.** The RFI publishes it ahead of a numbered release, so
-  expect rough edges, and please [report](../troubleshooting.md#reporting-a-problem)
-  anything that worked in the older build and doesn't now. biolaunch pins one exact
-  build, so it doesn't change under you; new builds arrive with biolaunch updates.
+- **The recommended version is a testing build.** The RFI publishes it ahead of a
+  numbered release, so expect rough edges. If something that worked in the older build
+  doesn't now, choose **latest** to carry on, and please
+  [report it](../troubleshooting.md#reporting-a-problem). biolaunch pins one exact build
+  of each version, so neither changes under you; new builds arrive with biolaunch
+  updates.
 
 - **Without an NVIDIA GPU** (including every Mac), biolaunch warns that the GPU
   features *may fail or be slow*. napari itself works. Empanada and CLEM-Reg's

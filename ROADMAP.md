@@ -14,6 +14,10 @@ What's left to do, most important first. Finished work moves to
       biolaunch's locked-down container.
 - [ ] Pin every catalogue image to a digest (`biolaunch pin`), then turn on
       `require_pinned` in the example site policy. *(napari done.)*
+- [ ] Decide whether to add an advanced "other tag…" box to the launch window, for
+      tags not in the catalogue's `versions:` list, switched off by site policy and
+      always off with `require_pinned`
+      ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 - [ ] Run the `engine` tests with Podman as well as Docker in CI. *(Docker done: the
       display image is built with Xpra 7.0 LTS and tested on every PR; a weekly
       check tests the newest Xpra.)*
@@ -50,8 +54,9 @@ What's left to do, most important first. Finished work moves to
       its settings between sessions. Then try the IMOD 3dmod and etomo entries on
       Linux, Windows and a cluster (so far only an Apple Silicon Mac).
 - [ ] The *Microscopy Image Browser 2* entry (`mib2`) uses `mib-container:latest`,
-      which the RFI now says is MIB 3. Decide whether to rename the entry, pin it to
-      the MIB 2 tag (`mib2-29102-r2024a`), or offer both.
+      which the RFI now says is MIB 3. Decide whether to rename the entry, or offer
+      MIB 3 and MIB 2 (`mib2-29102-r2024a`) as two `versions:` of one entry, each
+      pinned, as napari now does.
 - [ ] Check MIB starts in biolaunch. The RFI runs it with
       `AGREE_TO_MATLAB_RUNTIME_LICENSE=yes`, and biolaunch doesn't set that (catalogue
       entries can't set environment variables yet).

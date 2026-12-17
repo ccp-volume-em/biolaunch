@@ -46,7 +46,8 @@ yourself. Each card shows:
 - the tool's name and a short description;
 - **badges**: whether it *has a window* or runs with *no window*, how much it needs a
   GPU (*no GPU*, *GPU optional*, *GPU recommended*, *needs a GPU*), and *version not
-  pinned* if the catalogue entry doesn't fix an exact container version;
+  pinned* if the catalogue entry doesn't fix an exact container version, and how many
+  *versions* you can choose from, if more than one;
 - **Open…**, which shows the launch window;
 - **Same as last time**, once you've used the tool, which relaunches it with the same
   folders and options without asking.
@@ -64,6 +65,8 @@ folders it can see, and how much of the computer it may use.
 
 From top to bottom:
 
+- **Version**, for tools with more than one: ★ marks the recommended version, which is
+  chosen unless you pick another.
 - **How to open it.** **Show it** picks how the tool appears. *Automatic* picks the
   best way for this computer. You can choose
   windows on this screen, a web-browser tab, windows via the Xpra app, JupyterLab, or

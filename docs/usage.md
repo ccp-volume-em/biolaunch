@@ -33,6 +33,13 @@ menu. This page covers the tasks.
 
 Choices that can't work on this computer are greyed out. Hover over one to see why.
 
+**Version** (only for tools that offer more than one): which version of the tool to
+run. The one marked **★ (recommended)** is chosen unless you pick another, and if you
+keep it, you always get whatever is recommended at the time. Pick another to repeat
+older work, or to compare versions. Every version is pinned to an exact build, and the
+launch record notes which one ran. On the command line, `biolaunch list` shows the
+versions and `--tag` chooses one.
+
 **Folders the tool can use.** A container sees *only* the folders listed here:
 
 - The **results folder** (bold, shown as `/work` inside the tool) is always
@@ -134,8 +141,10 @@ results it produced, and in your launch history (shown under **Recent**).
 - `image_digest` is the container's exact fingerprint. Tags like `latest` change
   over time, but a digest never does. Quote it in your methods section.
 - Relaunch exactly: **Recent → right-click → Launch again**, **File → Open launch
-  record…**, or `biolaunch run --config FILE`. To use the current catalogue version
-  instead, untick *Use exactly the same container version* (CLI: `--latest`).
+  record…**, or `biolaunch run --config FILE`. This also uses the settings of the
+  version that ran, even if another version is recommended now. To use the current
+  catalogue version instead, untick *Use exactly the same container version* (CLI:
+  `--latest`), or choose another **Version** (CLI: `--tag`).
 
 ## Quick Access favourites
 
@@ -156,7 +165,7 @@ BioContainers.
 
 ```bash
 biolaunch                       # the desktop app
-biolaunch list                  # tools (★ = in your favourites)
+biolaunch list                  # tools (★ = in your favourites), and their versions
 biolaunch doctor [TOOL]         # checks; with TOOL, which display modes work here
 biolaunch run TOOL [options] [-- COMMAND …]
     --ro DIR[=NAME]             # share read-only at /data/NAME (repeatable)
@@ -164,6 +173,7 @@ biolaunch run TOOL [options] [-- COMMAND …]
     --work DIR                  # results folder (/work)
     --mode auto|ask|x11|xpra-html5|xpra-seamless|jupyter|headless
     --gpu auto|on|off   --memory 32g   --cpus 8
+    --tag TAG                   # which version (default: the recommended one, ★)
     --platform auto|linux/amd64|linux/arm64   # advanced: which build (default: yours)
     --last | --favourite NAME | --config RECORD [--latest]
     --dry-run                   # show the commands only
@@ -179,6 +189,7 @@ biolaunch build-display [--sif FILE] [--platform linux/amd64,linux/arm64]
                                 # builds for your processor type unless told otherwise
 biolaunch biocontainers search|info|add TOOL[:VERSION--BUILD]
 biolaunch export nextflow [TOOL …] -o biolaunch.config
+biolaunch pin TOOL [--tag TAG]  # look up the exact build (digest) of a tool's image
 ```
 
 ## On an HPC cluster

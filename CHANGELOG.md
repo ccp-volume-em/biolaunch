@@ -9,14 +9,25 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Added
+
+- **Choose a tool's version.** Tools can offer several versions: pick one under
+  **Version** in the launch window, or with `biolaunch run TOOL --tag TAG`. ★ marks
+  the recommended one, which is used unless you choose another. `biolaunch list`
+  shows each tool's versions, and `biolaunch pin TOOL --tag TAG` looks up a tag's exact
+  build. Every version is pinned to an exact build, and relaunching from a launch
+  record uses the version it ran. Site and personal catalogues can list versions too
+  (see the administrator guide) ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
+
 ### Changed
 
-- **napari + CLEM-Reg + Empanada** now uses the Rosalind Franklin Institute's newest
-  build (its `testing` image of 27 November 2026), pinned to that exact build. It has
-  CLEM-Reg version 2, a newer Empanada, the aiod-napari plugin and Python 3.11, in
-  place of napari 0.4.18 with CLEM-Reg 0.2.1 from 2025. Results can differ from the
-  old image: to repeat an earlier analysis exactly, relaunch it from its launch record
-  (*Launch again (same container version)*). The first launch downloads about 5.6 GB ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
+- **napari + CLEM-Reg + Empanada** now recommends the Rosalind Franklin Institute's
+  newest build (its `testing` image of 27 November 2026), with CLEM-Reg version 2, a
+  newer Empanada, the aiod-napari plugin and Python 3.11. The 2025 build (napari
+  0.4.18, CLEM-Reg 0.2.1) is still available as version `latest`. Results can differ
+  between them: to continue a project started with the 2025 build, choose `latest`, or
+  relaunch from its launch record. The first launch of `testing` downloads about
+  5.6 GB ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 
 ## [0.3.0] - 2026-12-17
 
