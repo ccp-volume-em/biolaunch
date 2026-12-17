@@ -554,10 +554,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#macos-12-or-newer" class="md-nav__link">
+  <a href="#macos-144-sonoma-or-newer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        macOS 12 or newer
+        macOS 14.4 (Sonoma) or newer
       
     </span>
   </a>
@@ -1314,10 +1314,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#macos-12-or-newer" class="md-nav__link">
+  <a href="#macos-144-sonoma-or-newer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        macOS 12 or newer
+        macOS 14.4 (Sonoma) or newer
       
     </span>
   </a>
@@ -1412,7 +1412,7 @@ and stops it for you, so you never have to use it directly.</p>
 <td><a href="https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-windows-setup.exe"><code>biolaunch-windows-setup.exe</code></a>: no administrator rights needed</td>
 </tr>
 <tr>
-<td>macOS 12+</td>
+<td>macOS 14.4+</td>
 <td>Podman Desktop (free)</td>
 <td><a href="https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-arm64.dmg"><code>biolaunch-macos-arm64.dmg</code></a> (Apple Silicon) or <a href="https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-x86_64.dmg"><code>…-x86_64.dmg</code></a> (Intel)</td>
 </tr>
@@ -1495,7 +1495,7 @@ may use only part of your memory. For large EM volumes, give it more: Podman
 Desktop → <strong>Settings → Resources</strong> → edit the machine. biolaunch's Running tab
 shows the current limit.</p>
 </div>
-<h2 id="macos-12-or-newer">macOS 12 or newer<a class="headerlink" href="#macos-12-or-newer" title="Permanent link">&para;</a></h2>
+<h2 id="macos-144-sonoma-or-newer">macOS 14.4 (Sonoma) or newer<a class="headerlink" href="#macos-144-sonoma-or-newer" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
 <p><strong>Install Podman Desktop</strong> from
@@ -1515,17 +1515,36 @@ otherwise by opening the download page).</p>
    are not available on any Mac</strong>. GPU-heavy steps, like Empanada training,
    belong on a workstation or the cluster.</p>
 </li>
-<li><strong>Install biolaunch.</strong> Open the <code>.dmg</code> for your Mac (<code>arm64</code> for Apple Silicon,
-   <code>x86_64</code> for Intel) and drag <strong>biolaunch</strong> into <strong>Applications</strong>.<ul>
-<li>The first time, if macOS says the app <em>can't be opened because it is from an
-  unidentified developer</em>, right-click (or Control-click) biolaunch in
-  Applications, choose <strong>Open</strong>, then <strong>Open</strong> again. Releases signed by the
-  maintainers don't show this.</li>
+<li>
+<p><strong>Install biolaunch.</strong> Open the <code>.dmg</code> for your Mac (<code>arm64</code> for Apple Silicon,
+   <code>x86_64</code> for Intel) and drag <strong>biolaunch</strong> into <strong>Applications</strong>.</p>
+<ul>
+<li>
+<p>The first time you open it, macOS may say <em>"biolaunch" Not Opened</em> (or that
+  Apple could not check it for malicious software), because this release isn't
+  signed by Apple yet. Click <strong>Done</strong>, then:</p>
+<ol>
+<li>Open <strong>System Settings → Privacy &amp; Security</strong>.</li>
+<li>Scroll down to <strong>Security</strong>. Next to <em>"biolaunch" was blocked to protect
+   your Mac</em>, click <strong>Open Anyway</strong>.</li>
+<li>Click <strong>Open Anyway</strong> again, and type your Mac password if asked.</li>
+</ol>
+<p>You only do this once. On an institute-managed Mac, the button may be
+missing: ask IT to allow biolaunch. Releases signed by the maintainers don't
+show this.</p>
+</li>
+<li>
+<p>On a Mac older than macOS 14.4, biolaunch won't open: macOS says it needs a
+  newer version. Update macOS (Apple menu → <strong>System Settings → General →
+  Software Update</strong>), or ask IT if your Mac is managed.</p>
+</li>
 </ul>
 </li>
-<li><strong>Open biolaunch.</strong> Tools open in your web browser by default, with nothing else
+<li>
+<p><strong>Open biolaunch.</strong> Tools open in your web browser by default, with nothing else
    to install. If you'd rather have tools in their own windows, install the free
-   <a href="https://xpra.org">Xpra</a> app. biolaunch then offers <em>Windows via the Xpra app</em>.</li>
+   <a href="https://xpra.org">Xpra</a> app. biolaunch then offers <em>Windows via the Xpra app</em>.</p>
+</li>
 </ol>
 <h2 id="linux-desktop-or-workstation">Linux desktop or workstation<a class="headerlink" href="#linux-desktop-or-workstation" title="Permanent link">&para;</a></h2>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Recommended: Podman (ask IT once)</label><label for="__tabbed_1_2">No administrator rights at all: Apptainer</label></div>
