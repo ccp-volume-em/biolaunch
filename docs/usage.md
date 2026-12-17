@@ -14,18 +14,8 @@ flowchart LR
 
 ## The main window
 
-![Tools](images/tools.png)
-
-- **Tools**: the curated tools. **Open…** shows the launch window. **Same as last
-  time** relaunches with your previous folders and options.
-- **★ Quick Access** (left, also in the menu bar and the tray icon): your saved
-  set-ups. Double-click one to review and launch it. Right-click it to *Launch now*,
-  rename it or remove it.
-- **Recent**: your last launches. Right-click one to *Launch again (same container
-  version)*, add it to Quick Access, or see its launch record.
-- **Running**: what's open now, and what it uses.
-- **Storage**: disk space, and safe clean-up.
-- **Setup check**: is this computer ready, and if not, what to do.
+New to the app? [A tour of the app](gui-tour.md) walks round every tab, button and
+menu. This page covers the tasks.
 
 ## Launching a tool
 
