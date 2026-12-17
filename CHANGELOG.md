@@ -76,10 +76,16 @@ Development (tests, CI and developer docs).
   time it opens (and from **Install container engine…** on the Setup check tab). It
   uses `winget` on Windows or Homebrew on macOS in a window you can watch, or opens
   the download page. If Podman Desktop is installed but not set up yet, it says so
-  instead.
+  instead ([#12](https://github.com/ccp-volume-em/biolaunch/pull/12)).
 
 ### Fixed
 
+- The install instructions said biolaunch runs on macOS 12 or newer, but the Mac app
+  needs macOS 14.4 (Sonoma) or newer. On an older Mac, macOS now says the app needs
+  a newer version instead of it failing to start. The guide also explains how to
+  open an unsigned app on recent macOS (*System Settings → Privacy & Security →
+  Open Anyway*), as right-click → Open no longer works
+  ([#20](https://github.com/ccp-volume-em/biolaunch/pull/20)).
 - The display image built on your computer is rebuilt automatically when it was made
   from an older recipe, e.g. after updating biolaunch, so display fixes reach
   computers that already had it (such as *"missing remote username"* on a Mac). It
@@ -89,7 +95,8 @@ Development (tests, CI and developer docs).
 - The desktop app on macOS didn't find Podman installed by Podman Desktop or
   Homebrew, because an app opened from the Finder doesn't see `/opt/podman/bin` or
   `/opt/homebrew/bin`. It now looks there too, and on Windows in Podman's and
-  Docker's install folders, so an engine installed while biolaunch is open is found.
+  Docker's install folders, so an engine installed while biolaunch is open is found
+  ([#12](https://github.com/ccp-volume-em/biolaunch/pull/12)).
 - Tools didn't open with Podman on a Mac (or Windows): the virtual display stopped
   with "the virtual display :100 did not start". Podman's virtual machine runs with
   SELinux on, which stopped the display from making its connection point; biolaunch
@@ -135,6 +142,7 @@ Development (tests, CI and developer docs).
   instructions, and the folder list matches the repository
   ([#7](https://github.com/ccp-volume-em/biolaunch/pull/7)).
 - The *Installers* workflow builds the Intel macOS disk image on the `macos-15-intel`
-  runner: GitHub retired `macos-13`, so that job waited in the queue and never ran.
+  runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
+  ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
 [Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main

@@ -44,4 +44,4 @@ if sys.platform == "darwin":
                  bundle_identifier="org.ccp-volume-em.biolaunch",
                  info_plist={"CFBundleExecutable": "biolaunch-gui",
                              "NSHighResolutionCapable": True,
-                             "LSMinimumSystemVersion": "12.0"})
+                             "LSMinimumSystemVersion": "14.4"})

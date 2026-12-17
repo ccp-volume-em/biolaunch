@@ -60,7 +60,7 @@ or installing asks for an administrator password you don't have.
     Desktop → **Settings → Resources** → edit the machine. biolaunch's Running tab
     shows the current limit.
 
-## macOS 12 or newer
+## macOS 14.4 (Sonoma) or newer
 
 1. **Install Podman Desktop** from
    [podman-desktop.io/downloads](https://podman-desktop.io/downloads), or from your
@@ -80,10 +80,22 @@ or installing asks for an administrator password you don't have.
    belong on a workstation or the cluster.
 3. **Install biolaunch.** Open the `.dmg` for your Mac (`arm64` for Apple Silicon,
    `x86_64` for Intel) and drag **biolaunch** into **Applications**.
-    - The first time, if macOS says the app *can't be opened because it is from an
-      unidentified developer*, right-click (or Control-click) biolaunch in
-      Applications, choose **Open**, then **Open** again. Releases signed by the
-      maintainers don't show this.
+    - The first time you open it, macOS may say *"biolaunch" Not Opened* (or that
+      Apple could not check it for malicious software), because this release isn't
+      signed by Apple yet. Click **Done**, then:
+        1. Open **System Settings → Privacy & Security**.
+        2. Scroll down to **Security**. Next to *"biolaunch" was blocked to protect
+           your Mac*, click **Open Anyway**.
+        3. Click **Open Anyway** again, and type your Mac password if asked.
+
+        You only do this once. On an institute-managed Mac, the button may be
+        missing: ask IT to allow biolaunch. Releases signed by the maintainers don't
+        show this.
+
+    - On a Mac older than macOS 14.4, biolaunch won't open: macOS says it needs a
+      newer version. Update macOS (Apple menu → **System Settings → General →
+      Software Update**), or ask IT if your Mac is managed.
+
 4. **Open biolaunch.** Tools open in your web browser by default, with nothing else
    to install. If you'd rather have tools in their own windows, install the free
    [Xpra](https://xpra.org) app. biolaunch then offers *Windows via the Xpra app*.

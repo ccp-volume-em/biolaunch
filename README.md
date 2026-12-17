@@ -33,7 +33,7 @@ and stops it for you, so you never have to use it directly.
 | Your computer | 1. Container engine (once) | 2. biolaunch |
 | --- | --- | --- |
 | Windows 10/11 | Podman Desktop (free). Needs administrator rights once, to switch on WSL 2. | [`biolaunch-windows-setup.exe`](https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-windows-setup.exe): no administrator rights needed |
-| macOS 12+ | Podman Desktop (free) | [`biolaunch-macos-arm64.dmg`](https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-arm64.dmg) (Apple Silicon) or [`…-x86_64.dmg`](https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-x86_64.dmg) (Intel) |
+| macOS 14.4+ | Podman Desktop (free) | [`biolaunch-macos-arm64.dmg`](https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-arm64.dmg) (Apple Silicon) or [`…-x86_64.dmg`](https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-x86_64.dmg) (Intel) |
 | Linux desktop | Podman (ask IT), or Apptainer (you can install it yourself) | [`biolaunch-linux-x86_64.AppImage`](https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-linux-x86_64.AppImage), or the one-line installer |
 | HPC cluster | Apptainer, usually already installed | `uv tool install biolaunch` (no administrator rights needed) |
 
