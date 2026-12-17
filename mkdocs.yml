@@ -13,13 +13,25 @@ edit_uri: edit/main/docs/
 # (why it works this way) and reference (look things up). See docs/development.md.
 nav:
   - Home: index.md
-  - Getting started: getting-started.md
+  - Installation:
+      - Installing biolaunch: getting-started.md
+      - Installing Podman: install-podman.md
+  - User guide:
+      - A tour of the app: gui-tour.md
+      - Using biolaunch: usage.md
+      - Tips and tricks: tips.md
+      - Troubleshooting: troubleshooting.md
+  - Tools:
+      - tools/index.md
+      - napari + CLEM-Reg + Empanada: tools/napari-clemreg-empanada.md
+      - Fiji + MoBIE: tools/fiji-mobie.md
+      - IMOD: tools/imod.md
+      - Microscopy Image Browser: tools/mib.md
+      - Volume Segmantics: tools/volume-segmantics.md
+      - ilastik: tools/ilastik.md
   - Tutorials:
       - tutorials/index.md
       - Make your own image with plugins: tutorials/custom-images.md
-  - User guide:
-      - Using biolaunch: usage.md
-      - Troubleshooting: troubleshooting.md
   - Administrators:
       - Administrator guide: admin.md
   - Background:
