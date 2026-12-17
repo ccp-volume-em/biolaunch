@@ -9,6 +9,23 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-17
+
+The first release of biolaunch.
+
+**Known limitations.** The installers aren't code-signed yet, so Windows and macOS
+warn the first time you open them (the Getting started guide says what to click). The
+macOS app has only been tried on macOS 26, not 14 or 15. On Windows,
+`biolaunch doctor` can crash when its output is redirected to a file. The *Container
+engine* page of the Windows installer hasn't been tried on a real Windows computer.
+
+**AI use.** Much of biolaunch 0.1.0 was written with Claude Code (Anthropic's Claude
+Opus 5.5): the initial design proposals, most of the launcher and desktop-app code,
+tests, installer recipes and documentation. The maintainer chose the design, reviewed
+every change through pull requests, and tested on their own Mac. Tests were written
+from expected behaviour rather than copied from the code's output. Design choices the
+AI proposed are marked "to be confirmed" in `docs/decisions.md`.
+
 ### Added
 
 - Desktop app (Windows, macOS, Linux) to launch curated bioimage-analysis tools:
@@ -145,4 +162,5 @@ Development (tests, CI and developer docs).
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/commits/main
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ccp-volume-em/biolaunch/releases/tag/v0.1.0

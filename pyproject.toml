@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "biolaunch"
 # The version changes only in a release commit; see .github/CONTRIBUTING.md.
 # 0.0.0 means nothing has been released yet.
-version = "0.0.0"
+version = "0.1.0"
 description = "Open curated bioimage-analysis containers (napari, Fiji, ilastik…), GUIs included, on laptops, workstations, HPC and cloud: safely, simply and reproducibly."
 readme = "README.md"
 license = "BSD-3-Clause"
