@@ -18,7 +18,7 @@ import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import arch, engine, paths, storage
+from . import arch, display, engine, paths, storage
 from .catalog import Settings, Tool, user_settings_file
 from .detect import HostFacts, hidden_window, run_probe
 
@@ -301,11 +301,22 @@ def run_checks(
                 )
         elif rt.usable:
             r = subprocess.run(
-                [rt.path, "image", "inspect", settings.display_image],
+                display.labels_command(rt.path, settings.display_image),
                 capture_output=True,
+                text=True,
                 **hidden_window(),
             )
-            if r.returncode == 0:
+            ctx = display.recipe_dir() if settings.display_image == display.MANAGED_IMAGE else None
+            if r.returncode == 0 and ctx and not display.is_current(r.stdout, ctx):
+                add(
+                    Check(
+                        "Display image",
+                        "info",
+                        f"{settings.display_image} was built by an earlier version of "
+                        "biolaunch; it is rebuilt the next time you open a tool.",
+                    )
+                )
+            elif r.returncode == 0:
                 add(Check("Display image", "ok", f"{settings.display_image} is installed."))
             else:
                 add(

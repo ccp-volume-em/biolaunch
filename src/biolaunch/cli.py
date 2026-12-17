@@ -21,11 +21,12 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from . import __version__, admin, engine, launcher, paths, records, resources, storage
+from . import __version__, admin, display, engine, launcher, paths, records, resources, storage
 from .binds import parse_bind
 from .catalog import load_catalog, load_settings
 from .decide import DESCRIPTIONS, MODES, Option, choose_runtime, rank_modes
 from .detect import detect
+from .display import build_command as build_display_command
 from .doctor import it_request, run_checks
 from .planner import RunFlags
 from .prepare import LaunchBlocked, prepare
@@ -361,10 +362,7 @@ def cmd_pin(args, catalog, settings):
 
 
 def cmd_build_display(args, catalog, settings):
-    here = Path(__file__).resolve().parent
-    ctx = next(
-        (c for c in (here / "_display", here.parents[1] / "images" / "display") if c.exists()), None
-    )
+    ctx = display.recipe_dir()
     if ctx is None:
         raise SystemExit(
             "The display image recipe isn't included in this installation; "
@@ -380,57 +378,6 @@ def cmd_build_display(args, catalog, settings):
             return 2
     print("+ " + " ".join(argv), file=sys.stderr)
     return subprocess.call(argv)
-
-
-def build_display_command(facts, settings, ctx: Path, platforms=None, sif: str | None = None):
-    """The command that builds the display image, and the processor-type advice for it.
-
-    Returns
-    -------
-    (list of str, arch.BuildChoice)
-    """
-    from . import arch
-
-    if sif:
-        choice = arch.choose_build(facts, facts.runtimes.get("apptainer"), platforms)
-        if choice.platforms != [choice.native]:
-            raise SystemExit(
-                f"Apptainer builds only for this computer's own processor type "
-                f"({choice.native}). Build the SIF on a computer of the type you need."
-            )
-        return ["apptainer", "build", sif, str(ctx / "display.def")], choice
-    exe = "podman" if shutil.which("podman") else "docker"
-    choice = arch.choose_build(facts, facts.runtimes.get(exe), platforms)
-    plats = ",".join(choice.platforms)
-    if exe == "podman" and len(choice.platforms) > 1:
-        # A manifest list holds one image per processor type under a single name.
-        return [
-            exe,
-            "build",
-            "--platform",
-            plats,
-            "--manifest",
-            settings.display_image,
-            str(ctx),
-        ], choice
-    if exe == "docker" and len(choice.platforms) > 1:
-        choice.messages.append(
-            "Docker keeps a multi-platform image only with the containerd image store "
-            "(Docker Desktop: Settings → General → 'Use containerd for pulling and storing "
-            "images'). Otherwise build one platform at a time, or use Podman."
-        )
-        return [
-            exe,
-            "buildx",
-            "build",
-            "--platform",
-            plats,
-            "--load",
-            "-t",
-            settings.display_image,
-            str(ctx),
-        ], choice
-    return [exe, "build", "--platform", plats, "-t", settings.display_image, str(ctx)], choice
 
 
 def cmd_admin(args, catalog, settings):

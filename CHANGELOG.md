@@ -80,6 +80,12 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- The display image built on your computer is rebuilt automatically when it was made
+  from an older recipe, e.g. after updating biolaunch, so display fixes reach
+  computers that already had it (such as *"missing remote username"* on a Mac). It
+  is also built automatically the first time you open a tool, instead of asking you to
+  run `biolaunch build-display`. The Setup check says when it's out of date
+  ([#18](https://github.com/ccp-volume-em/biolaunch/pull/18)).
 - The desktop app on macOS didn't find Podman installed by Podman Desktop or
   Homebrew, because an app opened from the Finder doesn't see `/opt/podman/bin` or
   `/opt/homebrew/bin`. It now looks there too, and on Windows in Podman's and
