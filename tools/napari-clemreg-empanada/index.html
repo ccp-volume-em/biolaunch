@@ -965,6 +965,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-a-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#working-with-your-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1741,6 +1752,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#choosing-a-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing a version
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#working-with-your-data" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1811,12 +1833,14 @@
 
 <h1 id="napari-clem-reg-empanada">napari + CLEM-Reg + Empanada<a class="headerlink" href="#napari-clem-reg-empanada" title="Permanent link">&para;</a></h1>
 <p><a href="https://napari.org">napari</a> is a fast viewer for large 2D and 3D images, extended with
-plugins. This image adds two plugins for volume EM:</p>
+plugins. This image adds three plugins for volume EM:</p>
 <ul>
 <li><strong>CLEM-Reg</strong> registers light-microscopy (fluorescence) volumes to EM volumes
   automatically, by matching point clouds from segmented mitochondria in both.</li>
 <li><strong>Empanada</strong> segments 2D and 3D EM with deep learning (panoptic segmentation, e.g.
   mitochondria), with ready-trained models and fine-tuning.</li>
+<li><strong>aiod-napari</strong> (AI on Demand) runs ready-made segmentation models and workflows
+  from inside napari.</li>
 </ul>
 <h2 id="at-a-glance">At a glance<a class="headerlink" href="#at-a-glance" title="Permanent link">&para;</a></h2>
 <table>
@@ -1833,11 +1857,15 @@ plugins. This image adds two plugins for volume EM:</p>
 </tr>
 <tr>
 <td>Versions</td>
-<td>napari 0.4.18, CLEM-Reg 0.2.1, empanada-napari 1.2</td>
+<td><strong>★ <code>testing</code> (recommended)</strong>: the RFI's current build (27 November 2026), with CLEM-Reg version 2, empanada-napari and aiod-napari, on Python 3.11. <strong><code>latest</code></strong>: the 2025 build, with napari 0.4.18, CLEM-Reg 0.2.1 and empanada-napari 1.2, on Python 3.9. For exact package versions, run <code>pip list</code> in JupyterLab mode</td>
 </tr>
 <tr>
 <td>Image</td>
-<td><code>quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest</code></td>
+<td><code>quay.io/rosalindfranklininstitute/napari-clemreg-empanada</code>, each version pinned to one exact build</td>
+</tr>
+<tr>
+<td>Download</td>
+<td>About 5.6 GB (<code>testing</code>) or 4.0 GB (<code>latest</code>)</td>
 </tr>
 <tr>
 <td>Processor types</td>
@@ -1868,9 +1896,15 @@ then <strong>Launch</strong>. napari opens with both plugins in the <strong>Plug
 <div class="highlight"><pre><span></span><code>biolaunch<span class="w"> </span>run<span class="w"> </span>napari-clemreg-empanada<span class="w"> </span>--ro<span class="w"> </span>~/em/HeLa-01<span class="w"> </span>--work<span class="w"> </span>~/results/clem
 </code></pre></div>
 <p><strong>In JupyterLab:</strong> choose <em>JupyterLab</em> under <strong>Show it</strong>
-(<code>--mode jupyter</code>). Notebooks use the image's own Python, with napari, CLEM-Reg and
-Empanada importable, and napari's window opens in a second browser tab. The first time,
+(<code>--mode jupyter</code>). Notebooks use the image's own Python 3.11, with napari and the
+plugins importable, and napari's window opens in a second browser tab. The first time,
 biolaunch installs JupyterLab for this image, which takes a few minutes.</p>
+<h2 id="choosing-a-version">Choosing a version<a class="headerlink" href="#choosing-a-version" title="Permanent link">&para;</a></h2>
+<p>The launch window's <strong>Version</strong> list offers both builds. Keep <strong>★ testing</strong> for new
+work. Choose <strong>latest</strong> to carry on with, or repeat, a project started with the 2025
+build: CLEM-Reg 2 and the newer Empanada can give different results. On the command
+line, add <code>--tag latest</code>. Relaunching from a launch record (<strong>Recent → Launch again</strong>)
+picks the version that record used.</p>
 <h2 id="working-with-your-data">Working with your data<a class="headerlink" href="#working-with-your-data" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In napari, <strong>File → Open File(s)…</strong> and look under <code>/data/&lt;folder name&gt;</code>. Save
@@ -1898,9 +1932,19 @@ biolaunch installs JupyterLab for this image, which takes a few minutes.</p>
 </ul>
 <h2 id="known-issues">Known issues<a class="headerlink" href="#known-issues" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Without an NVIDIA GPU</strong> (including every Mac), biolaunch warns that the GPU
+<li>
+<p><strong>The recommended version is a testing build.</strong> The RFI publishes it ahead of a
+  numbered release, so expect rough edges. If something that worked in the older build
+  doesn't now, choose <strong>latest</strong> to carry on, and please
+  <a href="../../troubleshooting/#reporting-a-problem">report it</a>. biolaunch pins one exact build
+  of each version, so neither changes under you; new builds arrive with biolaunch
+  updates.</p>
+</li>
+<li>
+<p><strong>Without an NVIDIA GPU</strong> (including every Mac), biolaunch warns that the GPU
   features <em>may fail or be slow</em>. napari itself works. Empanada and CLEM-Reg's
-  segmentation may be very slow or fail.</li>
+  segmentation may be very slow or fail.</p>
+</li>
 <li><strong>"Unable to find target for this triple"</strong> means the plugin couldn't see a GPU.
   Check the GPU line in <strong>Setup check</strong>, and see
   <a href="../../troubleshooting/#gpu">Troubleshooting → GPU</a>.</li>

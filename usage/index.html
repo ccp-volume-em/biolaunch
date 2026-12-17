@@ -1928,6 +1928,12 @@ menu. This page covers the tasks.</p>
 </tbody>
 </table>
 <p>Choices that can't work on this computer are greyed out. Hover over one to see why.</p>
+<p><strong>Version</strong> (only for tools that offer more than one): which version of the tool to
+run. The one marked <strong>★ (recommended)</strong> is chosen unless you pick another, and if you
+keep it, you always get whatever is recommended at the time. Pick another to repeat
+older work, or to compare versions. Every version is pinned to an exact build, and the
+launch record notes which one ran. On the command line, <code>biolaunch list</code> shows the
+versions and <code>--tag</code> chooses one.</p>
 <p><strong>Folders the tool can use.</strong> A container sees <em>only</em> the folders listed here:</p>
 <ul>
 <li>The <strong>results folder</strong> (bold, shown as <code>/work</code> inside the tool) is always
@@ -2025,7 +2031,7 @@ running, so its memory is freed.</p>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rw</span>
 <span class="w">  </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">work</span>
 <span class="nt">gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span>
-<span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest</span>
+<span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing</span>
 <span class="nt">image_digest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sha256:4f6c…</span>
 <span class="nt">tool_title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">napari + CLEM-Reg + Empanada</span>
 <span class="nt">runtime_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5.3.1</span>
@@ -2040,8 +2046,10 @@ results it produced, and in your launch history (shown under <strong>Recent</str
 <li><code>image_digest</code> is the container's exact fingerprint. Tags like <code>latest</code> change
   over time, but a digest never does. Quote it in your methods section.</li>
 <li>Relaunch exactly: <strong>Recent → right-click → Launch again</strong>, <strong>File → Open launch
-  record…</strong>, or <code>biolaunch run --config FILE</code>. To use the current catalogue version
-  instead, untick <em>Use exactly the same container version</em> (CLI: <code>--latest</code>).</li>
+  record…</strong>, or <code>biolaunch run --config FILE</code>. This also uses the settings of the
+  version that ran, even if another version is recommended now. To use the current
+  catalogue version instead, untick <em>Use exactly the same container version</em> (CLI:
+  <code>--latest</code>), or choose another <strong>Version</strong> (CLI: <code>--tag</code>).</li>
 </ul>
 <h2 id="quick-access-favourites">Quick Access favourites<a class="headerlink" href="#quick-access-favourites" title="Permanent link">&para;</a></h2>
 <p>Click <strong>★ Add to Quick Access</strong> in the launch window, or right-click any Recent
@@ -2056,7 +2064,7 @@ built-in catalogue); <code>biolaunch biocontainers add</code> adds command-line 
 BioContainers.</p>
 <h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>biolaunch<span class="w">                       </span><span class="c1"># the desktop app</span>
-biolaunch<span class="w"> </span>list<span class="w">                  </span><span class="c1"># tools (★ = in your favourites)</span>
+biolaunch<span class="w"> </span>list<span class="w">                  </span><span class="c1"># tools (★ = in your favourites), and their versions</span>
 biolaunch<span class="w"> </span>doctor<span class="w"> </span><span class="o">[</span>TOOL<span class="o">]</span><span class="w">         </span><span class="c1"># checks; with TOOL, which display modes work here</span>
 biolaunch<span class="w"> </span>run<span class="w"> </span>TOOL<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span><span class="o">[</span>--<span class="w"> </span>COMMAND<span class="w"> </span>…<span class="o">]</span>
 <span class="w">    </span>--ro<span class="w"> </span>DIR<span class="o">[=</span>NAME<span class="o">]</span><span class="w">             </span><span class="c1"># share read-only at /data/NAME (repeatable)</span>
@@ -2064,6 +2072,7 @@ biolaunch<span class="w"> </span>run<span class="w"> </span>TOOL<span class="w">
 <span class="w">    </span>--work<span class="w"> </span>DIR<span class="w">                  </span><span class="c1"># results folder (/work)</span>
 <span class="w">    </span>--mode<span class="w"> </span>auto<span class="p">|</span>ask<span class="p">|</span>x11<span class="p">|</span>xpra-html5<span class="p">|</span>xpra-seamless<span class="p">|</span>jupyter<span class="p">|</span>headless
 <span class="w">    </span>--gpu<span class="w"> </span>auto<span class="p">|</span>on<span class="p">|</span>off<span class="w">   </span>--memory<span class="w"> </span>32g<span class="w">   </span>--cpus<span class="w"> </span><span class="m">8</span>
+<span class="w">    </span>--tag<span class="w"> </span>TAG<span class="w">                   </span><span class="c1"># which version (default: the recommended one, ★)</span>
 <span class="w">    </span>--platform<span class="w"> </span>auto<span class="p">|</span>linux/amd64<span class="p">|</span>linux/arm64<span class="w">   </span><span class="c1"># advanced: which build (default: yours)</span>
 <span class="w">    </span>--last<span class="w"> </span><span class="p">|</span><span class="w"> </span>--favourite<span class="w"> </span>NAME<span class="w"> </span><span class="p">|</span><span class="w"> </span>--config<span class="w"> </span>RECORD<span class="w"> </span><span class="o">[</span>--latest<span class="o">]</span>
 <span class="w">    </span>--dry-run<span class="w">                   </span><span class="c1"># show the commands only</span>
@@ -2079,6 +2088,7 @@ biolaunch<span class="w"> </span>build-display<span class="w"> </span><span clas
 <span class="w">                                </span><span class="c1"># builds for your processor type unless told otherwise</span>
 biolaunch<span class="w"> </span>biocontainers<span class="w"> </span>search<span class="p">|</span>info<span class="p">|</span>add<span class="w"> </span>TOOL<span class="o">[</span>:VERSION--BUILD<span class="o">]</span>
 biolaunch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>nextflow<span class="w"> </span><span class="o">[</span>TOOL<span class="w"> </span>…<span class="o">]</span><span class="w"> </span>-o<span class="w"> </span>biolaunch.config
+biolaunch<span class="w"> </span>pin<span class="w"> </span>TOOL<span class="w"> </span><span class="o">[</span>--tag<span class="w"> </span>TAG<span class="o">]</span><span class="w">  </span><span class="c1"># look up the exact build (digest) of a tool's image</span>
 </code></pre></div>
 <h2 id="on-an-hpc-cluster">On an HPC cluster<a class="headerlink" href="#on-an-hpc-cluster" title="Permanent link">&para;</a></h2>
 <p>Run tools inside a job, so they use the job's processors, memory and GPUs, not the
