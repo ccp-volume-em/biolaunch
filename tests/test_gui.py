@@ -232,3 +232,21 @@ def test_long_warnings_never_squeeze_the_folder_table(qapp, tmp_path):
         d.close()
     finally:
         qapp.setFont(old)
+
+
+def test_the_default_results_folder_is_made_so_the_first_launch_works(qapp, tmp_path, monkeypatch):
+    # Opened from the Finder or Start menu, the app starts in the home folder, so it
+    # offers ~/biolaunch-work. A brand-new user doesn't have it yet.
+    from biolaunch.gui.launch_dialog import LaunchDialog
+
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.chdir(home)
+    tool = load_catalog()["fiji-mobie"]
+    d = LaunchDialog(tool, host(**LAPTOP_LINUX), Settings(), LaunchConfig(tool.name))
+    d.check()
+    assert (home / "biolaunch-work").is_dir()
+    assert [b.host for b in d.binds() if b.role == "work"] == [str(home / "biolaunch-work")]
+    assert d.launch_btn.isEnabled()

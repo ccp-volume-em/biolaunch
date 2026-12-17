@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer
@@ -330,7 +331,13 @@ class LaunchDialog(QDialog):
         self.gpu.setCurrentIndex(max(0, self.gpu.findData(cfg.gpu)))
         binds = [b for b in cfg.binds if Path(b.host).exists() or b.role != "work"]
         if not any(b.role == "work" for b in binds):
-            binds.insert(0, Bind(str(default_work_folder()), WORK_TARGET, "rw", role="work"))
+            work = default_work_folder()
+            # Made when offered, as on the command line: otherwise opening the app from
+            # the Finder or Start menu (home folder → ~/biolaunch-work) blocks the
+            # first launch with "this folder doesn't exist".
+            with contextlib.suppress(OSError):
+                work.mkdir(parents=True, exist_ok=True)
+            binds.insert(0, Bind(str(work), WORK_TARGET, "rw", role="work"))
         self.table.setRowCount(0)
         for b in sorted(binds, key=lambda b: b.role != "work"):
             self._add_row(b)
