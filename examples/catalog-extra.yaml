@@ -2,10 +2,19 @@
 # folder). Same format as src/biolaunch/catalog.yaml; entries with the same name replace
 # built-in ones.
 tools:
-  napari-clemreg-empanada:            # pin the built-in tool to an exact version
+  napari-clemreg-empanada:            # offer only the versions your site has tested
     title: "napari + CLEM-Reg + Empanada"
-    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing
-    digest: sha256:0000000000000000000000000000000000000000000000000000000000000000  # `biolaunch pin`
+    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada
+    versions:                         # chosen in the launch window, or with --tag
+      - tag: testing
+        label: "Current build, tested here"
+        recommended: true
+        digest: sha256:0000000000000000000000000000000000000000000000000000000000000000  # `biolaunch pin TOOL --tag TAG`
+        python: /opt/venv/bin/python  # settings that differ for this version
+      - tag: latest
+        label: "2025 build, for older projects"
+        digest: sha256:1111111111111111111111111111111111111111111111111111111111111111
+        python: /opt/Python-3.9.21/python
     gpu: recommended
     network: true
   my-lab-cellpose:
