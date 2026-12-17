@@ -25,6 +25,27 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-17: Network access by default (proposed, to be confirmed)
+
+*Drafted by an AI assistant (Claude Opus 5.5) from the request to give all
+containers network access and make "true" the default for future containers, after
+ilastik couldn't open a remote OME-Zarr. The **Why** below is a placeholder: the
+maintainer should replace it with their own reasons.*
+
+- **Decision:** every tool container (Docker/Podman) has network access unless its
+  catalogue entry says `network: false`. This replaces "no network unless the
+  catalogue says the tool needs it".
+- **Why:** *(to be written by the maintainer)*. The case that prompted it: ilastik
+  couldn't open an OME-Zarr from the BioImage Archive because it had no network.
+- **Alternatives considered:** adding `network: true` to each tool that needs it
+  (keeps the stricter default, but every new tool that opens remote data fails
+  until someone notices); a `--network` option per launch.
+- **Effect on results:** none on analysis results. Security: a compromised or
+  malicious image can now send data out of the container, including from the
+  folders it was given. Administrators who want the old behaviour must set
+  `network: false` per tool.
+- **Decided by:** Martin Jones (to confirm). **Links:** [#24](https://github.com/ccp-volume-em/biolaunch/pull/24).
+
 ## 2026-12-10: Processor types and emulation (proposed, to be confirmed)
 
 *Drafted by an AI assistant (Claude Opus 5.5) from the request "cover ARM chips rather

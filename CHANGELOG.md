@@ -9,6 +9,19 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- Tools now have network access by default, so they can open remote data such as
+  OME-Zarr over HTTPS and download model weights. Before, only tools whose catalogue
+  entry said `network: true` had it. To keep a tool off the network, give its entry
+  (in your site or personal catalogue) `network: false`. Tools found through
+  BioContainers get network access too ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
+
+### Fixed
+
+- ilastik, IMOD, MIB and Volume Segmantics can reach remote files. They used to fail
+  with a connection error because their containers had no network ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
+
 ### Development
 
 - The *Release* workflow now builds the installers and attaches them to the release

@@ -35,6 +35,9 @@ class Tool:
         ``none``, ``optional``, ``recommended`` or ``required`` (NVIDIA).
     platforms : list of str
         CPU architectures the image is built for, e.g. ``linux/amd64``.
+    network : bool
+        Whether the container may use the network. ``False`` runs it with
+        ``--network=none`` (Docker/Podman only; Apptainer always shares it).
     """
 
     name: str
@@ -49,7 +52,7 @@ class Tool:
     python: str = "auto"
     jupyter: str = "addon"
     gpu: str = "optional"
-    network: bool = False
+    network: bool = True  # tools often fetch remote data or model weights; `false` isolates one
     readonly_rootfs: bool = True
     shm_size: str = "2g"
     min_memory_gb: float = 4

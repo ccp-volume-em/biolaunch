@@ -101,8 +101,9 @@ host-independent: one race-free readiness signal for every engine.
 - Explicit mounts only (`--mount type=bind,…`, which is safe with Windows paths).
   Data is read-only by default. `/work` is never `$HOME`. Each tool gets its own home
   folder, so `~/.ssh`, tokens and other tools' settings are invisible.
-- `--network=none` unless the catalogue says the tool needs it (e.g. model
-  downloads). Apptainer can't do this unprivileged.
+- Network access by default, so tools can open remote data (e.g. OME-Zarr over
+  HTTPS) and download model weights. A catalogue entry with `network: false` gets
+  `--network=none`. Apptainer can't do this unprivileged.
 - Supply chain: digest pinning (`require_pinned`), optional `cosign verify`, exact
   digests in every launch record.
 - SELinux: labelling is turned off for the container rather than relabelling users'
