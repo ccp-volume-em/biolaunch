@@ -5,6 +5,9 @@ problems below and says what to do. When a launch fails, the **Running** tab sho
 plain-language explanation, and **Show log** has the details to send if you ask for
 help.
 
+Still stuck after this page? [Report a problem](#reporting-a-problem): it helps every
+other user too.
+
 ## "The disk is full" / "no space left on device"
 
 Container images are large (napari with deep-learning plugins is about 10 GB), and
@@ -135,22 +138,12 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
 
 ## Processor type: ARM computers and emulation
 
-Containers are built for a processor type: **Intel/AMD** (`linux/amd64`, also called
-x86-64) or **ARM** (`linux/arm64`). biolaunch detects yours and always uses a build
-made for it when the tool has one. Otherwise the Intel/AMD build runs under
-emulation, and biolaunch warns you first, with an estimate of the slowdown.
+On an Apple Silicon Mac, a Snapdragon Windows laptop or an ARM server, tools built only
+for Intel/AMD run under emulation: slower, and without the GPU. All the standard tools
+are built only for Intel/AMD at the moment. [Tips: ARM and Intel/AMD](tips.md#arm-and-intelamd-processors)
+explains what that means and how to get the best from it. If something fails:
 
-| Situation | What biolaunch does | Speed |
-| --- | --- | --- |
-| The tool has a build for your processor | Uses it | Full speed |
-| Apple Silicon Mac, Intel/AMD-only tool | Runs it with `--platform linux/amd64` | About 1.5–2× slower with Rosetta; 3–10× without |
-| ARM Linux or Windows on ARM, Intel/AMD-only tool | The same, through QEMU | About 3–10× slower, sometimes more |
-
-These are rough estimates: start-up, deep learning, segmentation and 3D rendering
-slow down most, and NVIDIA GPUs can't be used under emulation. For heavy work, use
-an Intel/AMD workstation or the cluster.
-
-- **Mac: make emulation faster.** Turn on **Rosetta**: Podman Desktop → Settings →
+- **Very slow on a Mac**: turn on **Rosetta**: Podman Desktop → Settings →
   Preferences, or Docker Desktop → Settings → General ("Use Rosetta for x86_64/amd64
   emulation", with the Apple Virtualization framework).
 - **"exec format error"** on Linux: emulation isn't installed. It needs administrator
@@ -183,3 +176,73 @@ an Intel/AMD workstation or the cluster.
   results folders are separate copies, and are kept.
 - Removing biolaunch doesn't remove container images: clean them in **Storage**
   first, or in Podman/Docker Desktop.
+
+## Reporting a problem
+
+If this page doesn't solve it, please tell the developers. Reports are how biolaunch
+gets better, and nobody minds a report that turns out to be a simple fix.
+
+### Bugs and errors: a GitHub issue
+
+The main way to reach the developers is a **GitHub issue**: a public, numbered report
+in the project's tracker. You need a free [GitHub](https://github.com/signup) account.
+
+1. **Check it isn't already reported.** Search the
+   [open issues](https://github.com/ccp-volume-em/biolaunch/issues). If it is, add a
+   comment or a 👍 to it, with anything new you know.
+2. **Gather the details:**
+    - the **version**: the bottom right of the biolaunch window, or
+      `biolaunch --version`;
+    - your **set-up**: run `biolaunch doctor --offline` in a terminal and copy the
+      output, or take a screenshot of **Setup check**;
+    - the **log**: **Running** → select the session → **Show log**;
+    - the **launch record**: **Running** → **Launch record**, or the newest file in
+      `biolaunch-records/` in your results folder.
+3. **Open a new issue**:
+   [new bug report](https://github.com/ccp-volume-em/biolaunch/issues/new?template=bug_report.yml).
+   The form asks for:
+    - **what happened**: what you did, what you expected, and what happened
+      instead;
+    - **how to reproduce it**: the tool, how you opened it, and the steps;
+    - the **error message** and the log;
+    - the **version** and the `biolaunch doctor --offline` output;
+    - your **computer**: Windows, macOS or Linux, Apple Silicon or Intel/AMD, and
+      Podman, Docker or Apptainer.
+4. **Keep an eye on the issue.** GitHub emails you when someone replies. The
+   developers may ask a question or ask you to try a fix.
+
+!!! warning "Don't post anything private"
+
+    Issues are public. Before posting logs and launch records, remove anything you
+    wouldn't want others to see: folder names that reveal unpublished work, user
+    names, internal server names. **Never attach unpublished data or images.**
+    Describe the data instead (format, size, voxel size), or use a public dataset
+    that shows the same problem.
+
+### Ideas and requests
+
+Want a new tool in the catalogue, a new feature, or clearer instructions? Open a
+[feature request](https://github.com/ccp-volume-em/biolaunch/issues/new?template=feature_request.yml).
+Corrections to these pages are welcome too: the ✎ button at the top of each page opens
+it for editing on GitHub.
+
+### Problems with a tool itself
+
+If biolaunch opens a tool fine, but the tool misbehaves (napari crashes on a certain
+file, an ilastik workflow gives odd results), the problem is probably in the tool or
+its container:
+
+- **Questions about using a tool**: the [image.sc forum](https://forum.image.sc/),
+  where the tools' developers and users answer.
+- **Problems with a standard container** (missing plugin, wrong version): the
+  container's maintainers, the Rosalind Franklin Institute. Each
+  [tool page](tools/index.md) links to its RFI page.
+- **Not sure which?** Open a biolaunch issue anyway. We'll pass it on.
+
+### Security problems
+
+Please **don't** describe a security problem (for example, a way for a tool to reach
+files it shouldn't) in a public issue. Instead, open an issue that says only that you
+have a security problem to report, with no details, and a maintainer will arrange a
+private way to send them. See the
+[security policy](https://github.com/ccp-volume-em/biolaunch/security/policy).
