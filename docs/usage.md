@@ -167,28 +167,36 @@ BioContainers.
 biolaunch                       # the desktop app
 biolaunch list                  # tools (★ = in your favourites), and their versions
 biolaunch doctor [TOOL]         # checks; with TOOL, which display modes work here
+    --offline                   # skip the network check;  --json for scripts
 biolaunch run TOOL [options] [-- COMMAND …]
-    --ro DIR[=NAME]             # share read-only at /data/NAME (repeatable)
+    --ro DIR[=NAME]             # share read-only at /data/NAME (repeatable; or --data)
     --rw DIR[=NAME]             # share read-write (careful)
     --work DIR                  # results folder (/work)
     --mode auto|ask|x11|xpra-html5|xpra-seamless|jupyter|headless
+    --runtime auto|docker|podman|apptainer   # which container engine
     --gpu auto|on|off   --memory 32g   --cpus 8
     --tag TAG                   # which version (default: the recommended one, ★)
     --platform auto|linux/amd64|linux/arm64   # advanced: which build (default: yours)
     --last | --favourite NAME | --config RECORD [--latest]
     --dry-run                   # show the commands only
+    --detach                    # keep the tool running after this command ends
+    --no-browser                # don't open the web browser (browser modes)
+    --public --ssl-cert FILE --ssl-key FILE
+                                # listen on the network, encrypted; only if your
+                                # site's settings allow it (allow_public)
     --yes                       # agree to folder warnings that need it (scripts)
 biolaunch sessions [--all]      # what's running, CPU and memory
 biolaunch stats                 # the same, plus the whole computer and GPUs
 biolaunch stop SESSION|all [--force]
 biolaunch open SESSION          # reopen in the browser
-biolaunch history / favourites [add NAME | remove NAME]
+biolaunch history [--tool TOOL] [--limit N]
+biolaunch favourites [add NAME | remove NAME]
 biolaunch storage [--clean [ITEM …]]
 biolaunch engine status|start|stop
 biolaunch build-display [--sif FILE] [--platform linux/amd64,linux/arm64]
                                 # builds for your processor type unless told otherwise
-biolaunch biocontainers search|info|add TOOL[:VERSION--BUILD]
-biolaunch export nextflow [TOOL …] -o biolaunch.config
+biolaunch biocontainers search|info|add TOOL[:VERSION--BUILD] [--name NAME]
+biolaunch export nextflow [TOOL …] -o/--output biolaunch.config
 biolaunch pin TOOL [--tag TAG]  # look up the exact build (digest) of a tool's image
 ```
 

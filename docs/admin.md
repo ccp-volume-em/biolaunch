@@ -65,7 +65,7 @@ sudo usermod -aG biolaunch-admins <staff-username>
 ## Administrator mode
 
 ```bash
-sudo biolaunch admin list             # every user's sessions: user, tool, engine, memory
+sudo biolaunch admin list [--json]    # every user's sessions: user, tool, engine, memory
 sudo biolaunch admin stop SESSION     # graceful (10 s to save), by id
 sudo biolaunch admin stop alice       # all of one user's sessions
 sudo biolaunch admin kill all         # immediately, everyone's (e.g. before maintenance)
