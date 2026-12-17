@@ -319,5 +319,13 @@ guidance/ (which gets overwritten by updates). -->
   `tests/test_binds.py` encode these rules.
 - Users are biologists: every message shown to them must say, in plain words, what
   happened and what to do. New failure patterns go in `troubleshoot.py`.
+- Keep the docs in step with the code, in the same PR: a change to what people see or
+  type (the app, commands and options, catalogue tools, messages) updates the matching
+  page in `docs/`. `tests/test_docs_in_sync.py` fails for an undocumented command,
+  option or tool. After changing the app's windows, run
+  `python .github/tools/make_screenshots.py`, look at the pictures it changes in
+  `docs/images/`, and commit them; a new picture needs adding to `SHOTS` in that
+  script. After a merge, the *Screenshots* workflow remakes them on GitHub and opens a
+  "docs: refresh screenshots" PR if any differ.
 - Tests that start real containers are marked `engine` and need
   `BIOLAUNCH_TEST_ENGINE`. GUI tests run with `QT_QPA_PLATFORM=offscreen`.

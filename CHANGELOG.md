@@ -29,6 +29,18 @@ Development (tests, CI and developer docs).
   relaunch from its launch record. The first launch of `testing` downloads about
   5.6 GB ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 
+### Development
+
+- The documentation's screenshots are made by a script
+  (`.github/tools/make_screenshots.py`), showing a made-up user and folders, instead
+  of by hand. After each change to the app, a workflow remakes them and opens a pull
+  request if any changed. They now show the current app, including the Version choice
+  and IMOD etomo.
+- Tests fail when a command, option or catalogue tool isn't described in the docs, and
+  pull requests that change the app without the docs get a reminder comment. Missing
+  options (`--ssl-cert`, `--ssl-key`, `history --tool`/`--limit`,
+  `biocontainers --name` and others) are now documented.
+
 ## [0.3.0] - 2026-12-17
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
