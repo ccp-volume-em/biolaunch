@@ -13,7 +13,8 @@ Development (tests, CI and developer docs).
 
 - The *Installers* workflow attaches only the installers to a release. Called from
   the *Release* workflow, it also tried to upload the wheel and source archive the
-  release already had, so v0.2.0 came out without installers.
+  release already had, so v0.2.0 came out without installers
+  ([#27](https://github.com/ccp-volume-em/biolaunch/pull/27)).
 
 ## [0.2.0] - 2026-12-17
 
