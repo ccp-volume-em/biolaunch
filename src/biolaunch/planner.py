@@ -21,6 +21,7 @@ from .catalog import Settings, Tool
 from .detect import HostFacts, hidden_window
 from .records import LaunchConfig
 from .runtimes import renderer_for
+from .runtimes.oci import CONTAINER_HOME
 from .session import Session, free_port
 from .spec import ContainerSpec, Mount, Plan, Port
 
@@ -288,9 +289,21 @@ class Planner:
                 "LOGNAME": self.f.user,  # the UID may lack a passwd entry
                 "XDG_RUNTIME_DIR": "/tmp/xdg-runtime",
                 "BIOLAUNCH_SESSION": self.sess.id,
-                **({"_JAVA_AWT_WM_NONREPARENTING": "1"} if self.t.gui == "java" else {}),
+                **(self.java_env() if self.t.gui == "java" else {}),
             },
         )
+
+    def java_env(self) -> dict[str, str]:
+        """Environment that Java GUI tools need to run in the hardened container.
+
+        Java takes its home folder from the user database (``/root`` or none), not
+        from ``$HOME``, so on the read-only root it can't save settings and some
+        tools (IMOD's etomo) stop at start-up.
+        """
+        return {
+            "_JAVA_AWT_WM_NONREPARENTING": "1",
+            "JAVA_TOOL_OPTIONS": f"-Duser.home={CONTAINER_HOME}",
+        }
 
     def runargs(self) -> dict:
         return {"pids_limit": self.s.pids_limit, "memory": self.s.memory, "cpus": self.s.cpus}

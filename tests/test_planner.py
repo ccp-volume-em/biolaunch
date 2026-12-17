@@ -184,3 +184,22 @@ def test_selinux_labelling_is_off_where_selinux_runs(tmp_path, facts, expected):
     assert runs, "expected container runs"
     for argv in runs:
         assert ("--security-opt=label=disable" in argv) is expected
+
+
+def test_imod_programs_stay_in_the_foreground():
+    # 3dmod and etomo put themselves in the background unless told not to (3dmod -W,
+    # etomo --fg); the container would then stop as soon as it starts.
+    cat = load_catalog()
+    assert cat["imod"].command == ["3dmod", "-W"]
+    assert cat["imod-etomo"].command == ["etomo", "--fg"]
+
+
+@pytest.mark.parametrize("facts,mode", [(LAPTOP_LINUX, "x11"), (MAC, "xpra-html5")])
+def test_java_tools_keep_settings_in_the_shared_home(facts, mode, tmp_path):
+    # Java ignores $HOME; on the read-only root, etomo stops when it can't save settings.
+    java = Tool(name="javatool", title="Java tool", image="registry.example/java:1", gui="java")
+    _, text, _, _ = make(facts, mode, tmp_path, tool=java)
+    assert "JAVA_TOOL_OPTIONS=-Duser.home=/home/biolaunch" in _app_run(text)
+
+    _, text, _, _ = make(facts, mode, tmp_path)  # napari: a Qt tool, no Java
+    assert "JAVA_TOOL_OPTIONS" not in _app_run(text)

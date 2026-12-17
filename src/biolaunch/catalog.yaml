@@ -42,14 +42,28 @@ tools:
     docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/
     tags: [fiji, imagej, mobie]
 
-  imod:
-    title: "IMOD (CUDA 12)"
-    description: IMOD 5.1.2 tomography reconstruction and modelling.
+  imod-etomo:
+    title: "IMOD etomo: tomogram reconstruction"
+    description: >
+      IMOD's step-by-step reconstruction interface. It opens 3dmod, midas and the
+      other IMOD programs itself, all in the same container.
     image: quay.io/rosalindfranklininstitute/imod-container:latest
-    gui: x11
-    command: ["3dmod"]
+    gui: java
+    command: ["etomo", "--fg"]   # without --fg, etomo backgrounds itself and the container stops
     gpu: recommended
     jupyter: "no"
+    docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/imod/
+    tags: [tomography, cryo-et]
+
+  imod:
+    title: "IMOD 3dmod viewer"
+    description: IMOD's 3dmod, for viewing and modelling image stacks and tomograms.
+    image: quay.io/rosalindfranklininstitute/imod-container:latest
+    gui: x11
+    command: ["3dmod", "-W"]     # without -W, 3dmod backgrounds itself and the container stops
+    gpu: recommended
+    jupyter: "no"
+    docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/imod/
     tags: [tomography, cryo-et]
 
   mib2:
