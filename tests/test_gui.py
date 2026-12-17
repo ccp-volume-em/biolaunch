@@ -7,7 +7,7 @@ import pytest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
 
-from helpers import LAPTOP_LINUX, host  # noqa: E402
+from helpers import LAPTOP_LINUX, MAC, host  # noqa: E402
 
 from biolaunch.binds import WORK_TARGET, Bind  # noqa: E402
 from biolaunch.catalog import Settings, load_catalog  # noqa: E402
@@ -204,3 +204,31 @@ def test_exactly_the_same_only_applies_to_the_recorded_version(versions_dialog):
     d.version.setCurrentIndex(d.version.findData("testing"))
     assert not d.exact.isChecked() and not d.exact.isEnabled()
     assert d.current_config().image_digest is None
+
+
+def test_long_warnings_never_squeeze_the_folder_table(qapp, tmp_path):
+    # On a Mac (larger font) the processor warning for an Intel-only tool runs to
+    # several lines. The folder table must still show a few rows, and the warning
+    # must not be cut off: what doesn't fit scrolls instead.
+    from PySide6.QtGui import QFont
+
+    from biolaunch.gui.launch_dialog import LaunchDialog
+
+    old = qapp.font()
+    qapp.setFont(QFont(old.family(), 13))
+    try:
+        work = tmp_path / "results"
+        work.mkdir()
+        tool = load_catalog()["fiji-mobie"]
+        cfg = LaunchConfig(tool.name, binds=[Bind(str(work), WORK_TARGET, "rw", role="work")])
+        d = LaunchDialog(tool, host(**MAC), Settings(), cfg)
+        d.resize(900, 720)  # the old fixed size, smaller than everything needs
+        d.show()
+        qapp.processEvents()
+        row = d.table.verticalHeader().defaultSectionSize()
+        assert d.table.viewport().height() >= 4 * row  # room for four folders
+        warning = next(w for w in d.findChildren(QtWidgets.QLabel) if "emulation" in w.text())
+        assert warning.height() >= warning.heightForWidth(warning.width())
+        d.close()
+    finally:
+        qapp.setFont(old)
