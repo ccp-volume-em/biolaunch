@@ -106,7 +106,8 @@ Development (tests, CI and developer docs).
 - CI image builds fetch Ubuntu from `public.ecr.aws` and micromamba from `ghcr.io`
   (the same images as on Docker Hub, with identical digests), because Docker Hub's
   per-address download limit failed builds on GitHub's shared runners. Builds on your
-  own computer still use Docker Hub; set `UBUNTU` / `MICROMAMBA` to change that.
+  own computer still use Docker Hub; set `UBUNTU` / `MICROMAMBA` to change that
+  ([#19](https://github.com/ccp-volume-em/biolaunch/pull/19)).
 - The display and base images retry `apt` from `archive.ubuntu.com` when
   `security.ubuntu.com` is mid-sync or missing a package file, so these Ubuntu faults
   no longer fail image builds and the *engine* tests
