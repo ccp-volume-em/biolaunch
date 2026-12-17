@@ -16,13 +16,15 @@ tools:
   napari-clemreg-empanada:
     title: "napari + CLEM-Reg + Empanada"
     description: >
-      napari 0.4.18 with CLEM-Reg 0.2.1 (point-cloud CLEM registration) and
-      empanada-napari 1.2 (deep-learning panoptic segmentation of 2D/3D EM).
-    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest
-    digest: null
+      napari with CLEM-Reg (point-cloud CLEM registration, version 2), empanada-napari
+      (deep-learning panoptic segmentation of 2D/3D EM) and aiod-napari, on Python 3.11.
+    # `testing` is the RFI's current build (`latest` is from 2025). The tag moves, so the
+    # digest pins the build checked here: update both together.
+    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing
+    digest: sha256:e77459ad6d49c60ba14ac7de7884912cf6487a7c7af70f97cb77cbe15972e378
     gui: qt
     command: null            # image default starts napari
-    python: /opt/Python-3.9.21/python   # per RFI docs; 'auto' probes the image instead
+    python: /opt/venv/bin/python        # the image's virtual environment; 'auto' probes instead
     jupyter: addon
     gpu: recommended         # plugins' segmentation needs NVIDIA; napari itself does not
     network: true            # empanada downloads model weights on first use

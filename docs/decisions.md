@@ -25,6 +25,35 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-17: Use the RFI's `testing` napari image, pinned to one build
+
+*Drafted by an AI assistant (Claude Opus 5.5). The reason is the maintainer's own; the
+choice to pin the digest was the assistant's, for the maintainer to confirm.*
+
+- **Decision:** the `napari-clemreg-empanada` entry uses
+  `quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing`, pinned to the
+  build of 27 November 2026 (`sha256:e77459ad…e378`). That build has Python 3.11 in
+  `/opt/venv`, CLEM-Reg from its `version-2` branch, empanada-napari, the new
+  aiod-napari plugin, and VirtualGL. It replaces `:latest` (built August 2025: napari
+  0.4.18, CLEM-Reg 0.2.1, empanada-napari 1.2, Python 3.9).
+- **Why:** in the maintainer's words, the `testing` image "is much more up-to-date".
+  It is pinned because `testing` is a moving tag: without the digest, the tool would
+  change under users with each RFI build, and launch records would show different
+  builds for the same catalogue entry.
+- **Alternatives considered:** `:latest`, which is over a year older;
+  `0.4.19.post1-0.2.1-1.1.0`, the newest numbered tag (napari 0.4.19 and CLEM-Reg 0.2.1,
+  judging by its name); `testing-cu13`, by its name a CUDA 13 build, which would need
+  newer NVIDIA drivers;
+  following `testing` without a digest, which gets fixes sooner but isn't reproducible.
+  All of these are built for Intel/AMD only.
+- **Effect on results:** CLEM-Reg version 2 and newer Empanada can register and segment
+  differently from the versions in `:latest`. Analyses started with the old image should
+  be repeated with it, from their launch records (**Launch again (same container
+  version)**), not with the new default. The new build is about 5.6 GB to download, up
+  from 4.0 GB. Not yet tried in a real session.
+- **Decided by:** Martin Jones (image); pinning proposed by the assistant.
+  **Links:** the pull request that makes this change.
+
 ## 2026-12-17: Network access by default (proposed, to be confirmed)
 
 *Drafted by an AI assistant (Claude Opus 5.5) from the request to give all

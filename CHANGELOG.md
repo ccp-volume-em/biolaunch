@@ -9,6 +9,15 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- **napari + CLEM-Reg + Empanada** now uses the Rosalind Franklin Institute's newest
+  build (its `testing` image of 27 November 2026), pinned to that exact build. It has
+  CLEM-Reg version 2, a newer Empanada, the aiod-napari plugin and Python 3.11, in
+  place of napari 0.4.18 with CLEM-Reg 0.2.1 from 2025. Results can differ from the
+  old image: to repeat an earlier analysis exactly, relaunch it from its launch record
+  (*Launch again (same container version)*). The first launch downloads about 5.6 GB.
+
 ## [0.3.0] - 2026-12-17
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
