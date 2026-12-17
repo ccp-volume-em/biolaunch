@@ -1,0 +1,1791 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open curated bioimage-analysis containers, GUIs included, safely and reproducibly.">
+      
+      
+      
+        <link rel="canonical" href="https://ccp-volume-em.github.io/biolaunch/usage/">
+      
+      
+        <link rel="prev" href="../tutorials/custom-images/">
+      
+      
+        <link rel="next" href="../troubleshooting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Using biolaunch - biolaunch</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#using-biolaunch" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="biolaunch" class="md-header__button md-logo" aria-label="biolaunch" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            biolaunch
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Using biolaunch
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ccp-volume-em/biolaunch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    biolaunch
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tutorials/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  User guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../admin/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Administrators
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../design/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Background
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="biolaunch" class="md-nav__button md-logo" aria-label="biolaunch" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    biolaunch
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ccp-volume-em/biolaunch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    biolaunch
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/custom-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make your own image with plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using biolaunch
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using biolaunch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-main-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The main window
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#launching-a-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Launching a tool
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#while-it-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        While it runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#launch-records-reproducibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Launch records: reproducibility
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-access-favourites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Access favourites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-tools-and-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your own tools and plugins
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command line
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-an-hpc-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On an HPC cluster
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrators
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Administrators
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrator guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-main-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The main window
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#launching-a-tool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Launching a tool
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#while-it-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        While it runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#launch-records-reproducibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Launch records: reproducibility
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-access-favourites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Access favourites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#your-own-tools-and-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your own tools and plugins
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command line
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-an-hpc-cluster" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On an HPC cluster
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/ccp-volume-em/biolaunch/edit/main/docs/usage.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="using-biolaunch">Using biolaunch<a class="headerlink" href="#using-biolaunch" title="Permanent link">&para;</a></h1>
+<pre class="mermaid"><code>flowchart LR
+    you(["You"]) --&gt; app["biolaunch app&lt;br&gt;(or command line)"]
+    app --&gt;|starts if needed| engine["Container engine&lt;br&gt;Podman / Docker / Apptainer"]
+    app --&gt;|checks| folders[/"Your folders&lt;br&gt;data: read-only&lt;br&gt;results: read-write"/]
+    engine --&gt; tool["Tool container&lt;br&gt;e.g. napari"]
+    engine --&gt; display["Display container&lt;br&gt;(shared by all tools)"]
+    tool --&gt;|draws its windows on| display
+    display --&gt;|browser tab or window| you
+    app --&gt;|writes| record[/"Launch record&lt;br&gt;(exact versions, folders)"/]</code></pre>
+<h2 id="the-main-window">The main window<a class="headerlink" href="#the-main-window" title="Permanent link">&para;</a></h2>
+<p><img alt="Tools" src="../images/tools.png" /></p>
+<ul>
+<li><strong>Tools</strong>: the curated tools. <strong>Open…</strong> shows the launch window. <strong>Same as last
+  time</strong> relaunches with your previous folders and options.</li>
+<li><strong>★ Quick Access</strong> (left, also in the menu bar and the tray icon): your saved
+  set-ups. Double-click one to review and launch it. Right-click it to <em>Launch now</em>,
+  rename it or remove it.</li>
+<li><strong>Recent</strong>: your last launches. Right-click one to <em>Launch again (same container
+  version)</em>, add it to Quick Access, or see its launch record.</li>
+<li><strong>Running</strong>: what's open now, and what it uses.</li>
+<li><strong>Storage</strong>: disk space, and safe clean-up.</li>
+<li><strong>Setup check</strong>: is this computer ready, and if not, what to do.</li>
+</ul>
+<h2 id="launching-a-tool">Launching a tool<a class="headerlink" href="#launching-a-tool" title="Permanent link">&para;</a></h2>
+<p><img alt="Launch window" src="../images/launch-dialog.png" /></p>
+<p><strong>Show it</strong>: <em>Automatic</em> picks the best way for this computer. The choices are:</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>What you get</th>
+<th>When biolaunch picks it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows on this screen</td>
+<td>The tool's own windows, fastest, direct GPU graphics</td>
+<td>Linux desktops and Windows WSL</td>
+</tr>
+<tr>
+<td>In a web browser tab</td>
+<td>The tool inside a browser tab; nothing to install</td>
+<td>Mac/Windows without Xpra, any remote computer, HPC</td>
+</tr>
+<tr>
+<td>Windows via the Xpra app</td>
+<td>Native-looking windows on Mac/Windows; you can disconnect and reconnect</td>
+<td>When the free Xpra app is installed</td>
+</tr>
+<tr>
+<td>JupyterLab</td>
+<td>Notebooks using the tool's Python; GUI windows in a second tab</td>
+<td>When you choose it</td>
+</tr>
+<tr>
+<td>No window</td>
+<td>Runs a command (e.g. a batch script) with no display</td>
+<td>Batch jobs</td>
+</tr>
+</tbody>
+</table>
+<p>Choices that can't work on this computer are greyed out. Hover over one to see why.</p>
+<p><strong>Folders the tool can use.</strong> A container sees <em>only</em> the folders listed here:</p>
+<ul>
+<li>The <strong>results folder</strong> (bold, shown as <code>/work</code> inside the tool) is always
+  read-write. Save your results there. It defaults to the folder you're in, but
+  <strong>never your whole home folder</strong>. In that case biolaunch uses <code>~/biolaunch-work</code>.</li>
+<li><strong>Data folders</strong> you add are <strong>read-only</strong> by default: the tool can read them but
+  can't change or delete anything. Switch a folder to <strong>Read-write</strong> only if the tool
+  must write next to your data.</li>
+<li>In the tool, your data appears under <code>/data/&lt;folder name&gt;</code>. You can rename that in
+  the <em>Appears in the tool as</em> column.</li>
+</ul>
+<p>The <strong>Check</strong> column, and the box under the table, explain anything that needs your
+attention. Here, sharing the whole home folder read-write needs explicit agreement,
+so <strong>Launch</strong> stays greyed out until the box is ticked:</p>
+<p><img alt="A folder that needs agreement" src="../images/launch-dialog-warning.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Sign</th>
+<th>Meaning</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>✗ red</td>
+<td>Not allowed: change it to continue</td>
+<td>the whole drive; system folders read-write; <code>~/.ssh</code> read-write; a folder that doesn't exist; a folder you can't write to, shared read-write</td>
+</tr>
+<tr>
+<td>⚠ needs agreement</td>
+<td>Allowed once you tick <strong>I understand the risks</strong></td>
+<td>your whole home folder (it contains passwords and keys); a system folder read-only</td>
+</tr>
+<tr>
+<td>⚠ warning</td>
+<td>Allowed, but read the advice</td>
+<td>a OneDrive/Dropbox folder read-write (deletions sync to the cloud); a folder Docker Desktop can't see by default</td>
+</tr>
+<tr>
+<td>ℹ</td>
+<td>Good to know</td>
+<td>a network drive (slower); cloud files kept "online only"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Processor</strong> (under <em>How to open it</em>): biolaunch detects your computer's processor
+type and says which build of the tool will run. Tools built for your type run at full
+speed (✓). On an ARM computer (Apple Silicon Mac, Windows on Snapdragon, an ARM
+server) a tool that only has an Intel/AMD build runs under <strong>emulation</strong>: it works,
+but you'll see a ⚠ warning with an estimate of how much slower it will be (roughly
+1.5–2× with Rosetta on a Mac, 3–10× with QEMU), and the GPU can't be used.</p>
+<p><strong>More options</strong>: memory and processor limits (useful on shared workstations), the
+command for <em>No window</em> mode, and <strong>Processor type</strong> (advanced). Leave it on
+<em>Automatic</em>, which picks your computer's own type when the tool has one. Choose
+another only to compare builds or to work around a broken one.</p>
+<p><strong>Preview commands…</strong> shows exactly what biolaunch will run, for the curious or for
+your IT team. <strong>★ Add to Quick Access…</strong> saves the whole set-up under a name.</p>
+<h2 id="while-it-runs">While it runs<a class="headerlink" href="#while-it-runs" title="Permanent link">&para;</a></h2>
+<p><img alt="Running" src="../images/running.png" /></p>
+<ul>
+<li>The bars at the top show the <strong>whole computer's</strong> processor, memory and GPU use,
+  and how much memory the container engine may use.</li>
+<li>Each session shows its <strong>status</strong>, <strong>processor (CPU) %</strong> (100% = one full core),
+  <strong>memory</strong> (used / limit) and <strong>GPU memory</strong>.</li>
+<li><strong>Open</strong> brings the tool back if you closed its browser tab.</li>
+<li><strong>Stop</strong> asks the tool to close. It gets 10 seconds to save, then its container is
+  removed. Use this normally.</li>
+<li><strong>Force stop</strong> ends it immediately. Unsaved work <em>in the tool</em> is lost. Files it has
+  already written to your folders are kept. Use it when a tool hangs.</li>
+<li><strong>Show log</strong> shows what happened, useful when asking for help.</li>
+<li><strong>Launch record</strong> shows exactly what ran.</li>
+</ul>
+<p>Closing the biolaunch window <strong>doesn't stop your tools</strong>. biolaunch keeps running
+in the system tray (the icon by the clock), from where you can open or stop them.
+<strong>File → Quit</strong> asks whether to stop running tools or leave them running. If
+biolaunch started the container engine, it also stops it on quit when nothing is
+running, so its memory is freed.</p>
+<p>If the computer restarted or biolaunch crashed, a session may show <strong>lost</strong>. Use
+<strong>Force stop</strong> to clean it up.</p>
+<h2 id="launch-records-reproducibility">Launch records: reproducibility<a class="headerlink" href="#launch-records-reproducibility" title="Permanent link">&para;</a></h2>
+<p>Every launch writes a small text file (YAML) like this:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># biolaunch launch record: what ran, with which container version and folders.</span>
+<span class="c1"># Launch it again with:  biolaunch run --config &lt;this file&gt;</span>
+<span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">napari-clemreg-empanada</span>
+<span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">xpra-html5</span>
+<span class="nt">runtime</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">podman</span>
+<span class="nt">binds</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/Users/ana/em/HeLa-01</span>
+<span class="w">  </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/HeLa-01</span>
+<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ro</span>
+<span class="w">  </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/Users/ana/results/clem</span>
+<span class="w">  </span><span class="nt">target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/work</span>
+<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rw</span>
+<span class="w">  </span><span class="nt">role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">work</span>
+<span class="nt">gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span>
+<span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest</span>
+<span class="nt">image_digest</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">sha256:4f6c…</span>
+<span class="nt">tool_title</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">napari + CLEM-Reg + Empanada</span>
+<span class="nt">runtime_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5.3.1</span>
+<span class="nt">biolaunch_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1.0</span>
+<span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">os</span><span class="p">:</span><span class="w"> </span><span class="nv">Darwin</span><span class="p p-Indicator">,</span><span class="nt"> release</span><span class="p">:</span><span class="w"> </span><span class="nv">24.1.0</span><span class="p p-Indicator">,</span><span class="nt"> machine</span><span class="p">:</span><span class="w"> </span><span class="nv">arm64</span><span class="p p-Indicator">,</span><span class="nt"> hostname</span><span class="p">:</span><span class="w"> </span><span class="nv">ana-mbp</span><span class="p p-Indicator">}</span>
+<span class="nt">created</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2026-12-09T10:15:00+0000</span>
+<span class="nt">session</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ana-napari-clem-3fa2c1</span>
+</code></pre></div>
+<p>It is saved twice: in <code>biolaunch-records/</code> inside your results folder, next to the
+results it produced, and in your launch history (shown under <strong>Recent</strong>).</p>
+<ul>
+<li><code>image_digest</code> is the container's exact fingerprint. Tags like <code>latest</code> change
+  over time, but a digest never does. Quote it in your methods section.</li>
+<li>Relaunch exactly: <strong>Recent → right-click → Launch again</strong>, <strong>File → Open launch
+  record…</strong>, or <code>biolaunch run --config FILE</code>. To use the current catalogue version
+  instead, untick <em>Use exactly the same container version</em> (CLI: <code>--latest</code>).</li>
+</ul>
+<h2 id="quick-access-favourites">Quick Access favourites<a class="headerlink" href="#quick-access-favourites" title="Permanent link">&para;</a></h2>
+<p>Click <strong>★ Add to Quick Access</strong> in the launch window, or right-click any Recent
+launch or running session. Favourites are kept in
+<code>favourites.yaml</code> in your settings folder, a plain text file you can back up or
+copy to another computer.</p>
+<h2 id="your-own-tools-and-plugins">Your own tools and plugins<a class="headerlink" href="#your-own-tools-and-plugins" title="Permanent link">&para;</a></h2>
+<p>To add the napari or Fiji plugins your lab uses to a curated tool, and share the result,
+follow the tutorial <a href="../tutorials/custom-images/">Make your own image with extra plugins</a>.
+Tools you add yourself go in <code>catalog.yaml</code> in your settings folder (same format as the
+built-in catalogue); <code>biolaunch biocontainers add</code> adds command-line tools from
+BioContainers.</p>
+<h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>biolaunch<span class="w">                       </span><span class="c1"># the desktop app</span>
+biolaunch<span class="w"> </span>list<span class="w">                  </span><span class="c1"># tools (★ = in your favourites)</span>
+biolaunch<span class="w"> </span>doctor<span class="w"> </span><span class="o">[</span>TOOL<span class="o">]</span><span class="w">         </span><span class="c1"># checks; with TOOL, which display modes work here</span>
+biolaunch<span class="w"> </span>run<span class="w"> </span>TOOL<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span><span class="o">[</span>--<span class="w"> </span>COMMAND<span class="w"> </span>…<span class="o">]</span>
+<span class="w">    </span>--ro<span class="w"> </span>DIR<span class="o">[=</span>NAME<span class="o">]</span><span class="w">             </span><span class="c1"># share read-only at /data/NAME (repeatable)</span>
+<span class="w">    </span>--rw<span class="w"> </span>DIR<span class="o">[=</span>NAME<span class="o">]</span><span class="w">             </span><span class="c1"># share read-write (careful)</span>
+<span class="w">    </span>--work<span class="w"> </span>DIR<span class="w">                  </span><span class="c1"># results folder (/work)</span>
+<span class="w">    </span>--mode<span class="w"> </span>auto<span class="p">|</span>ask<span class="p">|</span>x11<span class="p">|</span>xpra-html5<span class="p">|</span>xpra-seamless<span class="p">|</span>jupyter<span class="p">|</span>headless
+<span class="w">    </span>--gpu<span class="w"> </span>auto<span class="p">|</span>on<span class="p">|</span>off<span class="w">   </span>--memory<span class="w"> </span>32g<span class="w">   </span>--cpus<span class="w"> </span><span class="m">8</span>
+<span class="w">    </span>--platform<span class="w"> </span>auto<span class="p">|</span>linux/amd64<span class="p">|</span>linux/arm64<span class="w">   </span><span class="c1"># advanced: which build (default: yours)</span>
+<span class="w">    </span>--last<span class="w"> </span><span class="p">|</span><span class="w"> </span>--favourite<span class="w"> </span>NAME<span class="w"> </span><span class="p">|</span><span class="w"> </span>--config<span class="w"> </span>RECORD<span class="w"> </span><span class="o">[</span>--latest<span class="o">]</span>
+<span class="w">    </span>--dry-run<span class="w">                   </span><span class="c1"># show the commands only</span>
+<span class="w">    </span>--yes<span class="w">                       </span><span class="c1"># agree to folder warnings that need it (scripts)</span>
+biolaunch<span class="w"> </span>sessions<span class="w"> </span><span class="o">[</span>--all<span class="o">]</span><span class="w">      </span><span class="c1"># what's running, CPU and memory</span>
+biolaunch<span class="w"> </span>stats<span class="w">                 </span><span class="c1"># the same, plus the whole computer and GPUs</span>
+biolaunch<span class="w"> </span>stop<span class="w"> </span>SESSION<span class="p">|</span>all<span class="w"> </span><span class="o">[</span>--force<span class="o">]</span>
+biolaunch<span class="w"> </span>open<span class="w"> </span>SESSION<span class="w">          </span><span class="c1"># reopen in the browser</span>
+biolaunch<span class="w"> </span><span class="nb">history</span><span class="w"> </span>/<span class="w"> </span>favourites<span class="w"> </span><span class="o">[</span>add<span class="w"> </span>NAME<span class="w"> </span><span class="p">|</span><span class="w"> </span>remove<span class="w"> </span>NAME<span class="o">]</span>
+biolaunch<span class="w"> </span>storage<span class="w"> </span><span class="o">[</span>--clean<span class="w"> </span><span class="o">[</span>ITEM<span class="w"> </span>…<span class="o">]]</span>
+biolaunch<span class="w"> </span>engine<span class="w"> </span>status<span class="p">|</span>start<span class="p">|</span>stop
+biolaunch<span class="w"> </span>build-display<span class="w"> </span><span class="o">[</span>--sif<span class="w"> </span>FILE<span class="o">]</span><span class="w"> </span><span class="o">[</span>--platform<span class="w"> </span>linux/amd64,linux/arm64<span class="o">]</span>
+<span class="w">                                </span><span class="c1"># builds for your processor type unless told otherwise</span>
+biolaunch<span class="w"> </span>biocontainers<span class="w"> </span>search<span class="p">|</span>info<span class="p">|</span>add<span class="w"> </span>TOOL<span class="o">[</span>:VERSION--BUILD<span class="o">]</span>
+biolaunch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>nextflow<span class="w"> </span><span class="o">[</span>TOOL<span class="w"> </span>…<span class="o">]</span><span class="w"> </span>-o<span class="w"> </span>biolaunch.config
+</code></pre></div>
+<h2 id="on-an-hpc-cluster">On an HPC cluster<a class="headerlink" href="#on-an-hpc-cluster" title="Permanent link">&para;</a></h2>
+<p>Run tools inside a job, so they use the job's processors, memory and GPUs, not the
+login node's:</p>
+<div class="highlight"><pre><span></span><code>sbatch<span class="w"> </span>examples/slurm-napari.sh<span class="w">      </span><span class="c1"># or: srun --gres=gpu:1 --mem=64G --pty bash</span>
+</code></pre></div>
+<p>The job output shows two things:</p>
+<ol>
+<li>An <code>ssh -N -L …</code> command. <strong>Run it on your own computer</strong>, and leave it open.</li>
+<li>A <code>http://127.0.0.1:…</code> link. Open it in your browser.</li>
+</ol>
+<p>Sessions keep running if your connection drops. Reconnect with the same two steps.
+When the job ends, biolaunch closes the tool and deletes the session's passwords and
+sockets.</p>
+<p>Apptainer keeps a download cache that can quickly fill a small home-directory quota.
+Your administrator can point it at scratch space (see the admin guide), or you can
+set <code>apptainer_cachedir: /scratch/$USER/apptainer-cache</code> in your settings.</p>
+<h2 id="settings">Settings<a class="headerlink" href="#settings" title="Permanent link">&para;</a></h2>
+<p>Your settings live in <code>config.yaml</code> in the settings folder (shown in Setup check).
+Common ones:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">engine_stop_on_exit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">if-started</span><span class="w">   </span><span class="c1"># never | if-started | always</span>
+<span class="nt">min_free_gb</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span><span class="w">                   </span><span class="c1"># warn below this much free disk space</span>
+<span class="nt">records_in_workdir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">          </span><span class="c1"># also save launch records next to results</span>
+<span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32g</span><span class="w">                       </span><span class="c1"># default memory limit for tools</span>
+<span class="nt">apptainer_cachedir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/scratch/ana/apptainer-cache</span>
+</code></pre></div>
+<p>Your institute may lock some settings (see the admin guide).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../tutorials/custom-images/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Make your own image with plugins">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Make your own image with plugins
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="Next: Troubleshooting">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Troubleshooting
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

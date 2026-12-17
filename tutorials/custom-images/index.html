@@ -1,0 +1,2229 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open curated bioimage-analysis containers, GUIs included, safely and reproducibly.">
+      
+      
+      
+        <link rel="canonical" href="https://ccp-volume-em.github.io/biolaunch/tutorials/custom-images/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../usage/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Make your own image with plugins - biolaunch</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#make-your-own-image-with-extra-plugins" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="biolaunch" class="md-header__button md-logo" aria-label="biolaunch" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            biolaunch
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Make your own image with plugins
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ccp-volume-em/biolaunch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    biolaunch
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../usage/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  User guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../admin/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Administrators
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../design/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Background
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="biolaunch" class="md-nav__button md-logo" aria-label="biolaunch" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    biolaunch
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ccp-volume-em/biolaunch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    biolaunch
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make your own image with plugins
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make your own image with plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-napari-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: napari plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: napari plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-pick-the-image-and-pin-its-exact-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Pick the image, and pin its exact version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-look-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Look inside
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-choose-your-plugins-and-their-exact-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Choose your plugins, and their exact versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-write-the-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Write the recipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-build-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Build it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6-check-the-plugins-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6: Check the plugins load
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-7-open-it-with-biolaunch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 7: Open it with biolaunch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-fiji-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: Fiji plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: Fiji plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-pin-the-image-and-look-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Pin the image and look inside
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-find-the-update-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Find the update site
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-write-the-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Write the recipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-build-check-and-add-to-biolaunch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Build, check and add to biolaunch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-share-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3: Share it
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 3: Share it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#option-1-the-recipe-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 1: the recipe folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-2-an-image-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 2: an image file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-3-your-own-registry-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 3: your own registry account
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-4-the-curated-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 4: the curated catalogue
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stay-safe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stay safe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using biolaunch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrators
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Administrators
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrator guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-napari-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: napari plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: napari plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-pick-the-image-and-pin-its-exact-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Pick the image, and pin its exact version
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-look-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Look inside
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-choose-your-plugins-and-their-exact-versions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Choose your plugins, and their exact versions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-write-the-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Write the recipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-build-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5: Build it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6-check-the-plugins-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6: Check the plugins load
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-7-open-it-with-biolaunch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 7: Open it with biolaunch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-fiji-plugins" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: Fiji plugins
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: Fiji plugins">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-pin-the-image-and-look-inside" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1: Pin the image and look inside
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-find-the-update-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2: Find the update site
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-write-the-recipe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3: Write the recipe
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-build-check-and-add-to-biolaunch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4: Build, check and add to biolaunch
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-share-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3: Share it
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 3: Share it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#option-1-the-recipe-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 1: the recipe folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-2-an-image-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 2: an image file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-3-your-own-registry-account" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 3: your own registry account
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#option-4-the-curated-catalogue" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Option 4: the curated catalogue
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stay-safe" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stay safe
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If something goes wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/ccp-volume-em/biolaunch/edit/main/docs/tutorials/custom-images.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="make-your-own-image-with-extra-plugins">Make your own image with extra plugins<a class="headerlink" href="#make-your-own-image-with-extra-plugins" title="Permanent link">&para;</a></h1>
+<p>In this tutorial you take one of the curated tools, add the napari or Fiji plugins
+your lab uses, and save the result as a new container <strong>image</strong> with its own name and
+version. You then open it with biolaunch, and share it so that colleagues can install
+exactly the same thing.</p>
+<p><strong>You'll need:</strong> about 30 minutes, an internet connection, about 20 GB of free disk
+space, and biolaunch with its container engine already working
+(<a href="../../getting-started/">Getting started</a>). You'll type a few commands in a terminal:
+each one is given in full, with what it does.</p>
+<div class="admonition info">
+<p class="admonition-title">Coming later: a Customise… button</p>
+<p>biolaunch will do most of this for you: you'll install plugins in the tool as
+usual, and it will write the recipe, build the image and offer to share it. Until
+then, this tutorial does the same steps by hand. See the
+<a href="https://github.com/ccp-volume-em/biolaunch/blob/main/ROADMAP.md">roadmap</a>.</p>
+</div>
+<h2 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h2>
+<p>You don't change the original image. You write a short <strong>recipe</strong> (a text file called
+<code>Dockerfile</code>) that says "start from this exact image, then add these plugins at these
+versions". Your container engine follows the recipe and adds <strong>one thin layer</strong> on
+top of the original, so the original's gigabytes are stored only once on your
+computer, however many custom images you make.</p>
+<pre class="mermaid"><code>flowchart LR
+  A["Curated image&lt;br/&gt;(exact version)"] --&gt; C["Build"]
+  B["Your recipe&lt;br/&gt;(Dockerfile)"] --&gt; C
+  C --&gt; D["Your image&lt;br/&gt;original + one thin layer"]
+  D --&gt; E["Open it in biolaunch"]
+  D --&gt; F["Share it"]</code></pre>
+<p>A recipe is better than saving a running tool as it is, for three reasons:</p>
+<ul>
+<li><strong>Anyone can read it.</strong> It says exactly what was added.</li>
+<li><strong>Anyone can rebuild it.</strong> That includes rebuilding later on a newer version of the
+  tool.</li>
+<li><strong>It works on clusters too.</strong> Apptainer can't save a running container.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Docker or Podman?</p>
+<p>The commands below say <code>docker</code>. If you use Podman, type <code>podman</code> instead: the
+options are the same.</p>
+</div>
+<h2 id="part-1-napari-plugins">Part 1: napari plugins<a class="headerlink" href="#part-1-napari-plugins" title="Permanent link">&para;</a></h2>
+<h3 id="step-1-pick-the-image-and-pin-its-exact-version">Step 1: Pick the image, and pin its exact version<a class="headerlink" href="#step-1-pick-the-image-and-pin-its-exact-version" title="Permanent link">&para;</a></h3>
+<p>Find the tool you're starting from in biolaunch's <strong>Tools</strong> list, or with
+<code>biolaunch list</code>. This tutorial uses <code>napari-clemreg-empanada</code>.</p>
+<p>An image's name, such as <code>...:latest</code>, can point to different contents over time. Its
+<strong>digest</strong>, a long <code>sha256:…</code> code, always means exactly the same contents. Ask
+biolaunch for it:</p>
+<div class="highlight"><pre><span></span><code>biolaunch<span class="w"> </span>pin<span class="w"> </span>napari-clemreg-empanada
+</code></pre></div>
+<p>Copy the <code>sha256:…</code> it prints. Then download the image (or check you already have it):</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>quay.io/rosalindfranklininstitute/napari-clemreg-empanada@sha256:PASTE-THE-DIGEST
+</code></pre></div>
+<p>From here on, <code>IMAGE</code> stands for that whole <code>quay.io/…@sha256:…</code> reference.</p>
+<h3 id="step-2-look-inside">Step 2: Look inside<a class="headerlink" href="#step-2-look-inside" title="Permanent link">&para;</a></h3>
+<p>You need three facts about the image: which Python napari uses, napari's version,
+and which user the image normally runs as.</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>sh<span class="w"> </span>IMAGE<span class="w"> </span>-c<span class="w"> </span><span class="s1">'command -v python python3; python -c "import napari, sys; print(napari.__version__, sys.version)"'</span>
+docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{.Config.User}}'</span><span class="w"> </span>IMAGE
+</code></pre></div>
+<ul>
+<li>The first command prints where Python is, and napari's and Python's versions. If it
+  says <code>python: not found</code>, look at the tool's <code>python:</code> line in the catalogue (for
+  <code>napari-clemreg-empanada</code> it is <code>/opt/Python-3.9.21/python</code>) and use that path in
+  place of <code>python</code>.</li>
+<li>The second prints the image's user. It may print nothing, which means the user is
+  <code>root</code>. Write it down for step 4.</li>
+</ul>
+<h3 id="step-3-choose-your-plugins-and-their-exact-versions">Step 3: Choose your plugins, and their exact versions<a class="headerlink" href="#step-3-choose-your-plugins-and-their-exact-versions" title="Permanent link">&para;</a></h3>
+<p>Find plugins on the <a href="https://napari-hub.org/">napari hub</a> or <a href="https://pypi.org/">PyPI</a>.
+For each one, note:</p>
+<ul>
+<li>its <strong>package name</strong>, the name you'd <code>pip install</code>, e.g. <code>napari-skimage-regionprops</code>;</li>
+<li>an <strong>exact version</strong>, e.g. <code>0.10.1</code>. "Latest" changes over time, so a recipe without
+  versions builds something different next month;</li>
+<li>that it supports <strong>your napari and Python versions</strong> from step 2. Older images may
+  have an older Python, such as 3.9, which recent plugins may not support.</li>
+</ul>
+<h3 id="step-4-write-the-recipe">Step 4: Write the recipe<a class="headerlink" href="#step-4-write-the-recipe" title="Permanent link">&para;</a></h3>
+<p>Make a new folder named after your image, for example <code>mylab-napari</code>, and in it a
+text file called <code>Dockerfile</code> (no extension) containing:</p>
+<div class="highlight"><pre><span></span><code><span class="c"># My lab's napari: the curated napari image plus the plugins we use.</span>
+
+<span class="c"># 1. The exact image to start from (from step 1).</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">BASE</span><span class="o">=</span>quay.io/rosalindfranklininstitute/napari-clemreg-empanada@sha256:PASTE-THE-DIGEST
+<span class="k">FROM</span><span class="w"> </span><span class="s">${BASE}</span>
+<span class="k">ARG</span><span class="w"> </span>BASE
+
+<span class="c"># 2. Installing needs administrator rights inside the image. biolaunch still runs</span>
+<span class="c">#    the finished tool as you, never as root.</span>
+<span class="k">USER</span><span class="w"> </span><span class="s">root</span>
+
+<span class="c"># 3. The plugins, each at an exact version (from step 3).</span>
+<span class="c">#    already-installed.txt lists every package in the image at its current version,</span>
+<span class="c">#    and -c makes pip keep them: if a plugin needs a different version of one, the</span>
+<span class="c">#    build stops with an error instead of quietly changing the tool underneath you.</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PYTHON</span><span class="o">=</span>python
+<span class="k">RUN</span><span class="w"> </span><span class="si">${</span><span class="nv">PYTHON</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>list<span class="w"> </span>--format<span class="o">=</span>freeze<span class="w"> </span>&gt;<span class="w"> </span>/tmp/already-installed.txt<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="si">${</span><span class="nv">PYTHON</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-cache-dir<span class="w"> </span>-c<span class="w"> </span>/tmp/already-installed.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span><span class="s2">"napari-skimage-regionprops==0.10.1"</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/tmp/already-installed.txt
+
+<span class="c"># 4. Back to the user the original image ran as (from step 2).</span>
+<span class="c">#    Delete this line if step 2 printed nothing.</span>
+<span class="k">USER</span><span class="w"> </span><span class="s">1000</span>
+
+<span class="c"># 5. Labels: who made this, from what, and what's in it. biolaunch, registries and</span>
+<span class="c">#    BioContainers tools read these.</span>
+<span class="k">LABEL</span><span class="w"> </span><span class="nv">software</span><span class="o">=</span><span class="s2">"mylab-napari"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>software.version<span class="o">=</span><span class="s2">"napari-skimage-regionprops 0.10.1"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span><span class="nv">version</span><span class="o">=</span><span class="s2">"1"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span><span class="nv">base_image</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.opencontainers.image.base.name<span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.opencontainers.image.title<span class="o">=</span><span class="s2">"My lab's napari"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.opencontainers.image.authors<span class="o">=</span><span class="s2">"Your Name &lt;you@example.org&gt;"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>about.summary<span class="o">=</span><span class="s2">"napari-clemreg-empanada plus napari-skimage-regionprops"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.biolaunch.gui<span class="o">=</span><span class="s2">"qt"</span>
+</code></pre></div>
+<p>Change the parts in capitals and the example plugin to your own. For several plugins,
+put one per line, each in quotes, with a <code>\</code> at the end of every line but the last.
+If step 2 showed Python somewhere other than <code>python</code>, change <code>ARG PYTHON=python</code> to
+that path.</p>
+<div class="admonition warning">
+<p class="admonition-title">Never put passwords, tokens or data in a recipe</p>
+<p>Everything in a recipe, and every file it copies, is stored inside the image, and
+stays there even if a later line deletes it. Anyone who gets the image can read
+it.</p>
+</div>
+<h3 id="step-5-build-it">Step 5: Build it<a class="headerlink" href="#step-5-build-it" title="Permanent link">&para;</a></h3>
+<p>In a terminal, go into the folder (<code>cd mylab-napari</code>) and run:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>localhost/mylab-napari:1.0--1<span class="w"> </span>.
+</code></pre></div>
+<p>The <strong>tag</strong> after the colon follows the BioContainers convention,
+<code>&lt;version&gt;--&lt;build&gt;</code>:</p>
+<ul>
+<li><code>1.0</code> is your version. Raise it when you change the plugins.</li>
+<li><code>--1</code> is the build number. Raise it when you rebuild the same plugins, for example
+  on a newer original image.</li>
+<li>Never reuse a tag for different contents, so that a tag always means one thing.</li>
+</ul>
+<p>The first build downloads the plugins and takes a few minutes. If it stops with
+<em>conflicting dependencies</em>, a plugin needs a different version of a package the tool
+depends on. Try another version of that plugin, or ask the maintainers about a newer
+original image.</p>
+<h3 id="step-6-check-the-plugins-load">Step 6: Check the plugins load<a class="headerlink" href="#step-6-check-the-plugins-load" title="Permanent link">&para;</a></h3>
+<p>Ask the image's Python to import each plugin. The name to import is the package name
+with <code>-</code> replaced by <code>_</code>:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>python<span class="w"> </span>localhost/mylab-napari:1.0--1<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import napari_skimage_regionprops; print('OK')"</span>
+</code></pre></div>
+<p><code>OK</code> means the plugin is installed where napari will find it.</p>
+<h3 id="step-7-open-it-with-biolaunch">Step 7: Open it with biolaunch<a class="headerlink" href="#step-7-open-it-with-biolaunch" title="Permanent link">&para;</a></h3>
+<p>Tell biolaunch about your image by adding it to your <strong>personal catalogue</strong>: a file
+called <code>catalog.yaml</code> in your settings folder. <strong>Setup check</strong> shows the folder;
+usually it is:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Settings folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>C:\Users\YOU\AppData\Local\biolaunch</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/biolaunch</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/biolaunch</code></td>
+</tr>
+</tbody>
+</table>
+<p>Create the file if it doesn't exist, and add your image. Copy the settings of the
+tool you started from (shown in biolaunch's built-in catalogue), and change the name,
+title, description and image:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">tools</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mylab-napari</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">title</span><span class="p">:</span><span class="w"> </span><span class="s">"My</span><span class="nv"> </span><span class="s">lab's</span><span class="nv"> </span><span class="s">napari"</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">napari-clemreg-empanada plus napari-skimage-regionprops 0.10.1.</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost/mylab-napari:1.0--1</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">user</span>
+<span class="w">    </span><span class="nt">gui</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qt</span>
+<span class="w">    </span><span class="nt">python</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span>
+<span class="w">    </span><span class="nt">gpu</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">recommended</span>
+<span class="w">    </span><span class="nt">network</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">shm_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4g</span>
+<span class="w">    </span><span class="nt">min_memory_gb</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+</code></pre></div>
+<p>Restart biolaunch. <strong>My lab's napari</strong> is now in the <strong>Tools</strong> list (and in
+<code>biolaunch list</code>). Open it as usual: your plugins are in napari's <strong>Plugins</strong> menu,
+and the launch record notes the image you used.</p>
+<p>The list says <em>version not pinned</em> for your image. That's expected for an image that
+exists only on your computer: once you publish it (Part 3), you can pin it.</p>
+<h2 id="part-2-fiji-plugins">Part 2: Fiji plugins<a class="headerlink" href="#part-2-fiji-plugins" title="Permanent link">&para;</a></h2>
+<p>Fiji plugins come from <strong>update sites</strong>. The recipe adds the update site and runs
+Fiji's own updater while the image is built.</p>
+<div class="admonition warning">
+<p class="admonition-title">Fiji recipes don't rebuild exactly</p>
+<p>Update sites always serve their newest files, so building the same Fiji recipe
+next month may give newer plugins. So for Fiji, share the <strong>image you built</strong>
+(Part 3, options 2 to 4), not only the recipe. The recipe below also stores a list
+of the added files and their checksums inside the image, so anyone can see exactly
+what yours contains.</p>
+</div>
+<h3 id="step-1-pin-the-image-and-look-inside">Step 1: Pin the image and look inside<a class="headerlink" href="#step-1-pin-the-image-and-look-inside" title="Permanent link">&para;</a></h3>
+<p>Pin it as in Part 1 (<code>biolaunch pin fiji-mobie</code>), then find the Fiji folder, its
+launcher, and the user:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>sh<span class="w"> </span>IMAGE<span class="w"> </span>-c<span class="w"> </span><span class="s1">'ls -d /opt/*/; ls /opt/*/ | grep -iE "imagej|fiji"'</span>
+docker<span class="w"> </span>image<span class="w"> </span>inspect<span class="w"> </span>--format<span class="w"> </span><span class="s1">'{{.Config.User}}'</span><span class="w"> </span>IMAGE
+</code></pre></div>
+<p>Look for a folder such as <code>/opt/Fiji.app</code> and, inside it, the launcher:
+<code>ImageJ-linux64</code> in most Fiji versions, or <code>fiji-linux-x64</code> in the newest.</p>
+<h3 id="step-2-find-the-update-site">Step 2: Find the update site<a class="headerlink" href="#step-2-find-the-update-site" title="Permanent link">&para;</a></h3>
+<p>In Fiji, <strong>Help → Update… → Manage update sites</strong> lists each site's <strong>name</strong> and
+<strong>URL</strong>. The <a href="https://imagej.net/list-of-update-sites/">list of update sites</a> has
+them too.</p>
+<h3 id="step-3-write-the-recipe">Step 3: Write the recipe<a class="headerlink" href="#step-3-write-the-recipe" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c"># My lab's Fiji: the curated Fiji image plus one update site.</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">BASE</span><span class="o">=</span>quay.io/rosalindfranklininstitute/fiji-mobie@sha256:PASTE-THE-DIGEST
+<span class="k">FROM</span><span class="w"> </span><span class="s">${BASE}</span>
+<span class="k">ARG</span><span class="w"> </span>BASE
+
+<span class="k">USER</span><span class="w"> </span><span class="s">root</span>
+
+<span class="c"># Where Fiji is, and its launcher (from step 1).</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">FIJI</span><span class="o">=</span>/opt/Fiji.app
+<span class="k">ARG</span><span class="w"> </span><span class="nv">LAUNCHER</span><span class="o">=</span>ImageJ-linux64
+
+<span class="c"># Add the update site and update, then list every file that changed, with its</span>
+<span class="c"># checksum, so the image records exactly what was added.</span>
+<span class="k">RUN</span><span class="w"> </span>touch<span class="w"> </span>/tmp/before<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FIJI</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">LAUNCHER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--update<span class="w"> </span>add-update-site<span class="w"> </span><span class="s2">"SITE-NAME"</span><span class="w"> </span><span class="s2">"https://sites.imagej.net/SITE-NAME/"</span><span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FIJI</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">LAUNCHER</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--update<span class="w"> </span>update<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/biolaunch<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>find<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FIJI</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-type<span class="w"> </span>f<span class="w"> </span>-newer<span class="w"> </span>/tmp/before<span class="w"> </span>-exec<span class="w"> </span>sha256sum<span class="w"> </span><span class="o">{}</span><span class="w"> </span>+<span class="w"> </span>&gt;<span class="w"> </span>/opt/biolaunch/added-files.sha256<span class="w"> </span><span class="se">\</span>
+<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>rm<span class="w"> </span>/tmp/before
+
+<span class="c"># Back to the original user (from step 1). Delete this line if it printed nothing.</span>
+<span class="k">USER</span><span class="w"> </span><span class="s">1000</span>
+
+<span class="k">LABEL</span><span class="w"> </span><span class="nv">software</span><span class="o">=</span><span class="s2">"mylab-fiji"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span><span class="nv">version</span><span class="o">=</span><span class="s2">"1"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span><span class="nv">base_image</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.opencontainers.image.base.name<span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">BASE</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.opencontainers.image.title<span class="o">=</span><span class="s2">"My lab's Fiji"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.opencontainers.image.authors<span class="o">=</span><span class="s2">"Your Name &lt;you@example.org&gt;"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>about.summary<span class="o">=</span><span class="s2">"fiji-mobie plus the SITE-NAME update site"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>extra.fiji.update_sites<span class="o">=</span><span class="s2">"SITE-NAME https://sites.imagej.net/SITE-NAME/"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>org.biolaunch.gui<span class="o">=</span><span class="s2">"java"</span>
+</code></pre></div>
+<p>For several update sites, repeat the <code>add-update-site</code> line for each, before the
+single <code>update</code> line.</p>
+<h3 id="step-4-build-check-and-add-to-biolaunch">Step 4: Build, check and add to biolaunch<a class="headerlink" href="#step-4-build-check-and-add-to-biolaunch" title="Permanent link">&para;</a></h3>
+<p>Build and tag it as in Part 1, steps 5 and 7, with <code>gui: java</code> in the catalogue
+entry. To see what was added:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--entrypoint<span class="w"> </span>cat<span class="w"> </span>localhost/mylab-fiji:1.0--1<span class="w"> </span>/opt/biolaunch/added-files.sha256
+</code></pre></div>
+<h2 id="part-3-share-it">Part 3: Share it<a class="headerlink" href="#part-3-share-it" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Best for</th>
+<th>What the other person needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. The recipe folder</td>
+<td>napari images; colleagues; papers</td>
+<td>Docker or Podman, a few minutes to build</td>
+</tr>
+<tr>
+<td>2. An image file</td>
+<td>Offline computers and clusters</td>
+<td>The file (several GB)</td>
+</tr>
+<tr>
+<td>3. Your own registry account</td>
+<td>Anyone, anywhere</td>
+<td>Just biolaunch</td>
+</tr>
+<tr>
+<td>4. The curated catalogue</td>
+<td>Everyone using biolaunch</td>
+<td>Nothing: it appears in their Tools list</td>
+</tr>
+</tbody>
+</table>
+<h3 id="option-1-the-recipe-folder">Option 1: the recipe folder<a class="headerlink" href="#option-1-the-recipe-folder" title="Permanent link">&para;</a></h3>
+<p>Send the folder (the <code>Dockerfile</code>, plus a short <code>README</code> saying what it's for). Your
+colleague builds it with the same <code>docker build</code> command (Part 1, step 5) and adds
+the same catalogue entry. Recipes are tiny, so they can go in a paper's
+supplementary material or a Git repository.</p>
+<h3 id="option-2-an-image-file">Option 2: an image file<a class="headerlink" href="#option-2-an-image-file" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>save<span class="w"> </span>-o<span class="w"> </span>mylab-napari_1.0--1.tar<span class="w"> </span>localhost/mylab-napari:1.0--1
+</code></pre></div>
+<p>Your colleague loads it with <code>docker load -i mylab-napari_1.0--1.tar</code>. On a cluster
+with Apptainer, turn it into a SIF file instead:</p>
+<div class="highlight"><pre><span></span><code>apptainer<span class="w"> </span>build<span class="w"> </span>mylab-napari_1.0--1.sif<span class="w"> </span>docker-archive://mylab-napari_1.0--1.tar
+</code></pre></div>
+<h3 id="option-3-your-own-registry-account">Option 3: your own registry account<a class="headerlink" href="#option-3-your-own-registry-account" title="Permanent link">&para;</a></h3>
+<p>A <strong>registry</strong> is a website that stores images, such as <a href="https://quay.io">quay.io</a>
+or GitHub's <code>ghcr.io</code>.</p>
+<ol>
+<li>On quay.io, create a repository named <code>mylab-napari</code>, and choose <strong>Public</strong>. A
+   repository created by pushing to it is private, and free accounts can't have
+   private repositories (<a href="../../interoperability/#hosting-our-images-on-quayio-free-account">more about quay.io</a>).</li>
+<li>Sign in from the terminal: <code>docker login quay.io</code>. Type your password or token
+   when asked, never as part of the command.</li>
+<li>
+<p>Give the image its registry name, and upload it:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>tag<span class="w"> </span>localhost/mylab-napari:1.0--1<span class="w"> </span>quay.io/YOUR-NAME/mylab-napari:1.0--1
+docker<span class="w"> </span>push<span class="w"> </span>quay.io/YOUR-NAME/mylab-napari:1.0--1
+</code></pre></div>
+</li>
+<li>
+<p>In your <code>catalog.yaml</code>, change <code>image:</code> to <code>quay.io/YOUR-NAME/mylab-napari:1.0--1</code>,
+   then run <code>biolaunch pin mylab-napari</code> and add the digest it prints as a
+   <code>digest:</code> line. Send that catalogue entry to colleagues: they add it to their own
+   <code>catalog.yaml</code>, and biolaunch downloads exactly your image.</p>
+</li>
+</ol>
+<h3 id="option-4-the-curated-catalogue">Option 4: the curated catalogue<a class="headerlink" href="#option-4-the-curated-catalogue" title="Permanent link">&para;</a></h3>
+<p>To offer your image to everyone using biolaunch, propose it for
+<code>quay.io/ccp-volume-em</code>. Open an
+<a href="https://github.com/ccp-volume-em/biolaunch/issues">issue</a> with your recipe, or a pull
+request that adds it as <code>images/&lt;name&gt;/Dockerfile</code> with an entry in
+<code>images/docker-bake.hcl</code> and <code>src/biolaunch/catalog.yaml</code>
+(<a href="https://github.com/ccp-volume-em/biolaunch/blob/main/.github/CONTRIBUTING.md">how to contribute</a>).
+A maintainer reviews it. The <em>Images</em> workflow then builds and tests it, and publishes
+it with a permanent version tag.</p>
+<h2 id="stay-safe">Stay safe<a class="headerlink" href="#stay-safe" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Plugins are code from the internet.</strong> Install only plugins from sources you trust,
+  as you would on your own computer.</li>
+<li><strong>A public image is public.</strong> Anyone can download it, and every file in it.</li>
+<li><strong>Keep data out of images.</strong> Open your data folders at launch instead: biolaunch
+  shares them with the tool without copying them into anything.</li>
+</ul>
+<h2 id="if-something-goes-wrong">If something goes wrong<a class="headerlink" href="#if-something-goes-wrong" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it means, and what to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>conflicting dependencies</em> while building</td>
+<td>A plugin needs a different version of something the tool uses. Try another version of the plugin.</td>
+</tr>
+<tr>
+<td><em>No module named pip</em></td>
+<td>That Python has no pip. Check step 2: you may have the wrong Python.</td>
+</tr>
+<tr>
+<td><em>Permission denied</em> while building</td>
+<td>The <code>USER root</code> line is missing, or comes after the install.</td>
+</tr>
+<tr>
+<td>The plugin isn't in napari</td>
+<td>It went into a different Python. Use the Python from step 2 in <code>ARG PYTHON=</code>.</td>
+</tr>
+<tr>
+<td><em>unauthorized</em> or <em>denied</em> when pushing</td>
+<td>Sign in again with <code>docker login</code>, and check the repository exists and is public.</td>
+</tr>
+<tr>
+<td><em>version not pinned</em> in the Tools list</td>
+<td>Expected for images only on your computer. Pin after publishing (option 3).</td>
+</tr>
+</tbody>
+</table>
+<p>Anything else: see <a href="../../troubleshooting/">Troubleshooting</a>, or ask in the
+<a href="https://github.com/ccp-volume-em/biolaunch/issues">issue tracker</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Tutorials">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Tutorials
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../usage/" class="md-footer__link md-footer__link--next" aria-label="Next: Using biolaunch">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Using biolaunch
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.action.edit", "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

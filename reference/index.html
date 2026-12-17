@@ -1,0 +1,5498 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Open curated bioimage-analysis containers, GUIs included, safely and reproducibly.">
+      
+      
+      
+        <link rel="canonical" href="https://ccp-volume-em.github.io/biolaunch/reference/">
+      
+      
+        <link rel="prev" href="../decisions/">
+      
+      
+        <link rel="next" href="../development/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>API reference - biolaunch</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#api-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="biolaunch" class="md-header__button md-logo" aria-label="biolaunch" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            biolaunch
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              API reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ccp-volume-em/biolaunch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    biolaunch
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../getting-started/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Getting started
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tutorials/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorials
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../usage/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  User guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../admin/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Administrators
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../design/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Background
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Contributing
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="biolaunch" class="md-nav__button md-logo" aria-label="biolaunch" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    biolaunch
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ccp-volume-em/biolaunch" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    biolaunch
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/custom-images/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Make your own image with plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../usage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Using biolaunch
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrators
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Administrators
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../admin/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Administrator guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Background
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Background
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../interoperability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Interoperability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        binds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.Bind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.Finding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.check_binds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        check_binds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.default_target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_target
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.parse_bind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_bind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        records
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.LaunchConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LaunchConfig
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LaunchConfig">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.records.LaunchConfig.fingerprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fingerprint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.records.LaunchConfig.summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.add_favourite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        add_favourite
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.favourites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        favourites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.last_config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        last_config
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.recent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        recent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.save_record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save_record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        decide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.decide.choose_mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.decide.choose_runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        planner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.PlanError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PlanError
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planner
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Planner">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.attach_display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attach_display
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.ensure_jupyter_addon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_jupyter_addon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.image_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        image_for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.platform_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        platform_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.RunFlags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunFlags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.default_work_folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_work_folder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.ensure_work_bind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_work_bind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.wait_until" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wait_until
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        launcher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.cli_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli_command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.execute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        execute
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.force_stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        force_stop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.render_dry_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        render_dry_run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.request_stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        request_stop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.start_background" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        start_background
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.supervisor_alive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        supervisor_alive
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.EngineAction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EngineAction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.ensure_running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_running
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.maybe_stop_on_exit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        maybe_stop_on_exit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.plan_start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plan_start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.started_by_us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        started_by_us
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.stop_engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stop_engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.Usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.gpu_memory_by_pid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gpu_memory_by_pid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.host_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        host_usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.oci_host_pids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        oci_host_pids
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.oci_stats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        oci_stats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.parse_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_size
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.process_tree_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process_tree_usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.session_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        session_usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.StorageItem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StorageItem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clean
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.free_space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        free_space
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.require_space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        require_space
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.AdminSession" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AdminSession
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.can_sudo_admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        can_sudo_admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.is_admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.list_all" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        list_all
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.Check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.EngineInstall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EngineInstall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.arch_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        arch_checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.engine_install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        engine_install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.it_request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        it_request
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.podman_desktop_app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        podman_desktop_app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.run_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run_checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.start_engine_install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        start_engine_install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.terminal_argv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        terminal_argv
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contributing
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        binds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.Bind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.Finding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Finding
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.check_binds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        check_binds
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.default_target" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_target
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.binds.parse_bind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_bind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        records
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.LaunchConfig" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LaunchConfig
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="LaunchConfig">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.records.LaunchConfig.fingerprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        fingerprint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.records.LaunchConfig.summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.add_favourite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        add_favourite
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.favourites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        favourites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.last_config" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        last_config
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.recent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        recent
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.records.save_record" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        save_record
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.decide" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        decide
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.decide.choose_mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.decide.choose_runtime" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        choose_runtime
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        planner
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.PlanError" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PlanError
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Planner
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Planner">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.attach_display" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        attach_display
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.ensure_jupyter_addon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_jupyter_addon
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.image_for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        image_for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.platform_key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        platform_key
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.RunFlags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        RunFlags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.default_work_folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        default_work_folder
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.ensure_work_bind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_work_bind
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.planner.wait_until" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        wait_until
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        launcher
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.cli_command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cli_command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.execute" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        execute
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.force_stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        force_stop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.render_dry_run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        render_dry_run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.request_stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        request_stop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.start_background" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        start_background
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.launcher.supervisor_alive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        supervisor_alive
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.EngineAction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EngineAction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.ensure_running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ensure_running
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.maybe_stop_on_exit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        maybe_stop_on_exit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.plan_start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        plan_start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.started_by_us" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        started_by_us
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.stop_engine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stop_engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.Usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.gpu_memory_by_pid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        gpu_memory_by_pid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.host_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        host_usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.oci_host_pids" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        oci_host_pids
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.oci_stats" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        oci_stats
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.parse_size" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        parse_size
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.process_tree_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        process_tree_usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.resources.session_usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        session_usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        storage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.StorageItem" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StorageItem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.clean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        clean
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.free_space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        free_space
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.storage.require_space" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        require_space
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.AdminSession" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AdminSession
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.can_sudo_admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        can_sudo_admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.is_admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        is_admin
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.list_all" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        list_all
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.admin.stop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        stop
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        doctor
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.Check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.EngineInstall" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EngineInstall
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.arch_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        arch_checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.engine_install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        engine_install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.it_request" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        it_request
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.podman_desktop_app" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        podman_desktop_app
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.run_checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        run_checks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.start_engine_install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        start_engine_install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.doctor.terminal_argv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        terminal_argv
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/ccp-volume-em/biolaunch/edit/main/docs/reference.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="api-reference">API reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+<p>Generated from the docstrings in the code. Most people never need this: it's for
+contributors, and for administrators scripting around biolaunch.</p>
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.binds"></a>
+    <div class="doc doc-contents first">
+
+        <p>Folders shared with a container ("binds"), and the safety checks on them.</p>
+<p>A container only sees the folders it is given. Each is shared either
+<strong>read-only</strong> (the tool can look but not change anything: the default) or
+<strong>read-write</strong> (the tool can create, change and delete files there).</p>
+<p>:func:<code>check_binds</code> returns plain-language findings at four levels:</p>
+<p><code>block</code>
+    Never allowed (e.g. the whole disk, system folders, the container engine's
+    control socket, your SSH keys read-write).
+<code>confirm</code>
+    Allowed only after the person explicitly agrees (e.g. your whole home
+    folder read-write, which exposes keys and passwords to the tool).
+<code>warn</code>
+    Probably fine, but worth knowing (e.g. a cloud-synced folder, a folder the
+    container engine can't see by default).
+<code>info</code>
+    Useful to know (e.g. a network drive will be slower).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.binds.Bind" class="doc doc-heading">
+            <code>Bind</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.binds.Bind" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One host folder shared with the container.</p>
+
+
+<p><span class="doc-section-title">Attributes:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td><code><span title="biolaunch.binds.Bind.host">host</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Folder (or file) on this computer.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="biolaunch.binds.Bind.target">target</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Where it appears inside the container, e.g. <code>/data/volume1</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="biolaunch.binds.Bind.mode">mode</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>ro</code> (read-only) or <code>rw</code> (read-write).</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td><code><span title="biolaunch.binds.Bind.role">role</span></code></td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>data</code> for inputs, <code>work</code> for the main read-write work folder.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.binds.Finding" class="doc doc-heading">
+            <code>Finding</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.binds.Finding" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One thing the person should know about a bind.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.binds.check_binds" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">check_binds</span><span class="p">(</span><span class="n">binds</span><span class="p">,</span> <span class="n">facts</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">runtime</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">extra_blocked</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">extra_sensitive</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.binds.check_binds" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Check each bind and return what the person needs to know.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>binds</code>
+            </td>
+            <td>
+                  <code>list of Bind</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Folders the person wants to share.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>facts</code>
+            </td>
+            <td>
+                  <code><span title="biolaunch.detect.HostFacts">HostFacts</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>This computer; enables engine-specific checks (e.g. Docker Desktop file sharing).</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>runtime</code>
+            </td>
+            <td>
+                  <code><span title="biolaunch.detect.RuntimeInfo">RuntimeInfo</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The engine that will run the container.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>extra_blocked</code>
+            </td>
+            <td>
+                  <code>list of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Site-configured paths to block, or to require confirmation for.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>extra_sensitive</code>
+            </td>
+            <td>
+                  <code>list of str</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Site-configured paths to block, or to require confirmation for.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="biolaunch.binds.BindReport">BindReport</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.binds.default_target" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">default_target</span><span class="p">(</span><span class="n">host</span><span class="p">)</span></code>
+
+<a href="#biolaunch.binds.default_target" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>/data/&lt;folder name&gt;</code> with characters that confuse tools replaced.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.binds.parse_bind" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">parse_bind</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">'ro'</span><span class="p">)</span></code>
+
+<a href="#biolaunch.binds.parse_bind" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Parse <code>PATH</code> or <code>PATH=NAME</code> (<code>NAME</code> becomes <code>/data/NAME</code> unless absolute).</p>
+<p><code>=</code> is used rather than <code>:</code> because Windows paths contain colons.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.records"></a>
+    <div class="doc doc-contents first">
+
+        <p>Launch configurations: recorded for reproducibility, remembered, and favourited.</p>
+<p>Every launch writes a small YAML text file describing exactly what ran: the
+tool and the exact container version (digest), the engine and its version,
+the folders shared and how, the mode, GPU and resource settings. It is saved</p>
+<ul>
+<li>in your launch history (so biolaunch can offer "same as last time"), and</li>
+<li>next to your results, in <code>&lt;work folder&gt;/biolaunch-records/</code> (so whoever
+  reads the results later can see how they were produced).</li>
+</ul>
+<p>A record can be launched again (<code>biolaunch run --config FILE</code>) and saved as a
+favourite, which appears in the Quick Access menu.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.records.LaunchConfig" class="doc doc-heading">
+            <code>LaunchConfig</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.records.LaunchConfig" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Everything needed to repeat a launch.</p>
+<p>Fields that are only known once the container has started (<code>image_digest</code>,
+<code>runtime_version</code>, <code>session</code>) are filled in by the launcher.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.records.LaunchConfig.fingerprint" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">fingerprint</span><span class="p">()</span></code>
+
+<a href="#biolaunch.records.LaunchConfig.fingerprint" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>What makes two configurations 'the same' for the recent list.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.records.LaunchConfig.summary" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">summary</span><span class="p">()</span></code>
+
+<a href="#biolaunch.records.LaunchConfig.summary" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>One line for menus, e.g. <code>napari · browser · 2 folders</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.records.add_favourite" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">add_favourite</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span></code>
+
+<a href="#biolaunch.records.add_favourite" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Save <code>cfg</code> as a favourite called <code>name</code> (replacing one with the same name).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.records.favourites" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">favourites</span><span class="p">()</span></code>
+
+<a href="#biolaunch.records.favourites" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Saved favourites, in the order the person arranged them.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.records.history" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">history</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">tool</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.records.history" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Past launches, newest first.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.records.last_config" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">last_config</span><span class="p">(</span><span class="n">tool</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.records.last_config" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The most recent configuration (for <code>tool</code>, if given).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.records.recent" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">recent</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span></code>
+
+<a href="#biolaunch.records.recent" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Distinct recent configurations (repeats of the same setup shown once).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.records.save_record" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">save_record</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">workdir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="mi">500</span><span class="p">)</span></code>
+
+<a href="#biolaunch.records.save_record" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Write the record to the history and (optionally) next to the results.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code>list of Path</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The files written.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.decide"></a>
+    <div class="doc doc-contents first">
+
+        <p>Choose how to show a tool (the deployment mode) and which container engine to use.</p>
+<p>Every mode is scored against the detected host facts.  Modes that cannot work
+are <em>blocked</em> (with a human-readable reason); the rest are ranked.  The launcher
+then either takes the winner (high confidence) or asks the user.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.decide.choose_mode" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">choose_mode</span><span class="p">(</span><span class="n">ranked</span><span class="p">,</span> <span class="n">policy</span><span class="p">,</span> <span class="n">interactive</span><span class="p">,</span> <span class="n">ask</span><span class="p">)</span></code>
+
+<a href="#biolaunch.decide.choose_mode" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Return (mode, how) where how is 'forced' | 'auto' | 'asked'.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.decide.choose_runtime" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">choose_runtime</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">s</span><span class="p">,</span> <span class="n">requested</span><span class="o">=</span><span class="s1">'auto'</span><span class="p">)</span></code>
+
+<a href="#biolaunch.decide.choose_runtime" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Pick the container engine.</p>
+<p>Engines that are installed but not running count too: the launcher starts
+them (see :mod:<code>biolaunch.engine</code>).</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.planner"></a>
+    <div class="doc doc-contents first">
+
+        <p>Turn a launch configuration into a concrete, hardened plan of commands.</p>
+<p>The planner decides <em>what</em> runs; :mod:<code>biolaunch.launcher</code> runs it. Planning
+has no side effects beyond creating the session's private folder, so it is
+also used for <code>--dry-run</code> and by the GUI's "Preview commands" button.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.planner.PlanError" class="doc doc-heading">
+            <code>PlanError</code>
+
+
+<a href="#biolaunch.planner.PlanError" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="RuntimeError">RuntimeError</span></code></p>
+
+
+
+        <p>The launch can't go ahead; the message says why in plain language.</p>
+
+
+
+
+
+
+
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.planner.Planner" class="doc doc-heading">
+            <code>Planner</code>
+
+
+<a href="#biolaunch.planner.Planner" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Build the :class:<code>~biolaunch.spec.Plan</code> for one session.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.attach_display" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">attach_display</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span></code>
+
+<a href="#biolaunch.planner.Planner.attach_display" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Connect the app to the sidecar's display. DISPLAY is filled in after the wait.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.build" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">build</span><span class="p">()</span></code>
+
+<a href="#biolaunch.planner.Planner.build" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Build the plan for <code>self.sess.mode</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.ensure_jupyter_addon" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ensure_jupyter_addon</span><span class="p">()</span></code>
+
+<a href="#biolaunch.planner.Planner.ensure_jupyter_addon" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Install JupyterLab once per image version into a folder mounted read-only.</p>
+<p>No image is rebuilt and no layers are duplicated; works the same with
+every engine. A site-wide pre-built add-on folder is used if present.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.image_for" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">image_for</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span></code>
+
+<a href="#biolaunch.planner.Planner.image_for" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>(OCI reference, SIF path or None)</code>, prepared once per plan.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.platform_key" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">platform_key</span><span class="p">(</span><span class="n">key</span><span class="p">)</span></code>
+
+<a href="#biolaunch.planner.Planner.platform_key" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>A cache key per processor type, so one shared store serves mixed clusters.</p>
+<p>Intel/AMD keeps the plain key, so caches made before ARM support stay valid.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.planner.RunFlags" class="doc doc-heading">
+            <code>RunFlags</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.planner.RunFlags" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>How to run, as opposed to what to run (not part of the launch record).</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.planner.default_work_folder" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">default_work_folder</span><span class="p">()</span></code>
+
+<a href="#biolaunch.planner.default_work_folder" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The current folder, unless that's the home folder or a drive root.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.planner.ensure_work_bind" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ensure_work_bind</span><span class="p">(</span><span class="n">binds</span><span class="p">)</span></code>
+
+<a href="#biolaunch.planner.ensure_work_bind" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Make sure there is exactly one read-write work folder at <code>/work</code>.</p>
+<p>Returns the binds and a warning to show, if a default was chosen.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.planner.wait_until" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">wait_until</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">timeout</span><span class="p">,</span> <span class="n">what</span><span class="p">)</span></code>
+
+<a href="#biolaunch.planner.wait_until" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Poll <code>pred</code> until it returns something truthy, or raise :class:<code>PlanError</code>.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.launcher"></a>
+    <div class="doc doc-contents first">
+
+        <p>Run a plan: prepare → start the display → wait → start the tool → clean up.</p>
+<p>The same code runs in a terminal (<code>biolaunch run</code>) and in the background
+<em>supervisor</em> process the desktop app starts for each session. The supervisor
+keeps the session's status file up to date, notices the Stop button (a stop
+request file), records the launch, and always cleans up: containers, the
+display volume, and the private folder holding secrets.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.cli_command" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">cli_command</span><span class="p">()</span></code>
+
+<a href="#biolaunch.launcher.cli_command" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>How to run the biolaunch command line from here (source install or packaged app).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.execute" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">execute</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">sess</span><span class="p">,</span> <span class="n">cfg</span><span class="p">,</span> <span class="n">renderer</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">work</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">keep_records</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">history_keep</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">registry_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.launcher.execute" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Run <code>plan</code> for <code>sess</code>; return the tool's exit code.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>plan</code>
+            </td>
+            <td>
+                  <code><span title="biolaunch.spec.Plan">Plan</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>From :class:<code>~biolaunch.planner.Planner</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>sess</code>
+            </td>
+            <td>
+                  <code><span title="biolaunch.session.Session">Session</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The session; its status file is updated as things happen.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>cfg</code>
+            </td>
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="LaunchConfig
+
+
+  
+      dataclass
+   (biolaunch.records.LaunchConfig)" href="#biolaunch.records.LaunchConfig">LaunchConfig</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Written as the launch record once the tool has started.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>renderer</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The engine's command renderer, used for stopping and digests.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>work</code>
+            </td>
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The work folder; a copy of the launch record is saved there.</p>
+              </div>
+            </td>
+            <td>
+                  <code>None</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.force_stop" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">force_stop</span><span class="p">(</span><span class="n">sess</span><span class="p">,</span> <span class="n">renderer</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.launcher.force_stop" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stop a session immediately, even if its supervisor has died.</p>
+<p>Kills its containers (or Apptainer processes), then the supervisor, then
+removes the private folder and marks the session as killed.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.render_dry_run" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">render_dry_run</span><span class="p">(</span><span class="n">plan</span><span class="p">,</span> <span class="n">sess</span><span class="p">)</span></code>
+
+<a href="#biolaunch.launcher.render_dry_run" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The commands a plan would run, as text (secrets are never on command lines).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.request_stop" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">request_stop</span><span class="p">(</span><span class="n">sess</span><span class="p">)</span></code>
+
+<a href="#biolaunch.launcher.request_stop" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Ask a session's supervisor to stop it gracefully (works on every OS).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.start_background" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">start_background</span><span class="p">(</span><span class="n">config_file</span><span class="p">,</span> <span class="n">session_id</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.launcher.start_background" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Start a detached supervisor for a session; return its process id.</p>
+<p>The supervisor outlives the desktop app, so closing the window never kills
+a running analysis.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.launcher.supervisor_alive" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">supervisor_alive</span><span class="p">(</span><span class="n">sess</span><span class="p">)</span></code>
+
+<a href="#biolaunch.launcher.supervisor_alive" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Is the session's supervisor process still running?</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.engine"></a>
+    <div class="doc doc-contents first">
+
+        <p>Start and stop the container engine for the user, so they never have to.</p>
+<p>Docker Desktop and Podman on macOS/Windows run containers in a small virtual
+machine that has to be running first. On Linux, rootless Docker runs as a user
+service and Podman needs nothing started. Apptainer has no engine at all.</p>
+<p>biolaunch remembers whether <em>it</em> started the engine, so that, by default, it
+only stops what it started (setting <code>engine_stop_on_exit</code>).</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.engine.EngineAction" class="doc doc-heading">
+            <code>EngineAction</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.engine.EngineAction" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>What it takes to make an engine usable.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.engine.ensure_running" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">ensure_running</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="nb">print</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span></code>
+
+<a href="#biolaunch.engine.ensure_running" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Make sure engine <code>name</code> is usable, starting it if needed.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>name</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>docker</code>, <code>podman</code> or <code>apptainer</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>progress</code>
+            </td>
+            <td>
+                  <code><span title="callable">callable</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Receives plain-language progress lines (shown in the GUI or terminal).</p>
+              </div>
+            </td>
+            <td>
+                  <code><span title="print">print</span></code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>timeout</code>
+            </td>
+            <td>
+                  <code><span title="float">float</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Seconds to wait for the engine to answer after starting it.</p>
+              </div>
+            </td>
+            <td>
+                  <code>300</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="biolaunch.detect.RuntimeInfo">RuntimeInfo</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Fresh information about the running engine.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="RuntimeError">RuntimeError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If the engine can't be started; the message says what to do instead.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.engine.maybe_stop_on_exit" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">maybe_stop_on_exit</span><span class="p">(</span><span class="n">policy</span><span class="p">,</span> <span class="n">any_sessions_running</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="nb">print</span><span class="p">)</span></code>
+
+<a href="#biolaunch.engine.maybe_stop_on_exit" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Apply the <code>engine_stop_on_exit</code> setting when the launcher closes.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.engine.plan_start" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">plan_start</span><span class="p">(</span><span class="n">rt</span><span class="p">)</span></code>
+
+<a href="#biolaunch.engine.plan_start" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Explain how biolaunch would get <code>rt</code> running (without doing it).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.engine.started_by_us" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">started_by_us</span><span class="p">()</span></code>
+
+<a href="#biolaunch.engine.started_by_us" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Name of the engine biolaunch started in this login, if any.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.engine.stop_engine" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">stop_engine</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="nb">print</span><span class="p">)</span></code>
+
+<a href="#biolaunch.engine.stop_engine" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stop the engine's virtual machine / service. Running containers stop too.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.resources"></a>
+    <div class="doc doc-contents first">
+
+        <p>Measure what sessions use: processor, memory, GPU memory, and the computer as a whole.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.resources.Usage" class="doc doc-heading">
+            <code>Usage</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.resources.Usage" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>Resource use of one session (all its containers together).</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.gpu_memory_by_pid" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">gpu_memory_by_pid</span><span class="p">()</span></code>
+
+<a href="#biolaunch.resources.gpu_memory_by_pid" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>GPU memory per process from <code>nvidia-smi</code> (empty without NVIDIA GPUs).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.host_usage" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">host_usage</span><span class="p">()</span></code>
+
+<a href="#biolaunch.resources.host_usage" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The whole computer: processors, memory and (NVIDIA) GPUs.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.oci_host_pids" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">oci_host_pids</span><span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">podman</span><span class="p">)</span></code>
+
+<a href="#biolaunch.resources.oci_host_pids" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Host process ids of a container (to match GPU memory to sessions).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.oci_stats" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">oci_stats</span><span class="p">(</span><span class="n">exe</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span></code>
+
+<a href="#biolaunch.resources.oci_stats" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>docker/podman stats</code> for the named containers (one call for all).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.parse_size" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">parse_size</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></code>
+
+<a href="#biolaunch.resources.parse_size" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>'21.5MiB'</code> → bytes. Returns None if unreadable.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.process_tree_usage" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">process_tree_usage</span><span class="p">(</span><span class="n">root_pids</span><span class="p">)</span></code>
+
+<a href="#biolaunch.resources.process_tree_usage" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Total CPU and memory of processes and all their children (Apptainer sessions).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.resources.session_usage" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">session_usage</span><span class="p">(</span><span class="n">sessions</span><span class="p">)</span></code>
+
+<a href="#biolaunch.resources.session_usage" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Resource use for each running session, keyed by session id.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.storage"></a>
+    <div class="doc doc-contents first">
+
+        <p>Disk space: what biolaunch and the container engine use, warnings, and safe clean-up.</p>
+<p>Container images are large (napari with deep-learning plugins is ~10 GB) and
+engines never delete them by themselves, so disks fill up quietly. On Docker
+Desktop and Podman on macOS/Windows, images live in a virtual disk with its
+own size limit, which can be "full" while the computer still has free space.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.storage.StorageItem" class="doc doc-heading">
+            <code>StorageItem</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.storage.StorageItem" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One place that uses disk space, and whether biolaunch can tidy it.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.storage.clean" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">clean</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">keys</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">engines</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.storage.clean" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Tidy the chosen places. Returns what was (or, with <code>dry_run</code>, would be) done.</p>
+<p>Never touches launch records, tool home folders, running sessions'
+containers, or images that favourites or recent launches use.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.storage.free_space" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">free_space</span><span class="p">(</span><span class="n">path</span><span class="p">)</span></code>
+
+<a href="#biolaunch.storage.free_space" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p><code>(free, total)</code> bytes on the disk holding <code>path</code> (or its nearest parent).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.storage.report" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">report</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">engines</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.storage.report" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Measure everything biolaunch knows about. Can take a few seconds.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.storage.require_space" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">require_space</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">min_free_gb</span><span class="p">,</span> <span class="n">doing</span><span class="p">)</span></code>
+
+<a href="#biolaunch.storage.require_space" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stop with a clear message before filling a disk completely.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.admin"></a>
+    <div class="doc doc-contents first">
+
+        <p>Administrator mode: see and stop every user's sessions on this computer.</p>
+<p>Admin commands need administrator rights (<code>sudo biolaunch admin …</code>). To let
+named staff use them, and the Admin tab in the desktop app, without a full
+root shell, install the sudoers rule in <code>examples/sudoers-biolaunch</code>.</p>
+<p>Sessions are found three ways, so nothing is missed:</p>
+<ol>
+<li>the machine-wide registry (:mod:<code>biolaunch.registry</code>);</li>
+<li>each engine directly: containers labelled <code>org.biolaunch.session</code>, in
+   rootful Docker/Podman and in every user's rootless Podman;</li>
+<li>processes carrying <code>BIOLAUNCH_SESSION</code> in their environment (Apptainer).</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.admin.AdminSession" class="doc doc-heading">
+            <code>AdminSession</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.admin.AdminSession" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>A session seen from the administrator's side.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.admin.can_sudo_admin" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">can_sudo_admin</span><span class="p">()</span></code>
+
+<a href="#biolaunch.admin.can_sudo_admin" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Can this user run <code>biolaunch admin</code> through sudo without a password prompt?</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.admin.is_admin" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">is_admin</span><span class="p">()</span></code>
+
+<a href="#biolaunch.admin.is_admin" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>True when running with administrator rights.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.admin.list_all" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">list_all</span><span class="p">(</span><span class="n">registry_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.admin.list_all" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Every biolaunch session on this computer, from all three sources.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.admin.stop" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">stop</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#biolaunch.admin.stop" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Stop (or with <code>force</code>, kill) a session of any user. Returns what was done.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-module">
+
+
+
+<a id="biolaunch.doctor"></a>
+    <div class="doc doc-contents first">
+
+        <p>Setup checks: is this computer ready, and if not, exactly what to do.</p>
+<p>Used by <code>biolaunch doctor</code> and the desktop app's <em>Setup check</em> tab. Each
+problem comes with plain-language steps. Problems that need administrator
+rights are collected into a ready-to-send request for the IT team.</p>
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.doctor.Check" class="doc doc-heading">
+            <code>Check</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.doctor.Check" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>One check and its result.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="biolaunch.doctor.EngineInstall" class="doc doc-heading">
+            <code>EngineInstall</code>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-dataclass"><code>dataclass</code></small>
+  </span>
+
+<a href="#biolaunch.doctor.EngineInstall" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+
+
+        <p>How biolaunch can help install a container engine on this computer.</p>
+<p><code>command</code> is shown to the person and run in a terminal window they can watch,
+so any question from the package manager (a licence, a password) reaches them.
+It is empty when the only help is the download page.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.arch_checks" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">arch_checks</span><span class="p">(</span><span class="n">facts</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.arch_checks" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>This computer's processor type, which tools run natively, and the emulation cost.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.engine_install" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">engine_install</span><span class="p">(</span><span class="n">osn</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">,</span> <span class="n">exists</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span></code>
+
+<a href="#biolaunch.doctor.engine_install" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>The recommended way to install a container engine here, or <code>None</code>.</p>
+<p>Podman Desktop on Windows (with winget) and macOS (with Homebrew), otherwise its
+download page. On Linux installing Podman needs administrator rights, so there
+is no one-click option: :data:<code>INSTALL</code> says what to ask IT for. When Podman
+Desktop is already installed, <code>installed</code> is set and there's nothing to run.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.it_request" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">it_request</span><span class="p">(</span><span class="n">checks</span><span class="p">,</span> <span class="n">facts</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.it_request" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>A polite, specific request to send to the IT team, or <code>""</code> if none is needed.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.podman_desktop_app" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">podman_desktop_app</span><span class="p">(</span><span class="n">osn</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.podman_desktop_app" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where the Podman Desktop app is installed by default on <code>osn</code>.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.run_checks" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">run_checks</span><span class="p">(</span><span class="n">facts</span><span class="p">,</span> <span class="n">settings</span><span class="p">,</span> <span class="n">tools</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">network</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.run_checks" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Run every check for this computer.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.start_engine_install" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">start_engine_install</span><span class="p">(</span><span class="n">osn</span><span class="p">,</span> <span class="n">inst</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.start_engine_install" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Run <code>inst.command</code> in a terminal window, without waiting for it.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.doctor.terminal_argv" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">terminal_argv</span><span class="p">(</span><span class="n">osn</span><span class="p">,</span> <span class="n">command</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.terminal_argv" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Arguments that run <code>command</code> in a new terminal window the person can see.</p>
+<p>The window stays open afterwards, so the result (or an error) can be read.</p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../decisions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Decisions">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Decisions
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../development/" class="md-footer__link md-footer__link--next" aria-label="Next: Development">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Development
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.action.edit", "content.code.copy", "content.tabs.link", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
