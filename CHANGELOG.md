@@ -9,6 +9,14 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Development
+
+- The *Release* workflow now builds the installers and attaches them to the release
+  itself. Before, it relied on the release starting the *Installers* workflow, which
+  GitHub doesn't do for a release made by a workflow, so v0.1.0 came out without
+  installers. *Installers* also takes a tag when run by hand, to attach installers
+  to an existing release.
+
 ## [0.1.0] - 2026-12-17
 
 The first release of biolaunch.
