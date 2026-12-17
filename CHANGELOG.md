@@ -9,6 +9,13 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+**AI use.** The change in this release was made with Claude Code (Anthropic's Claude
+Opus 5.5): it found why ilastik couldn't reach remote OME-Zarr, and wrote the change,
+tests and documentation. The maintainer reviewed it through pull requests. The tests
+were written from the expected behaviour, not copied from the code's output.
+
 ### Changed
 
 - Tools now have network access by default, so they can open remote data such as
@@ -183,5 +190,6 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ccp-volume-em/biolaunch/releases/tag/v0.1.0
