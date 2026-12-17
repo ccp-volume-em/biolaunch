@@ -106,8 +106,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Only the installers: called from the Release workflow, the run also holds its
+      # `dist` artifact, whose files the release already has, and the upload refuses
+      # names that exist.
       - uses: actions/download-artifact@v8
         with:
+          pattern: installer-*
           path: installers
           merge-multiple: true
       # A copy of each installer without the version in its name lets the docs link to
