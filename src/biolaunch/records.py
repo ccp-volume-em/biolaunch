@@ -47,6 +47,7 @@ class LaunchConfig:
     image: str = ""
     image_digest: str | None = None
     exact: bool = False  # relaunch with exactly image_digest
+    version: str = ""  # chosen version (tag) of a tool with versions; "" = the recommended one
     platform: str = "auto"  # image build to run: auto (this computer's own) or linux/<arch>
     name: str = ""  # label for favourites
     notes: str = ""

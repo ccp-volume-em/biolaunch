@@ -13,7 +13,7 @@ from pathlib import Path
 
 from . import engine
 from .binds import BindReport, check_binds
-from .catalog import Settings, Tool, load_catalog, load_settings
+from .catalog import Settings, Tool, load_catalog, load_settings, split_image
 from .decide import Option, choose_mode, choose_runtime, rank_modes
 from .detect import HostFacts, detect
 from .planner import Planner, RunFlags, ensure_work_bind
@@ -66,6 +66,35 @@ def find_tool(name: str, catalog: dict[str, Tool]) -> Tool:
     raise LaunchBlocked(f"Unknown tool '{name}'.{hint}")
 
 
+def select_version(tool: Tool, cfg: LaunchConfig, notes: list[str]) -> Tool:
+    """The version of ``tool`` this launch runs.
+
+    An explicit choice (``cfg.version``) wins. Otherwise an exact relaunch uses the
+    version its record ran, so its settings (e.g. where Python is) match that build,
+    even after the recommended version has changed. Anything else gets the
+    recommended version.
+    """
+    recorded = ""
+    if cfg.exact and cfg.image_digest and cfg.image:
+        repo, tag = split_image(cfg.image)
+        if repo == tool.repository and any(v.tag == tag for v in tool.versions):
+            recorded = tag
+    if cfg.version:
+        try:
+            chosen = tool.with_version(cfg.version)
+        except ValueError as e:
+            raise LaunchBlocked(str(e)) from None
+        if cfg.exact and cfg.image and split_image(cfg.image)[1] != chosen.tag:
+            # The recorded build belongs to another version: run the one chosen.
+            notes.append(
+                f"Running version {chosen.tag}, as chosen, not the recorded "
+                f"{split_image(cfg.image)[1]} build."
+            )
+            cfg.exact, cfg.image_digest = False, None
+        return chosen
+    return tool.with_version(recorded)
+
+
 def prepare(
     cfg: LaunchConfig,
     flags: RunFlags | None = None,
@@ -99,9 +128,9 @@ def prepare(
     catalog = catalog if catalog is not None else load_catalog()
     settings = settings or load_settings()
     flags = flags or RunFlags()
-    tool = find_tool(cfg.tool, catalog)
-    facts = facts or detect()
     notes: list[str] = []
+    tool = select_version(find_tool(cfg.tool, catalog), cfg, notes)
+    facts = facts or detect()
     try:
         runtime = choose_runtime(facts, settings, cfg.runtime)
     except SystemExit as e:
@@ -145,7 +174,8 @@ def prepare(
 
     rt = facts.runtimes[runtime]
     cfg.mode, cfg.runtime = mode, runtime
-    cfg.image = cfg.image or tool.image
+    if not (cfg.exact and cfg.image_digest):
+        cfg.image = tool.image  # the record shows the version that runs, not an old one
     cfg.tool_title = tool.title
     cfg.runtime_version = rt.version
     cfg.display_image = settings.display_image if mode not in ("x11", "headless") else ""

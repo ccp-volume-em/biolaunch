@@ -64,6 +64,11 @@ def cmd_list(args, catalog, settings):
         star = "★" if t.name in favs else " "
         pin = "" if t.pinned else "  (version not pinned)"
         print(f"{star} {t.name:<26} {t.title:<34} GPU: {t.gpu}{pin}")
+        if len(t.versions) > 1:
+            for v in t.versions:
+                mark = "★" if v.recommended else " "
+                note = " (recommended)" if v.recommended else ""
+                print(f"      {mark} --tag {v.tag:<22} {v.label}{note}")
 
 
 def cmd_doctor(args, catalog, settings):
@@ -128,6 +133,8 @@ def _config_from_args(args, catalog) -> LaunchConfig:
     for attr in ("mode", "runtime", "gpu", "memory", "cpus", "platform"):
         if getattr(args, attr, None):
             setattr(cfg, attr, getattr(args, attr))
+    if args.tag:
+        cfg.version = args.tag
     if args.command:
         cfg.command = args.command
     return cfg
@@ -339,9 +346,11 @@ def cmd_engine(args, catalog, settings):
 
 def cmd_pin(args, catalog, settings):
     t = catalog[args.tool]
+    # Any tag, listed or not: this is how a new version's digest is found.
+    image = f"{t.repository}:{args.tag}" if args.tag else t.image
     for argv in (
-        ["skopeo", "inspect", "--format", "{{.Digest}}", f"docker://{t.image}"],
-        ["crane", "digest", t.image],
+        ["skopeo", "inspect", "--format", "{{.Digest}}", f"docker://{image}"],
+        ["crane", "digest", image],
         [
             "docker",
             "buildx",
@@ -349,14 +358,14 @@ def cmd_pin(args, catalog, settings):
             "inspect",
             "--format",
             "{{json .Manifest.Digest}}",
-            t.image,
+            image,
         ],
     ):
         if shutil.which(argv[0]):
             r = subprocess.run(argv, capture_output=True, text=True)
             digest = r.stdout.strip().strip('"')
             if r.returncode == 0 and digest.startswith("sha256:"):
-                print(f"  {t.name}:\n    digest: {digest}")
+                print(f"  {t.name} ({image}):\n    digest: {digest}")
                 return 0
     raise SystemExit("Couldn't look up the digest: install skopeo or crane, and check the network.")
 
@@ -495,6 +504,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="with --config/--last: use the current catalogue version, not the exact recorded one",
     )
+    r.add_argument(
+        "--tag",
+        metavar="TAG",
+        help="which version of the tool to run (see `biolaunch list`; default: the "
+        "recommended one, marked ★)",
+    )
     r.add_argument("--mode", choices=["auto", "ask", *MODES])
     r.add_argument("--runtime", choices=["auto", "docker", "podman", "apptainer"])
     r.add_argument(
@@ -563,6 +578,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pn = sub.add_parser("pin", help="look up the exact digest of a tool's image")
     pn.add_argument("tool")
+    pn.add_argument("--tag", help="look up another tag of the tool's image, e.g. a new version")
     b = sub.add_parser("build-display", help="build the shared display image")
     b.add_argument("--sif", help="build an Apptainer SIF at this path instead")
     b.add_argument(

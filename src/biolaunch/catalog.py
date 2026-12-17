@@ -17,6 +17,40 @@ GUI_KINDS = {"qt", "java", "gtk", "x11", "web", "none"}
 GPU_LEVELS = {"none", "optional", "recommended", "required"}
 
 
+def split_image(image: str) -> tuple[str, str]:
+    """``(repository, tag)`` of ``registry/repo:tag``; the tag defaults to ``latest``.
+
+    A colon in the registry part (``host:5000/repo``) is a port, not a tag.
+    """
+    last = image.rsplit("/", 1)[-1]
+    return tuple(image.rsplit(":", 1)) if ":" in last else (image, "latest")
+
+
+@dataclass
+class Version:
+    """One curated version of a tool: an image tag, pinned, plus any settings that differ.
+
+    Attributes
+    ----------
+    tag : str
+        The image tag, e.g. ``testing``. Unique within a tool.
+    label : str
+        What this version is, in plain words, for the launch window and ``biolaunch list``.
+    digest : str or None
+        ``sha256:…`` of the exact build, so the tag can't change under people.
+    recommended : bool
+        The default. At most one per tool; if none says so, the first listed is.
+    settings : dict
+        Tool settings that differ for this version (e.g. ``python``, ``platforms``).
+    """
+
+    tag: str
+    label: str = ""
+    digest: str | None = None
+    recommended: bool = False
+    settings: dict = field(default_factory=dict)
+
+
 @dataclass
 class Tool:
     """One curated tool: a container image plus how to run it.
@@ -38,6 +72,10 @@ class Tool:
     network : bool
         Whether the container may use the network. ``False`` runs it with
         ``--network=none`` (Docker/Podman only; Apptainer always shares it).
+    versions : list of Version
+        The curated versions people can choose between. Empty for a tool with one
+        image. The other attributes describe the version in use: the recommended one,
+        unless :meth:`with_version` chose another.
     """
 
     name: str
@@ -63,17 +101,49 @@ class Tool:
     source: str = "curated"  # curated | biocontainers | site | user
     sif_url: str | None = None  # ready-made SIF (https:// or oras://): no conversion on HPC
     cvmfs_path: str | None = None  # SIF on CVMFS, used in place when mounted
+    versions: list[Version] = field(default_factory=list)
+    # The catalogue entry before any version was applied, so choosing another version
+    # starts from it and doesn't inherit the recommended version's settings.
+    spec: dict = field(default_factory=dict, repr=False, compare=False)
 
     @property
     def repository(self) -> str:
         """The image reference without tag or digest."""
-        last = self.image.rsplit("/", 1)[-1]
-        return self.image.rsplit(":", 1)[0] if ":" in last else self.image
+        return split_image(self.image)[0]
 
     @property
     def tag(self) -> str:
-        last = self.image.rsplit("/", 1)[-1]
-        return self.image.rsplit(":", 1)[1] if ":" in last else "latest"
+        return split_image(self.image)[1]
+
+    @property
+    def recommended(self) -> Version | None:
+        """The version used unless someone chooses another (``None``: one image only)."""
+        return next((v for v in self.versions if v.recommended), None)
+
+    @property
+    def version(self) -> Version | None:
+        """The curated version this tool is set up for, if it has versions."""
+        return next((v for v in self.versions if v.tag == self.tag), None)
+
+    def with_version(self, tag: str) -> Tool:
+        """This tool set up for version ``tag``; ``""`` means the recommended one.
+
+        Raises
+        ------
+        ValueError
+            The tool has no version with that tag.
+        """
+        if not self.versions:
+            if tag in ("", self.tag):
+                return self
+            raise ValueError(f"{self.title} has only one version ({self.tag}), not '{tag}'.")
+        chosen = (
+            self.recommended if not tag else next((v for v in self.versions if v.tag == tag), None)
+        )
+        if chosen is None:
+            tags = ", ".join(v.tag for v in self.versions)
+            raise ValueError(f"{self.title} has no version '{tag}'. Choose one of: {tags}.")
+        return _apply_version(self.name, self.spec, chosen, self.versions)
 
     @property
     def ref(self) -> str:
@@ -196,10 +266,53 @@ def load_catalog(extra: Path | None = None) -> dict[str, Tool]:
         for name, spec in (_load_yaml(src).get("tools") or {}).items():
             spec = dict(spec)
             spec.setdefault("title", name)
+            raw_versions = spec.pop("versions", None) or []
             tool = Tool(name=name, **spec)
+            if raw_versions:
+                versions = _parse_versions(src, name, raw_versions)
+                rec = next(v for v in versions if v.recommended)
+                tool = _apply_version(name, spec, rec, versions)
             if tool.gui not in GUI_KINDS:
                 raise ValueError(f"{src}: {name}: gui must be one of {sorted(GUI_KINDS)}")
             if tool.gpu not in GPU_LEVELS:
                 raise ValueError(f"{src}: {name}: gpu must be one of {sorted(GPU_LEVELS)}")
             tools[name] = tool
     return tools
+
+
+# Settings a version may change. The rest (name, title, which repository) is the tool's.
+_VERSION_KEYS = {"tag", "label", "digest", "recommended"}
+_FIXED_KEYS = {"name", "title", "image", "versions", "spec", "source"}
+
+
+def _parse_versions(src: Path, name: str, raw: list) -> list[Version]:
+    """Check a catalogue entry's ``versions:`` list and mark the recommended one."""
+    overridable = {f.name for f in fields(Tool)} - _FIXED_KEYS
+    versions = []
+    for item in raw:
+        if not isinstance(item, dict) or not item.get("tag"):
+            raise ValueError(f"{src}: {name}: every entry in versions needs a tag")
+        item = dict(item)
+        unknown = set(item) - _VERSION_KEYS - overridable
+        if unknown:
+            raise ValueError(
+                f"{src}: {name}: version {item['tag']}: unknown settings {sorted(unknown)}"
+            )
+        top = {k: item.pop(k) for k in list(item) if k in _VERSION_KEYS}
+        versions.append(Version(str(top.pop("tag")), settings=item, **top))
+    tags = [v.tag for v in versions]
+    if len(set(tags)) != len(tags):
+        raise ValueError(f"{src}: {name}: versions lists a tag twice: {tags}")
+    if sum(v.recommended for v in versions) > 1:
+        raise ValueError(f"{src}: {name}: only one version can be recommended")
+    if not any(v.recommended for v in versions):
+        versions[0].recommended = True
+    return versions
+
+
+def _apply_version(name: str, spec: dict, version: Version, versions: list[Version]) -> Tool:
+    """The tool from catalogue entry ``spec``, set up for ``version``."""
+    repository = split_image(spec["image"])[0]
+    merged = {**spec, **version.settings}
+    merged.update(image=f"{repository}:{version.tag}", digest=version.digest)
+    return Tool(name=name, versions=versions, spec=dict(spec), **merged)
