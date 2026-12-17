@@ -8,9 +8,12 @@ What's left to do, most important first. Finished work moves to
 - [ ] Test the RFI napari-clemreg-empanada image end to end on real hardware (Linux
       workstation with an NVIDIA GPU, a Mac, a Windows laptop, a Slurm cluster). In
       particular: a read-only system disk and an arbitrary user ID. Set
-      `readonly_rootfs: false` for tools that need it.
+      `readonly_rootfs: false` for tools that need it. The catalogue now uses the
+      RFI's `testing` build: also check JupyterLab mode with its Python
+      (`/opt/venv/bin/python`), and whether aiod-napari's Nextflow workflows run in
+      biolaunch's locked-down container.
 - [ ] Pin every catalogue image to a digest (`biolaunch pin`), then turn on
-      `require_pinned` in the example site policy.
+      `require_pinned` in the example site policy. *(napari done.)*
 - [ ] Run the `engine` tests with Podman as well as Docker in CI. *(Docker done: the
       display image is built with Xpra 7.0 LTS and tested on every PR; a weekly
       check tests the newest Xpra.)*
