@@ -37,8 +37,9 @@ documentation.
   [Tips: ARM and Intel/AMD](../tips.md#arm-and-intelamd-processors).
 - **GPU** means an **NVIDIA** graphics card, on Linux or Windows. Macs, and AMD or Intel
   graphics, can't be used for the GPU features.
-- **Versions**: the catalogue uses each image's `latest` tag until the images are
-  pinned to exact versions. Your launch record always notes the exact version
+- **Versions**: napari is pinned to one exact build of the RFI's `testing` image. The
+  others use each image's `latest` tag until they are pinned too. Your launch record
+  always notes the exact version
   (`image_digest`) you ran, so you can cite and repeat it.
 - **First launch** downloads the image: several GB, so allow time and disk space. Later
   launches start in seconds.

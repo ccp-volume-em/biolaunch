@@ -118,7 +118,7 @@ binds:
   mode: rw
   role: work
 gpu: auto
-image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest
+image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing
 image_digest: sha256:4f6c…
 tool_title: napari + CLEM-Reg + Empanada
 runtime_version: 5.3.1

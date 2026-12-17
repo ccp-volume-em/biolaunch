@@ -4,7 +4,7 @@
 tools:
   napari-clemreg-empanada:            # pin the built-in tool to an exact version
     title: "napari + CLEM-Reg + Empanada"
-    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest
+    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:testing
     digest: sha256:0000000000000000000000000000000000000000000000000000000000000000  # `biolaunch pin`
     gpu: recommended
     network: true

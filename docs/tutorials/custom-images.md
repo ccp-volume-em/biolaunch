@@ -79,7 +79,7 @@ docker image inspect --format '{{.Config.User}}' IMAGE
 
 - The first command prints where Python is, and napari's and Python's versions. If it
   says `python: not found`, look at the tool's `python:` line in the catalogue (for
-  `napari-clemreg-empanada` it is `/opt/Python-3.9.21/python`) and use that path in
+  `napari-clemreg-empanada` it is `/opt/venv/bin/python`) and use that path in
   place of `python`.
 - The second prints the image's user. It may print nothing, which means the user is
   `root`. Write it down for step 4.
