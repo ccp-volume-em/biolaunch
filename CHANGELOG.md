@@ -15,7 +15,7 @@ Development (tests, CI and developer docs).
   itself. Before, it relied on the release starting the *Installers* workflow, which
   GitHub doesn't do for a release made by a workflow, so v0.1.0 came out without
   installers. *Installers* also takes a tag when run by hand, to attach installers
-  to an existing release.
+  to an existing release ([#22](https://github.com/ccp-volume-em/biolaunch/pull/22)).
 
 ## [0.1.0] - 2026-12-17
 
