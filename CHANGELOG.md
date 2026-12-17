@@ -13,15 +13,18 @@ Development (tests, CI and developer docs).
 
 - **IMOD etomo: tomogram reconstruction**, a new catalogue entry that opens IMOD's
   step-by-step reconstruction interface. etomo opens 3dmod and the other IMOD
-  programs itself, in the same container.
+  programs itself, in the same container
+  ([#28](https://github.com/ccp-volume-em/biolaunch/pull/28)).
 
 ### Fixed
 
 - IMOD's 3dmod viewer now stays open. Before, it closed as soon as it started,
-  because 3dmod moves itself into the background and the container stopped with it.
+  because 3dmod moves itself into the background and the container stopped with it
+  ([#28](https://github.com/ccp-volume-em/biolaunch/pull/28)).
 - Java tools (those with `gui: java`, such as etomo and Fiji) now keep their settings
   in the tool's own home folder. Java looked for its home folder in the container's
-  read-only system files, so etomo stopped at start-up.
+  read-only system files, so etomo stopped at start-up
+  ([#28](https://github.com/ccp-volume-em/biolaunch/pull/28)).
 
 ### Development
 
