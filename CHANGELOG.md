@@ -9,6 +9,17 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). It found why IMOD's 3dmod and etomo closed at start-up by replaying the
+launch by hand, and wrote the fix, its tests and the changelog entries. It wrote the fix
+to the *Installers* workflow, and drafted the new user guide pages, checking them
+against the code, the catalogue and the RFI's container documentation. The maintainer
+reviewed every change through pull requests. The tests were written from the expected
+behaviour (3dmod's and etomo's own launch scripts), not copied from the code's output,
+and the IMOD fix was tried in real launches on an Apple Silicon Mac.
+
 ### Added
 
 - **IMOD etomo: tomogram reconstruction**, a new catalogue entry that opens IMOD's
@@ -224,6 +235,7 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ccp-volume-em/biolaunch/releases/tag/v0.1.0
