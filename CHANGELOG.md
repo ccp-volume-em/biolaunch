@@ -15,12 +15,12 @@ Development (tests, CI and developer docs).
   OME-Zarr over HTTPS and download model weights. Before, only tools whose catalogue
   entry said `network: true` had it. To keep a tool off the network, give its entry
   (in your site or personal catalogue) `network: false`. Tools found through
-  BioContainers get network access too.
+  BioContainers get network access too ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
 
 ### Fixed
 
 - ilastik, IMOD, MIB and Volume Segmantics can reach remote files. They used to fail
-  with a connection error because their containers had no network.
+  with a connection error because their containers had no network ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
 
 ### Development
 

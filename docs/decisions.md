@@ -44,7 +44,7 @@ maintainer should replace it with their own reasons.*
   malicious image can now send data out of the container, including from the
   folders it was given. Administrators who want the old behaviour must set
   `network: false` per tool.
-- **Decided by:** Martin Jones (to confirm). **Links:** pull request to follow.
+- **Decided by:** Martin Jones (to confirm). **Links:** [#24](https://github.com/ccp-volume-em/biolaunch/pull/24).
 
 ## 2026-12-10: Processor types and emulation (proposed, to be confirmed)
 
