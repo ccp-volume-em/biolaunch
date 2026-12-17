@@ -1,0 +1,83 @@
+# napari + CLEM-Reg + Empanada
+
+[napari](https://napari.org) is a fast viewer for large 2D and 3D images, extended with
+plugins. This image adds two plugins for volume EM:
+
+- **CLEM-Reg** registers light-microscopy (fluorescence) volumes to EM volumes
+  automatically, by matching point clouds from segmented mitochondria in both.
+- **Empanada** segments 2D and 3D EM with deep learning (panoptic segmentation, e.g.
+  mitochondria), with ready-trained models and fine-tuning.
+
+## At a glance
+
+| | |
+| --- | --- |
+| In biolaunch | **napari + CLEM-Reg + Empanada** (`napari-clemreg-empanada`) |
+| Versions | napari 0.4.18, CLEM-Reg 0.2.1, empanada-napari 1.2 |
+| Image | `quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest` |
+| Processor types | Intel/AMD only (emulated on Apple Silicon) |
+| GPU | Recommended: NVIDIA, for Empanada and CLEM-Reg's segmentation. napari itself doesn't need one |
+| Memory | At least 16 GB |
+| Ways to open it | A window, a browser tab, Xpra, or **JupyterLab** |
+| Network | Yes: Empanada downloads its models the first time you use them |
+
+## Opening it
+
+**In the app:** **Tools → napari + CLEM-Reg + Empanada → Open…**, add your data folder,
+then **Launch**. napari opens with both plugins in the **Plugins** menu.
+
+**From the command line:**
+
+```bash
+biolaunch run napari-clemreg-empanada --ro ~/em/HeLa-01 --work ~/results/clem
+```
+
+**In JupyterLab:** choose *JupyterLab* under **Show it**
+(`--mode jupyter`). Notebooks use the image's own Python, with napari, CLEM-Reg and
+Empanada importable, and napari's window opens in a second browser tab. The first time,
+biolaunch installs JupyterLab for this image, which takes a few minutes.
+
+## Working with your data
+
+- In napari, **File → Open File(s)…** and look under `/data/<folder name>`. Save
+  layers and results to `/work`.
+- **Big volumes**: open OME-Zarr or other chunked formats where you can, so napari
+  loads only what's on screen. Converting a large TIFF stack to OME-Zarr first is
+  usually worth it.
+- **Remote data**: napari can open OME-Zarr over HTTPS (for example from the
+  BioImage Archive) directly, without downloading the whole volume.
+
+## Tips
+
+- **Use a computer with an NVIDIA GPU for segmentation.** Empanada's inference and
+  training, and CLEM-Reg's segmentation step, are many times faster on a GPU. Viewing
+  and annotating work fine without one, so you can do those on a laptop and run the
+  heavy steps on a workstation or the cluster.
+- **Empanada models** are downloaded once and kept in the tool's own settings folder,
+  so later sessions start straight away. **Storage → Tool settings & caches** shows
+  how much space they use.
+- **Browser and Xpra modes draw 3D on the processor.** That's fine for most data, but
+  large 3D renderings are smoother in **Windows on this screen** on a Linux
+  workstation, which uses the GPU directly.
+- **Need another plugin?** Build your own image on top of this one:
+  [Make your own image with extra plugins](../tutorials/custom-images.md).
+
+## Known issues
+
+- **Without an NVIDIA GPU** (including every Mac), biolaunch warns that the GPU
+  features *may fail or be slow*. napari itself works. Empanada and CLEM-Reg's
+  segmentation may be very slow or fail.
+- **"Unable to find target for this triple"** means the plugin couldn't see a GPU.
+  Check the GPU line in **Setup check**, and see
+  [Troubleshooting → GPU](../troubleshooting.md#gpu).
+- **On Apple Silicon** the image runs under emulation. Expect start-up and
+  segmentation to be noticeably slower; turn on Rosetta (see
+  [Tips](../tips.md#arm-and-intelamd-processors)).
+
+## Learn more
+
+- RFI container page: [Napari with CLEM-Reg and Empanada](https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/napari/)
+- [napari documentation](https://napari.org)
+- [CLEM-Reg](https://github.com/krentzd/napari-clemreg) on GitHub
+- [Empanada documentation](https://empanada.readthedocs.io)
+- Questions about napari and its plugins: the [image.sc forum](https://forum.image.sc/)

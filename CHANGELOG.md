@@ -15,6 +15,16 @@ Development (tests, CI and developer docs).
   step-by-step reconstruction interface. etomo opens 3dmod and the other IMOD
   programs itself, in the same container
   ([#28](https://github.com/ccp-volume-em/biolaunch/pull/28)).
+- A fuller user guide on the documentation site: *Installing Podman* (Windows, macOS
+  and Linux, checking it works, and giving it enough memory and disk), *A tour of the
+  app*, a page for each standard tool (linking to the Rosalind Franklin Institute's
+  page for its container), *Tips and tricks* (including Apple Silicon and other ARM
+  computers), and *Reporting a problem* on the Troubleshooting page ([#29](https://github.com/ccp-volume-em/biolaunch/pull/29)).
+
+### Changed
+
+- *Getting started* is now called *Installation*, in the documentation and in
+  `biolaunch doctor`'s advice ([#29](https://github.com/ccp-volume-em/biolaunch/pull/29)).
 
 ### Fixed
 

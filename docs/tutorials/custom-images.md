@@ -7,7 +7,7 @@ exactly the same thing.
 
 **You'll need:** about 30 minutes, an internet connection, about 20 GB of free disk
 space, and biolaunch with its container engine already working
-([Getting started](../getting-started.md)). You'll type a few commands in a terminal:
+([Installation](../getting-started.md)). You'll type a few commands in a terminal:
 each one is given in full, with what it does.
 
 !!! info "Coming later: a Customise… button"

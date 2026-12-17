@@ -15,19 +15,37 @@ it can be repeated.
 
     ---
 
-    What to install on Windows, macOS, Linux or a cluster, including on
+    What to install on Windows, macOS, Linux or a cluster, including Podman and
     institute-managed computers, then open your first tool.
 
-    [Getting started](getting-started.md)
+    [Installation](getting-started.md) · [Installing Podman](install-podman.md)
+
+-   **Finding your way round**
+
+    ---
+
+    Every tab, button and menu in the app, with pictures.
+
+    [A tour of the app](gui-tour.md)
+
+-   **The tools**
+
+    ---
+
+    napari, Fiji + MoBIE, IMOD, MIB, Volume Segmantics and ilastik: what each is
+    for, and how to get the best from it.
+
+    [Standard tools](tools/index.md)
 
 -   **Using the tools**
 
     ---
 
     Launching tools, sharing folders safely, watching running sessions, launch
-    records and Quick Access.
+    records and Quick Access. Plus tips, including Apple Silicon and other ARM
+    computers.
 
-    [User guide](usage.md)
+    [User guide](usage.md) · [Tips and tricks](tips.md)
 
 -   **Adding your own plugins**
 
@@ -42,7 +60,8 @@ it can be repeated.
 
     ---
 
-    Full disks, missing folders, permissions, proxies, GPUs, stuck sessions.
+    Full disks, missing folders, permissions, proxies, GPUs, stuck sessions, and
+    how to report a bug.
 
     [Troubleshooting](troubleshooting.md)
 
@@ -76,7 +95,9 @@ it can be repeated.
 
 ## Getting help
 
-Report bugs in the [issue tracker](https://github.com/ccp-volume-em/biolaunch/issues).
+Found a bug, or something unclear? Open an issue in the
+[issue tracker](https://github.com/ccp-volume-em/biolaunch/issues):
+[Reporting a problem](troubleshooting.md#reporting-a-problem) says what to include.
 For questions about the analysis tools themselves, use the
 [image.sc forum](https://forum.image.sc/).
 

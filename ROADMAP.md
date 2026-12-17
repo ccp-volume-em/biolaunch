@@ -42,21 +42,36 @@ What's left to do, most important first. Finished work moves to
 - [ ] Try ilastik opening a remote OME-Zarr (e.g. from the BioImage Archive) in a
       real session. So far only the dry run is checked
       ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
+- [ ] The *Microscopy Image Browser 2* entry (`mib2`) uses `mib-container:latest`,
+      which the RFI now says is MIB 3. Decide whether to rename the entry, pin it to
+      the MIB 2 tag (`mib2-29102-r2024a`), or offer both.
+- [ ] Check MIB starts in biolaunch. The RFI runs it with
+      `AGREE_TO_MATLAB_RUNTIME_LICENSE=yes`, and biolaunch doesn't set that (catalogue
+      entries can't set environment variables yet).
+- [ ] All six standard images are published for Intel/AMD only (`linux/amd64`), so
+      Apple Silicon and ARM computers emulate them. Ask the RFI about `linux/arm64`
+      builds, and add `platforms:` to the catalogue entries that get one.
 
 ## Documentation website
 
-The site is ready to publish: `docs/`, built with Material for MkDocs, grouped by what
-readers need (see docs/development.md).
+The site is live at <https://ccp-volume-em.github.io/biolaunch/>: `docs/`, built with
+Material for MkDocs, grouped by what readers need (see docs/development.md), and
+published from `main` by the *Docs* workflow.
 
-- [ ] Publish it: turn on Pages (Settings → Pages → Deploy from a branch →
-      `gh-pages`). The repository is now public, so the free plan allows it. A
-      maintainer decision.
 - [ ] Move the build to Zensical before Material for MkDocs reaches end of life (May
       2027). Zensical already builds this site unchanged.
 - [ ] Once there are releases, keep each release's documentation available (a version
       menu), so instructions always match the version people installed.
-- [ ] Screenshots or short screen recordings for each tutorial, and more step-by-step
-      pages split out of the user guide as it grows (e.g. sharing folders, Slurm).
+- [ ] Screenshots or short screen recordings for each tutorial and each tool page
+      (public data only), and more step-by-step pages split out of the user guide as it
+      grows (e.g. sharing folders, Slurm).
+- [ ] Check the tool pages' instructions in a real session of each tool (menu paths,
+      where projects and settings are saved, Volume Segmantics' commands), and keep
+      their versions in step with the catalogue.
+- [ ] Add a contact address to `.github/SECURITY.md` (it has a placeholder), and turn
+      on private vulnerability reporting (Settings → Advanced Security), which
+      `SECURITY.md` mentions but is off. Then point *Reporting a problem → Security
+      problems* on the Troubleshooting page at it.
 - [ ] A CCP-volumeEM landing page (`ccp-volume-em.github.io`) linking biolaunch, the
       project template and the good practice guide, if there isn't one already.
 
