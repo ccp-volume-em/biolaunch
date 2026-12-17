@@ -54,12 +54,10 @@ What's left to do, most important first. Finished work moves to
 
 ## Documentation website
 
-The site is ready to publish: `docs/`, built with Material for MkDocs, grouped by what
-readers need (see docs/development.md).
+The site is live at <https://ccp-volume-em.github.io/biolaunch/>: `docs/`, built with
+Material for MkDocs, grouped by what readers need (see docs/development.md), and
+published from `main` by the *Docs* workflow.
 
-- [ ] Publish it: turn on Pages (Settings → Pages → Deploy from a branch →
-      `gh-pages`). The repository is now public, so the free plan allows it. A
-      maintainer decision.
 - [ ] Move the build to Zensical before Material for MkDocs reaches end of life (May
       2027). Zensical already builds this site unchanged.
 - [ ] Once there are releases, keep each release's documentation available (a version
