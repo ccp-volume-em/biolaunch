@@ -16,10 +16,9 @@ What's left to do, most important first. Finished work moves to
       check tests the newest Xpra.)*
 - [ ] Publish the display image to a registry (immutable version tags), and make it
       the default `display_image`.
-- [ ] Before the first public release, fix the macOS install instructions: the dmgs
-      need macOS 14.4 or later (the README says 12+), and recent macOS has no
-      right-click → Open for unsigned apps, so describe *System Settings → Privacy &
-      Security → Open Anyway* instead.
+- [ ] Check the macOS app opens on macOS 14.4 and 15, not only on 26. The Qt
+      package says it supports macOS 14, but some of its files in the app are marked
+      as built for macOS 26. Nobody has tried an older Mac yet.
 - [ ] `biolaunch doctor` on Windows crashes with `UnicodeEncodeError` when its output
       is redirected (the ✓/✗ symbols aren't in the cp1252 console encoding). Found by
       the installers' smoke test, which ends in `|| true` and so doesn't fail; make it

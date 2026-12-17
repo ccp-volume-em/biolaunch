@@ -80,6 +80,12 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- The install instructions said biolaunch runs on macOS 12 or newer, but the Mac app
+  needs macOS 14.4 (Sonoma) or newer. On an older Mac, macOS now says the app needs
+  a newer version instead of it failing to start. The guide also explains how to
+  open an unsigned app on recent macOS (*System Settings → Privacy & Security →
+  Open Anyway*), as right-click → Open no longer works
+  ([#20](https://github.com/ccp-volume-em/biolaunch/pull/20)).
 - The display image built on your computer is rebuilt automatically when it was made
   from an older recipe, e.g. after updating biolaunch, so display fixes reach
   computers that already had it (such as *"missing remote username"* on a Mac). It
