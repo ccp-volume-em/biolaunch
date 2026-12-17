@@ -40,7 +40,7 @@ and stops it for you, so you never have to use it directly.
 The links download the newest release. Older versions, release notes and a
 `SHA256SUMS` file to check the downloads are on the project's
 [Releases](https://github.com/ccp-volume-em/biolaunch/releases) page. Docker Desktop
-works too, if your institute has a Docker licence. The Getting started guide walks
+works too, if your institute has a Docker licence. The Installation guide walks
 through each step with pictures. It covers institute-managed laptops, and the
 **Setup check** in the app tells you exactly what is missing, including a request
 you can send to IT.

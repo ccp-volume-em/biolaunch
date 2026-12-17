@@ -1,0 +1,167 @@
+# Installing Podman
+
+biolaunch needs a **container engine**: the program that actually runs the tools. We
+recommend **Podman**. It is free for everyone, including large institutes, and on
+Linux it runs entirely as you, without administrator rights day to day. Docker
+Desktop and Apptainer work too (see [Which engine?](#which-engine) below).
+
+You install the engine **once per computer**. After that, biolaunch starts and stops
+it for you, and you never need to open it yourself.
+
+!!! tip "Podman or Podman Desktop?"
+
+    **Podman** is the engine itself. **Podman Desktop** is a free app that installs
+    Podman for you on Windows and macOS, and gives you a window to change its
+    settings (memory, disk, proxy). On Windows and macOS, install Podman Desktop. On
+    Linux, Podman comes from the normal software repositories and Podman Desktop is
+    optional.
+
+## Windows 10 or 11
+
+Podman on Windows runs inside the **Windows Subsystem for Linux (WSL 2)**, a small
+Linux virtual machine built into Windows. Switching WSL 2 on needs administrator
+rights once, and a restart.
+
+1. **Download Podman Desktop** from
+   [podman-desktop.io/downloads](https://podman-desktop.io/downloads) and run the
+   installer. If it asks, choose to install it *for me only*.
+
+    *No rights to install software?* Your institute may offer Podman Desktop in
+    **Company Portal** or **Software Center**. If not, install biolaunch first: its
+    **Setup check** tab has a **Copy request for IT** button that writes the email
+    for you.
+
+2. **Open Podman Desktop.** Its dashboard says *Podman is not installed* or *No
+   Podman machine*. Click **Set up** (or **Install**) and accept the defaults.
+    - If WSL 2 isn't switched on yet, Podman Desktop offers to do it. That needs
+      administrator rights and a **restart**. After restarting, open Podman Desktop
+      again to finish.
+    - IT can do this step instead by running, in an administrator terminal:
+      `wsl --install --no-distribution`, then restarting.
+3. **Create the Podman machine.** Podman Desktop offers to create one. Accept. If
+   you work with large volumes, raise its **Memory** now (see
+   [Give the engine enough memory and disk](#give-the-engine-enough-memory-and-disk)).
+4. **Start it.** The dashboard should show the machine as **Running**.
+
+!!! note "Virtualisation must be on"
+
+    WSL 2 needs hardware virtualisation (*Intel VT-x* or *AMD-V*) switched on in the
+    computer's BIOS/UEFI settings. It is on for most modern laptops. If Podman Desktop
+    says virtualisation is disabled, ask IT.
+
+## macOS 14.4 (Sonoma) or newer
+
+Podman on a Mac also runs a small Linux virtual machine (the *Podman machine*),
+because containers are always Linux.
+
+1. **Download Podman Desktop** from
+   [podman-desktop.io/downloads](https://podman-desktop.io/downloads) (choose the
+   build for Apple Silicon or Intel), or install it from your institute's **Self
+   Service** app if it's there. With [Homebrew](https://brew.sh) you can instead run
+   `brew install --cask podman-desktop`.
+2. **Open Podman Desktop** and click **Set up** to install Podman. It may ask for
+   your Mac password.
+3. **Create the Podman machine** when offered, and start it.
+4. **Apple Silicon (M1, M2, M3, M4…) only: turn on Rosetta.** In Podman Desktop go to
+   **Settings → Preferences** and turn on **Rosetta** support, then restart the
+   machine. Most bioimage tools are built only for Intel/AMD processors. Rosetta
+   makes them run much faster on your Mac. See
+   [Tips: ARM and Intel/AMD](tips.md#arm-and-intelamd-processors).
+
+*Or let biolaunch start it:* if biolaunch finds no container engine when it opens, it
+offers to install Podman Desktop for you (with Homebrew if you have it, otherwise by
+opening the download page). You still do steps 2–4.
+
+## Linux
+
+On Linux, Podman runs directly, with no virtual machine. It runs **rootless**: as
+your own user, with no special rights once it's set up. Installing it needs
+administrator rights once.
+
+=== "Ubuntu / Debian"
+
+    ```bash
+    sudo apt update
+    sudo apt install podman uidmap slirp4netns
+    ```
+
+=== "Fedora / RHEL / Rocky / Alma"
+
+    ```bash
+    sudo dnf install podman
+    ```
+
+=== "openSUSE"
+
+    ```bash
+    sudo zypper install podman
+    ```
+
+**Rootless set-up.** Each user needs a range of *subordinate user IDs*, so Podman can
+run containers as them. Most distributions add this for new accounts automatically.
+For accounts from a central directory (LDAP, Active Directory) IT often has to add it:
+
+```bash
+sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 <your-username>
+```
+
+Check it with `grep $USER /etc/subuid /etc/subgid`: each file should have a line for
+you. biolaunch's **Setup check** tests this too, and writes the request for IT if
+it's missing.
+
+!!! warning "Don't add yourself to the `docker` group on a shared computer"
+
+    Membership of the `docker` group is equivalent to full administrator rights on
+    that computer. Rootless Podman gives you the same tools without that risk.
+
+**No administrator rights at all?** Use Apptainer instead, which you can install into
+your own account. See [Installation → Linux](getting-started.md#linux-desktop-or-workstation).
+
+## Check that Podman works
+
+Open a terminal (on Windows, *PowerShell*) and run:
+
+```bash
+podman --version
+podman run --rm quay.io/podman/hello
+```
+
+The second command downloads a tiny test container and prints a greeting with a seal.
+If it does, Podman is ready. Then open biolaunch: its **Setup check** tab should show
+the engine with a ✓.
+
+If `podman run` says it *cannot connect to Podman* or that the machine isn't running,
+start the machine in Podman Desktop (or `podman machine start`) and try again.
+
+## Give the engine enough memory and disk
+
+On **Windows and macOS** the Podman machine is a virtual machine with its **own
+memory and disk limits**, separate from your computer's. The defaults (often 2–4 GB
+of memory) are too small for volume EM.
+
+In Podman Desktop go to **Settings → Resources**, and edit the Podman machine:
+
+| Setting | Suggested | Why |
+| --- | --- | --- |
+| Memory | At least 16 GB, or about ¾ of your computer's memory | napari with deep-learning plugins needs 16 GB; big volumes need more |
+| CPUs | All but one or two | Leaves your computer responsive |
+| Disk size | 100 GB or more | The standard tools together take 30–50 GB of images |
+
+The machine restarts to apply the change. biolaunch's **Running** tab shows the
+engine's current memory limit at the top. On Linux there is no virtual machine: tools
+can use all of the computer's memory unless you set a limit in biolaunch.
+
+## Which engine?
+
+| Engine | Good for | Notes |
+| --- | --- | --- |
+| **Podman** (recommended) | Laptops and workstations on any system | Free for everyone. Rootless on Linux. |
+| **Docker Desktop** | Windows and macOS, if your institute already has it | Large organisations need a paid licence. Ask IT. |
+| **Docker Engine** (Linux) | Workstations already set up for Docker | Needs the `docker` group or administrator rights. Prefer rootless Podman on shared computers. |
+| **Apptainer** | HPC clusters; Linux without administrator rights | Usually already installed on clusters. |
+
+biolaunch finds whichever of these is installed. If there are several, it prefers one
+that is already running, then Podman, then Docker. On a cluster it prefers Apptainer.
+To choose yourself, put `runtime: podman` (or `docker`, `apptainer`) in your
+[settings](usage.md#settings), or add `--runtime podman` on the command line. Your
+administrator can choose for everyone (see the [Administrator guide](admin.md)).

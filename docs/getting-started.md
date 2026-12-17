@@ -1,8 +1,10 @@
-# Getting started
+# Installation
 
 --8<-- "README.md:install"
 
 This page walks you through it step by step. You only do this once per computer.
+For more detail on the container engine, including Linux distributions, checking it
+works and giving it enough memory, see [Installing Podman](install-podman.md).
 
 !!! tip "What is a container, and why do I need an engine?"
 
@@ -72,7 +74,8 @@ or installing asks for an administrator password you don't have.
     otherwise by opening the download page).
 
 2. **Apple Silicon (M1, M2, …)?** biolaunch detects this and uses ARM builds of tools
-   when they exist. Many bioimage tools are built only for Intel processors: those
+   when they exist. All the standard tools are currently built only for Intel/AMD
+   processors ([more](tips.md#arm-and-intelamd-processors)): those
    run under emulation, and the launch window warns you with an estimate of how much
    slower (about 1.5–2× with Rosetta). In Podman Desktop, turn on **Rosetta**
    (Settings → Preferences) to keep that as small as possible. **NVIDIA GPU features

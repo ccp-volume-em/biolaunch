@@ -37,7 +37,7 @@ INSTALL = {
     "linux": (
         "Ask IT to install Podman (package `podman`, plus `uidmap`) and to add your user to "
         "/etc/subuid and /etc/subgid. No administrator? Apptainer can be installed into your own "
-        'account: see the Getting started guide ("Linux without administrator rights").'
+        'account: see the Installation guide ("No administrator rights at all: Apptainer").'
     ),
 }
 
