@@ -138,3 +138,69 @@ def test_install_offer_without_a_package_manager_only_links_the_download(qapp, m
         w.quitting = True
         w.timer.stop()
         w.close()
+
+
+# ---- choosing a version ---------------------------------------------------------
+
+VERSIONS = """
+tools:
+  viewer:
+    title: Viewer
+    image: quay.io/lab/viewer
+    versions:
+      - tag: "2.0"
+        label: Current release
+        digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      - tag: testing
+        label: Newest build
+        recommended: true
+        digest: sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        gpu: required
+"""
+
+
+@pytest.fixture
+def versions_dialog(qapp, tmp_path):
+    from biolaunch.gui.launch_dialog import LaunchDialog
+
+    f = tmp_path / "cat.yaml"
+    f.write_text(VERSIONS)
+    tool = load_catalog(f)["viewer"]
+    work = tmp_path / "results"
+    work.mkdir()
+
+    def make(**cfgkw):
+        cfg = LaunchConfig(
+            "viewer", binds=[Bind(str(work), WORK_TARGET, "rw", role="work")], **cfgkw
+        )
+        return LaunchDialog(tool, host(**LAPTOP_LINUX), Settings(), cfg)
+
+    return make
+
+
+def test_version_choice_starts_on_the_recommended_one(versions_dialog):
+    d = versions_dialog()
+    assert d.version.currentData() == "testing"
+    assert d.version.currentText() == "★ testing: Newest build (recommended)"
+    assert d.version.itemText(0) == "2.0: Current release"
+    assert d.current_config().version == ""  # follows the recommendation
+    assert "GPU (required)" in d.gpu_label.text()
+
+
+def test_choosing_another_version_is_kept_in_the_launch_config(versions_dialog):
+    d = versions_dialog()
+    d.version.setCurrentIndex(d.version.findData("2.0"))
+    assert d.current_config().version == "2.0"
+    assert "quay.io/lab/viewer:2.0" in d.sub.text()
+    assert "GPU (optional)" in d.gpu_label.text()  # 2.0 keeps the entry's own setting
+
+
+def test_exactly_the_same_only_applies_to_the_recorded_version(versions_dialog):
+    d = versions_dialog(
+        image="quay.io/lab/viewer:2.0", image_digest="sha256:" + "d" * 64, exact=True
+    )
+    assert d.version.currentData() == "2.0"
+    assert d.exact.isChecked() and d.exact.isEnabled()
+    d.version.setCurrentIndex(d.version.findData("testing"))
+    assert not d.exact.isChecked() and not d.exact.isEnabled()
+    assert d.current_config().image_digest is None

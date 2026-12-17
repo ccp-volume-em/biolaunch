@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 
 from .. import arch, records
 from ..binds import WORK_TARGET, Bind, check_binds, default_target
-from ..catalog import Settings, Tool
+from ..catalog import Settings, Tool, split_image
 from ..decide import DESCRIPTIONS, MODES, rank_modes
 from ..detect import HostFacts
 from ..launcher import render_dry_run
@@ -68,7 +68,7 @@ class LaunchDialog(QDialog):
         parent=None,
     ):
         super().__init__(parent)
-        self.tool, self.facts, self.settings = tool, facts, settings
+        self.base_tool, self.facts, self.settings = tool, facts, settings
         self.setWindowTitle(f"Open {tool.title}")
         self.resize(900, 720)
         last = records.last_config(tool.name)
@@ -78,19 +78,15 @@ class LaunchDialog(QDialog):
         self.from_record = cfg is not None and bool(cfg.image_digest)
         self.result_config: LaunchConfig | None = None
         self.confirmed = False
+        self.tool = self._initial_tool()
 
         lay = QVBoxLayout(self)
         lay.addWidget(heading(tool.title))
-        sub = QLabel(
-            f"{tool.description}<br><span style='color:#5d6d7e'>Container: "
-            f"{tool.image}{' (pinned)' if tool.pinned else ''}"
-            + (f" · <a href='{tool.docs}'>documentation</a>" if tool.docs else "")
-            + "</span>"
-        )
-        sub.setTextFormat(Qt.RichText)
-        sub.setWordWrap(True)
-        sub.setOpenExternalLinks(True)
-        lay.addWidget(sub)
+        self.sub = QLabel()
+        self.sub.setTextFormat(Qt.RichText)
+        self.sub.setWordWrap(True)
+        self.sub.setOpenExternalLinks(True)
+        lay.addWidget(self.sub)
         if last and cfg is None:
             note = QLabel("ℹ Settings from your last launch of this tool are filled in.")
             note.setStyleSheet("color:#2e86c1")
@@ -99,6 +95,23 @@ class LaunchDialog(QDialog):
         # ---- how to open --------------------------------------------------
         how = QGroupBox("How to open it")
         form = QFormLayout(how)
+        self.version = QComboBox()
+        self.version.setToolTip(
+            "Which version of the tool to run. ★ marks the one the catalogue recommends; "
+            "choosing it means you always get the recommended version, even when it "
+            "changes. Every version is pinned to an exact build, and your launch record "
+            "notes which one ran."
+        )
+        for v in tool.versions:
+            text = f"★ {v.tag}" if v.recommended else v.tag
+            text += f": {v.label}" if v.label else ""
+            text += " (recommended)" if v.recommended else ""
+            self.version.addItem(text, v.tag)
+        self.version.setCurrentIndex(max(0, self.version.findData(self.tool.tag)))
+        if len(tool.versions) > 1:
+            form.addRow("Version:", self.version)
+        else:
+            self.version.hide()
         self.mode = QComboBox()
         self.runtime = QComboBox()
         self.runtime.addItem("Automatic", "auto")
@@ -114,13 +127,8 @@ class LaunchDialog(QDialog):
             ("Don't use the GPU", "off"),
         ):
             self.gpu.addItem(label, val)
-        gpu_note = {
-            "none": "this tool doesn't use a GPU",
-            "optional": "optional",
-            "recommended": "recommended for this tool",
-            "required": "required",
-        }[tool.gpu]
-        form.addRow(f"GPU ({gpu_note}):", self.gpu)
+        self.gpu_label = QLabel()
+        form.addRow(self.gpu_label, self.gpu)
         self.arch_note = QLabel()
         self.arch_note.setWordWrap(True)
         self.arch_note.setTextFormat(Qt.RichText)
@@ -233,6 +241,47 @@ class LaunchDialog(QDialog):
         self.runtime.currentIndexChanged.connect(lambda *_: self._refresh_modes())
         self.runtime.currentIndexChanged.connect(lambda *_: self._refresh_arch())
         self.platform.currentIndexChanged.connect(lambda *_: self._refresh_arch())
+        self.version.currentIndexChanged.connect(lambda *_: self._version_changed())
+        self._show_tool()
+        self._sync_exact()
+        self._refresh_arch()
+
+    # ------------------------------------------------------------------
+    def _initial_tool(self) -> Tool:
+        """The version chosen before, the one a record ran, or the recommended one."""
+        tags = {v.tag for v in self.base_tool.versions}
+        tag = self.cfg.version if self.cfg.version in tags else ""
+        if not tag and self.cfg.exact and self.cfg.image_digest and self.cfg.image:
+            recorded = split_image(self.cfg.image)[1]
+            tag = recorded if recorded in tags else ""
+        return self.base_tool.with_version(tag)
+
+    def _show_tool(self) -> None:
+        """Describe the version in use: container, GPU needs."""
+        t = self.tool
+        self.sub.setText(
+            f"{t.description}<br><span style='color:#5d6d7e'>Container: "
+            f"{t.image}{' (pinned)' if t.pinned else ''}"
+            + (f" · <a href='{t.docs}'>documentation</a>" if t.docs else "")
+            + "</span>"
+        )
+        gpu_note = {
+            "none": "this tool doesn't use a GPU",
+            "optional": "optional",
+            "recommended": "recommended for this tool",
+            "required": "required",
+        }[t.gpu]
+        self.gpu_label.setText(f"GPU ({gpu_note}):")
+
+    def _version_changed(self) -> None:
+        self.tool = self.base_tool.with_version(self.version.currentData() or "")
+        self._show_tool()
+        self.platform.blockSignals(True)
+        self.platform.clear()
+        self._fill_platforms()
+        self.platform.blockSignals(False)
+        self._sync_exact()
+        self._refresh_modes()
         self._refresh_arch()
 
     # ------------------------------------------------------------------
@@ -479,8 +528,24 @@ class LaunchDialog(QDialog):
             image=self.cfg.image if self.exact.isChecked() else "",
             image_digest=self.cfg.image_digest if self.exact.isChecked() else None,
             exact=self.exact.isChecked(),
+            version=self._chosen_version(),
             platform=self.platform.currentData() or "auto",
         )
+
+    def _sync_exact(self) -> None:
+        """Offer "exactly the same container version" only for the version it ran."""
+        if not (self.cfg.image_digest and self.cfg.image and self.base_tool.versions):
+            return
+        same = split_image(self.cfg.image)[1] == self.tool.tag
+        self.exact.setEnabled(same)
+        if not same:
+            self.exact.setChecked(False)
+
+    def _chosen_version(self) -> str:
+        """The tag chosen, or ``""`` for the recommended one (it follows the catalogue)."""
+        rec = self.base_tool.recommended
+        tag = self.version.currentData() or ""
+        return "" if rec is None or tag == rec.tag else tag
 
     def preview(self) -> None:
         cfg = self.current_config()
