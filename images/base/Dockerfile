@@ -12,6 +12,8 @@
 #                                └─► (cellpose, stardist, … : plugin layer only)
 #        └─► (fiji, ilastik, … built FROM base too)
 ARG UBUNTU=ubuntu:24.04
+ARG MICROMAMBA=mambaorg/micromamba:2.0
+FROM ${MICROMAMBA} AS micromamba
 FROM ${UBUNTU}
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -37,7 +39,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
  && rm -rf /var/lib/apt/lists/*
 
 ARG PYTHON_VERSION=3.11
-COPY --from=mambaorg/micromamba:2.0 /bin/micromamba /usr/local/bin/micromamba
+COPY --from=micromamba /bin/micromamba /usr/local/bin/micromamba
 ENV MAMBA_ROOT_PREFIX=/opt/conda PATH=/opt/conda/bin:$PATH \
     PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1
 RUN micromamba install -y -n base -c conda-forge "python=${PYTHON_VERSION}" pip \
