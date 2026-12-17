@@ -1,15 +1,31 @@
-# Builds the desktop installers when a release is published (the Release
-# workflow creates it from a version tag), and attaches them to the release:
+# Builds the desktop installers and attaches them to a release:
 #   Windows: per-user setup.exe (no admin rights)   macOS: .dmg (Apple Silicon and Intel)
 #   Linux:   single-file .AppImage
 # Each is attached twice, with and without the version in its name, plus SHA256SUMS.
-# Run it by hand (Actions → Installers → Run workflow) to test a build without releasing.
+# The Release workflow calls it with the new tag. A release it creates doesn't trigger
+# `release: published` (GitHub starts no workflows from events made with the built-in
+# token); that trigger is for releases made by hand on the website.
+# Run it by hand (Actions → Installers → Run workflow) to test a build without
+# releasing, or give a tag to build that version and attach to its existing release.
 name: Installers
 
 on:
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Attach to this existing release (e.g. v0.1.0). Leave empty to only build."
+        type: string
+        default: ""
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
 
 permissions:
   contents: read
@@ -32,6 +48,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG || github.ref }}
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -83,7 +101,7 @@ jobs:
 
   attach:
     needs: build
-    if: github.event_name == 'release'
+    if: inputs.tag != '' || github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -95,8 +113,6 @@ jobs:
       # A copy of each installer without the version in its name lets the docs link to
       # .../releases/latest/download/<name>, which always gets the newest one.
       - name: Copies with fixed names, and checksums
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
           cd installers
           for f in biolaunch-"${TAG#v}"-*; do
@@ -107,4 +123,4 @@ jobs:
       - name: Attach to the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${{ github.event.release.tag_name }}" installers/* --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" installers/* --repo "$GITHUB_REPOSITORY"

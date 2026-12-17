@@ -81,6 +81,17 @@ jobs:
           ' CHANGELOG.md > notes.md
           gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
 
+  # Called rather than triggered: GitHub starts no workflow from the release the job
+  # above creates, because it uses the built-in token.
+  installers:
+    needs: github-release
+    permissions:
+      contents: write # to attach the installers to the release
+    uses: ./.github/workflows/installers.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit # the macOS signing secrets, when set
+
   template-release:
     needs: kind
     if: needs.kind.outputs.is-template == 'true'
