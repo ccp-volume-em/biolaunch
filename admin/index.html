@@ -1405,9 +1405,10 @@ others, set policy, or need to stop other people's sessions.</p>
 <ul>
 <li>biolaunch runs as the <strong>user</strong>. Containers run as that user (<code>--user uid:gid</code>, or
   <code>--userns=keep-id</code> with rootless Podman) with <strong>all Linux capabilities dropped</strong>,
-  <code>no-new-privileges</code>, a read-only system disk, a process limit, no network unless
-  the catalogue allows it, ports bound to <code>127.0.0.1</code> only, and only the folders the
-  user chose. The <a href="../design/">design page</a> has the full security model.</li>
+  <code>no-new-privileges</code>, a read-only system disk, a process limit, network access
+  unless the catalogue entry says <code>network: false</code>, ports bound to <code>127.0.0.1</code>
+  only, and only the folders the user chose. The <a href="../design/">design page</a> has the
+  full security model.</li>
 <li>No component needs administrator rights day to day. You need them once, to install
   the engine (and WSL 2 on Windows), and optionally for the machine-wide set-up
   below.</li>

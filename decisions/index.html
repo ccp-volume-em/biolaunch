@@ -996,6 +996,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-17-network-access-by-default-proposed-to-be-confirmed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-17: Network access by default (proposed, to be confirmed)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-10-processor-types-and-emulation-proposed-to-be-confirmed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1424,6 +1435,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-17-network-access-by-default-proposed-to-be-confirmed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-17: Network access by default (proposed, to be confirmed)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-10-processor-types-and-emulation-proposed-to-be-confirmed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1675,6 +1697,26 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.</p>
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+<h2 id="2026-12-17-network-access-by-default-proposed-to-be-confirmed">2026-12-17: Network access by default (proposed, to be confirmed)<a class="headerlink" href="#2026-12-17-network-access-by-default-proposed-to-be-confirmed" title="Permanent link">&para;</a></h2>
+<p><em>Drafted by an AI assistant (Claude Opus 5.5) from the request to give all
+containers network access and make "true" the default for future containers, after
+ilastik couldn't open a remote OME-Zarr. The <strong>Why</strong> below is a placeholder: the
+maintainer should replace it with their own reasons.</em></p>
+<ul>
+<li><strong>Decision:</strong> every tool container (Docker/Podman) has network access unless its
+  catalogue entry says <code>network: false</code>. This replaces "no network unless the
+  catalogue says the tool needs it".</li>
+<li><strong>Why:</strong> <em>(to be written by the maintainer)</em>. The case that prompted it: ilastik
+  couldn't open an OME-Zarr from the BioImage Archive because it had no network.</li>
+<li><strong>Alternatives considered:</strong> adding <code>network: true</code> to each tool that needs it
+  (keeps the stricter default, but every new tool that opens remote data fails
+  until someone notices); a <code>--network</code> option per launch.</li>
+<li><strong>Effect on results:</strong> none on analysis results. Security: a compromised or
+  malicious image can now send data out of the container, including from the
+  folders it was given. Administrators who want the old behaviour must set
+  <code>network: false</code> per tool.</li>
+<li><strong>Decided by:</strong> Martin Jones (to confirm). <strong>Links:</strong> <a href="https://github.com/ccp-volume-em/biolaunch/pull/24">#24</a>.</li>
+</ul>
 <h2 id="2026-12-10-processor-types-and-emulation-proposed-to-be-confirmed">2026-12-10: Processor types and emulation (proposed, to be confirmed)<a class="headerlink" href="#2026-12-10-processor-types-and-emulation-proposed-to-be-confirmed" title="Permanent link">&para;</a></h2>
 <p><em>Drafted by an AI assistant (Claude Opus 5.5) from the request "cover ARM chips rather
 than running in emulation; clear warnings with an estimate of effects when running
