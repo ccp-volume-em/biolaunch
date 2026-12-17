@@ -31,6 +31,7 @@ jobs:
       - name: Build the display with the newest Xpra (${{ matrix.channel }})
         run: >
           docker build -t localhost/biolaunch-display:newest
+          --build-arg UBUNTU=public.ecr.aws/docker/library/ubuntu:24.04
           --build-arg XPRA_CHANNEL=${{ matrix.channel }} --build-arg XPRA_VERSION=
           images/display
       - name: Which Xpra is in the display image

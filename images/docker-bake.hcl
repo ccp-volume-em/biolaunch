@@ -21,6 +21,10 @@ variable "REGISTRY"          { default = "quay.io/ccp-volume-em" }
 variable "BUILD"             { default = "0" }
 variable "SOURCE_DATE_EPOCH" { default = "1735689600" }   # 2025-01-01
 variable "PLATFORMS"         { default = "" }   # empty: this computer's own processor type
+# Where the base images come from. CI sets mirrors of the same images, because Docker
+# Hub limits anonymous downloads per IP address and GitHub's runners share addresses.
+variable "UBUNTU"            { default = "ubuntu:24.04" }
+variable "MICROMAMBA"        { default = "mambaorg/micromamba:2.0" }
 
 variable "DISPLAY_VERSION"   { default = "0.1.0" }   # the display sidecar's own version
 variable "NAPARI_VERSION"    { default = "0.4.18" }
@@ -33,7 +37,8 @@ group "default" {
 }
 
 target "_common" {
-  args      = { SOURCE_DATE_EPOCH = "${SOURCE_DATE_EPOCH}", BUILD = "${BUILD}" }
+  args      = { SOURCE_DATE_EPOCH = "${SOURCE_DATE_EPOCH}", BUILD = "${BUILD}",
+                UBUNTU = "${UBUNTU}", MICROMAMBA = "${MICROMAMBA}" }
   output    = ["type=image,rewrite-timestamp=true"]
   # null leaves the choice to the builder, which picks its own (native) platform.
   platforms = PLATFORMS == "" ? null : split(",", PLATFORMS)

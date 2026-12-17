@@ -65,7 +65,11 @@ jobs:
       - name: Qt's system libraries
         run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libgl1
       - run: python -m pip install ".[test]"
-      - run: docker build -t localhost/biolaunch-display:test images/display
+      # Docker Hub limits anonymous downloads per IP address, and GitHub's runners share
+      # addresses: fetch the same Ubuntu image (identical digest) from a mirror.
+      - run: >
+          docker build -t localhost/biolaunch-display:test
+          --build-arg UBUNTU=public.ecr.aws/docker/library/ubuntu:24.04 images/display
       - name: Which Xpra is in the display image
         run: docker run --rm --entrypoint xpra localhost/biolaunch-display:test --version
       - name: Run the engine tests

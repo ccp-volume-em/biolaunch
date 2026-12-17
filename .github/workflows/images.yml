@@ -30,6 +30,12 @@ on:
 permissions:
   contents: read
 
+# Docker Hub limits anonymous downloads per IP address, and GitHub's runners share
+# addresses, so builds here fetch the same base images from mirrors (identical digests).
+env:
+  UBUNTU: public.ecr.aws/docker/library/ubuntu:24.04
+  MICROMAMBA: ghcr.io/mamba-org/micromamba:2.0
+
 jobs:
   build:
     runs-on: ubuntu-latest
