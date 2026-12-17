@@ -8,6 +8,9 @@
 #   skopeo inspect docker://<image> | jq -r .Digest) and put the result in `digest:`.
 #
 # Site admins can add/override tools in /etc/biolaunch/catalog.yaml.
+#
+# Every tool gets network access (to open remote OME-Zarr, download model weights)
+# unless its entry says `network: false`.
 
 tools:
   napari-clemreg-empanada:

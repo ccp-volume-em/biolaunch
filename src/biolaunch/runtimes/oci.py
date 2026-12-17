@@ -14,8 +14,8 @@ class OCIRenderer:
 
     Every container: runs as the person (never root), has no Linux
     capabilities and can't gain privileges, has a read-only system disk, a
-    process limit, no network unless the tool needs it, ports only on
-    127.0.0.1, and only the folders it was given.
+    process limit, network unless the catalogue says ``network: false``, ports
+    only on 127.0.0.1, and only the folders it was given.
     """
 
     kind = "oci"

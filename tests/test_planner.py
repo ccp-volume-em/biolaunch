@@ -6,7 +6,7 @@ import pytest
 from helpers import CLOUD_SSH, HPC_JOB, LAPTOP_LINUX, MAC, MAC_NO_XPRA, WINDOWS, host
 
 from biolaunch.binds import Bind
-from biolaunch.catalog import Settings, load_catalog
+from biolaunch.catalog import Settings, Tool, load_catalog
 from biolaunch.launcher import render_dry_run
 from biolaunch.planner import PlanError, Planner, RunFlags, ensure_work_bind
 from biolaunch.records import LaunchConfig
@@ -15,7 +15,7 @@ from biolaunch.session import Session
 NAPARI = load_catalog()["napari-clemreg-empanada"]
 
 
-def make(facts_kw, mode, tmp_path, flags=None, **cfgkw):
+def make(facts_kw, mode, tmp_path, flags=None, tool=NAPARI, **cfgkw):
     facts = host(**facts_kw)
     data = tmp_path / "em data"
     data.mkdir(exist_ok=True)
@@ -26,15 +26,15 @@ def make(facts_kw, mode, tmp_path, flags=None, **cfgkw):
         display_image="registry.example/biolaunch-display:1",
     )
     runtime = next(iter(facts.runtimes))
-    sess = Session.create(NAPARI.name, mode, runtime, facts.user, facts.hostname)
+    sess = Session.create(tool.name, mode, runtime, facts.user, facts.hostname)
     cfg = LaunchConfig(
-        NAPARI.name,
+        tool.name,
         mode=mode,
         runtime=runtime,
         binds=[Bind(str(data), "/data/em", "ro"), Bind(str(work), "/work", "rw", role="work")],
         **cfgkw,
     )
-    plan = Planner(NAPARI, facts, s, sess, cfg, flags).build()
+    plan = Planner(tool, facts, s, sess, cfg, flags).build()
     return plan, render_dry_run(plan, sess), sess, data
 
 
@@ -65,6 +65,25 @@ def test_containers_are_hardened(facts, mode, tmp_path):
                 assert sec.read_text() not in ln
     assert f"type=bind,source={data},target=/data/em,readonly" in text
     assert "target=/work" in text and "target=/work,readonly" not in text
+
+
+def _app_run(text):
+    return next(ln for ln in text.splitlines() if " run " in ln and "-app " in ln)
+
+
+def test_tools_get_network_unless_the_catalogue_says_not(tmp_path):
+    plain = Tool(name="plain", title="Plain", image="registry.example/plain:1")
+    _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=plain)
+    assert "--network=none" not in _app_run(text)
+
+    isolated = Tool(name="iso", title="Isolated", image="registry.example/iso:1", network=False)
+    _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=isolated)
+    assert "--network=none" in _app_run(text)
+
+
+def test_every_curated_tool_can_reach_remote_data():
+    # e.g. ilastik opening OME-Zarr from an HTTPS URL
+    assert {n for n, t in load_catalog().items() if not t.network} == set()
 
 
 def test_apptainer_on_hpc(tmp_path):

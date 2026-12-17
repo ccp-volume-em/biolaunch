@@ -79,7 +79,7 @@ class BioContainer:
             "gui": "none",
             "gpu": "none",
             "jupyter": "no",
-            "network": False,
+            "network": True,
             "docs": self.home or f"https://biocontainers.pro/tools/{self.tool}",
             "tags": ["biocontainers"],
         }
