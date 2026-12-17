@@ -16,7 +16,7 @@ Development (tests, CI and developer docs).
   CLEM-Reg version 2, a newer Empanada, the aiod-napari plugin and Python 3.11, in
   place of napari 0.4.18 with CLEM-Reg 0.2.1 from 2025. Results can differ from the
   old image: to repeat an earlier analysis exactly, relaunch it from its launch record
-  (*Launch again (same container version)*). The first launch downloads about 5.6 GB.
+  (*Launch again (same container version)*). The first launch downloads about 5.6 GB ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 
 ## [0.3.0] - 2026-12-17
 

@@ -52,7 +52,7 @@ choice to pin the digest was the assistant's, for the maintainer to confirm.*
   version)**), not with the new default. The new build is about 5.6 GB to download, up
   from 4.0 GB. Not yet tried in a real session.
 - **Decided by:** Martin Jones (image); pinning proposed by the assistant.
-  **Links:** the pull request that makes this change.
+  **Links:** [#32](https://github.com/ccp-volume-em/biolaunch/pull/32).
 
 ## 2026-12-17: Network access by default (proposed, to be confirmed)
 
