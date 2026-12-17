@@ -295,6 +295,8 @@ class MainWindow(QMainWindow):
                     "required": "needs a GPU",
                 }[tool.gpu],
             ]
+            if len(tool.versions) > 1:
+                badges.append(f"{len(tool.versions)} versions")
             if tool.source == "biocontainers":
                 badges.append("BioContainers")
             if not tool.pinned:

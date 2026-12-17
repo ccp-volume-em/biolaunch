@@ -25,6 +25,49 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-17: Choose between curated tool versions; napari recommends `testing`
+
+*Drafted by an AI assistant (Claude Opus 5.5). The reasons are the maintainer's own;
+choices marked "assistant's" are for the maintainer to confirm or change.*
+
+- **Decision:** a catalogue entry can list several `versions:`, each an image tag
+  pinned to a digest, with its own label and any settings that differ (such as where
+  Python is). One is marked recommended and chosen by default; people can pick another
+  in the launch window (**Version**) or with `--tag`. napari offers:
+  - **`testing`, recommended**: the RFI's build of 27 November 2026
+    (`sha256:e77459ad…e378`), with Python 3.11 in `/opt/venv`, CLEM-Reg from its
+    `version-2` branch, empanada-napari, the new aiod-napari plugin and VirtualGL;
+  - **`latest`**: the August 2025 build (`sha256:94c0fa04…25cf`), with napari 0.4.18,
+    CLEM-Reg 0.2.1, empanada-napari 1.2 and Python 3.9.
+- **Why:** in the maintainer's words, the `testing` image "is much more up-to-date",
+  and people should be able "to choose the container tag at the interface, with a
+  marked default being the one currently recommended". Each version is pinned because
+  tags move: without a digest a tool would change under people with each RFI build,
+  and launch records would show different builds for the same choice (assistant's
+  proposal).
+- **How choices behave** (assistant's design): keeping the recommended version saves
+  no version in favourites and "Same as last time", so they follow the recommendation
+  when it changes; choosing another version saves it. An exact relaunch from a launch
+  record uses the version that record ran, with that version's settings. If someone
+  picks a different version from the record's, the version they picked runs and
+  biolaunch says so, instead of quietly running the recorded build.
+- **Alternatives considered:** listing every tag from the registry live (always current,
+  but shows untested builds, needs the network to open the launch window, can't know
+  each build's settings, and moving tags break reproducibility); a free "other tag"
+  box (could be added later behind a site setting); a single pinned `testing` entry
+  (no way back to the 2025 build for older projects). `testing-cu13` (by its name a
+  CUDA 13 build needing newer drivers) and `0.4.19.post1-0.2.1-1.1.0` (napari 0.4.19
+  with CLEM-Reg 0.2.1, judging by its name) aren't offered: their settings haven't been
+  checked. All napari tags are built for Intel/AMD only.
+- **Effect on results:** new launches of napari use CLEM-Reg version 2 and a newer
+  Empanada, which can register and segment differently. Analyses started with the 2025
+  build should be continued or repeated with **latest**, or from their launch records,
+  not with the new default. `testing` is about 5.6 GB to download, up from 4.0 GB.
+  Not yet tried in a real session.
+- **Decided by:** Martin Jones (offering a choice; `testing` as the recommended
+  version); the assistant proposed pinning and the behaviour above.
+  **Links:** [#32](https://github.com/ccp-volume-em/biolaunch/pull/32).
+
 ## 2026-12-17: Network access by default (proposed, to be confirmed)
 
 *Drafted by an AI assistant (Claude Opus 5.5) from the request to give all

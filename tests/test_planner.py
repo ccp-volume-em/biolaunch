@@ -1,5 +1,6 @@
 """Security properties every generated command must have, for every mode and engine."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -109,6 +110,14 @@ def test_exact_relaunch_uses_the_recorded_digest(tmp_path):
     digest = "sha256:" + "b" * 64
     _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, image_digest=digest, exact=True)
     assert f"{NAPARI.repository}@{digest}" in text
+
+
+def test_pinned_catalogue_entry_runs_its_digest_not_its_moving_tag(tmp_path):
+    digest = "sha256:" + "d" * 64
+    tool = replace(NAPARI, image="quay.io/example/napari:testing", digest=digest)
+    _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=tool)
+    assert f"quay.io/example/napari@{digest}" in text
+    assert "quay.io/example/napari:testing" not in text
 
 
 def test_home_is_never_the_default_work_folder(tmp_path, monkeypatch):

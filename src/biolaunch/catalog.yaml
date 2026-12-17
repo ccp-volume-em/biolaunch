@@ -15,14 +15,28 @@
 tools:
   napari-clemreg-empanada:
     title: "napari + CLEM-Reg + Empanada"
-    description: >
-      napari 0.4.18 with CLEM-Reg 0.2.1 (point-cloud CLEM registration) and
-      empanada-napari 1.2 (deep-learning panoptic segmentation of 2D/3D EM).
-    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada:latest
-    digest: null
+    image: quay.io/rosalindfranklininstitute/napari-clemreg-empanada
+    # People choose between these in the launch window (`--tag` on the command line).
+    # Tags move, so each is pinned to the build checked here (`biolaunch pin TOOL --tag
+    # TAG`): update tag and digest together.
+    versions:
+      - tag: testing
+        label: "Current build (Nov 2026): CLEM-Reg 2, aiod, Python 3.11"
+        recommended: true
+        digest: sha256:e77459ad6d49c60ba14ac7de7884912cf6487a7c7af70f97cb77cbe15972e378
+        description: >
+          napari with CLEM-Reg (point-cloud CLEM registration, version 2), empanada-napari
+          (deep-learning panoptic segmentation of 2D/3D EM) and aiod-napari, on Python 3.11.
+        python: /opt/venv/bin/python
+      - tag: latest
+        label: "2025 build: napari 0.4.18, CLEM-Reg 0.2.1, Python 3.9"
+        digest: sha256:94c0fa04f6ab34434c2128389b3f8e501161f8aa2edc29530d6ca2d8fc5825cf
+        description: >
+          napari 0.4.18 with CLEM-Reg 0.2.1 (point-cloud CLEM registration) and
+          empanada-napari 1.2 (deep-learning panoptic segmentation of 2D/3D EM).
+        python: /opt/Python-3.9.21/python
     gui: qt
-    command: null            # image default starts napari
-    python: /opt/Python-3.9.21/python   # per RFI docs; 'auto' probes the image instead
+    command: null            # each image's default starts napari
     jupyter: addon
     gpu: recommended         # plugins' segmentation needs NVIDIA; napari itself does not
     network: true            # empanada downloads model weights on first use

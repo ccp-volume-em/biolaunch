@@ -32,6 +32,14 @@ others, set policy, or need to stop other people's sessions.
   `catalog.yaml`). Pin every image to a digest (`biolaunch pin TOOL`) and set
   `require_pinned: true` for reproducibility and supply-chain safety. Add
   `cosign_key:` to a tool to require a signature check before every launch.
+- A tool can offer several **versions**, which people choose in the launch window
+  (`--tag` on the command line). List them under `versions:`, each with its `tag`, a
+  `label`, its `digest`, and any settings that differ for that version (e.g.
+  `python:`). Mark one `recommended: true`; otherwise the first is. See
+  `napari-clemreg-empanada` in the built-in catalogue, and
+  `examples/catalog-extra.yaml`. `biolaunch pin TOOL --tag TAG` looks up a new tag's
+  digest. An entry with the same name in your catalogue replaces the built-in one
+  whole, so list every version you want to offer.
 - Set `BIOLAUNCH_SITE_DIR` to use a folder other than `/etc/biolaunch` (e.g. a
   shared software area on a cluster).
 
