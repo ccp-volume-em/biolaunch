@@ -1380,6 +1380,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.java_env" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        java_env
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#biolaunch.planner.Planner.platform_key" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2365,6 +2376,17 @@
     <span class="md-ellipsis">
       
         image_for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.java_env" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        java_env
       
     </span>
   </a>
@@ -3862,6 +3884,27 @@ every engine. A site-wide pre-built add-on folder is used if present.</p>
     <div class="doc doc-contents ">
 
         <p><code>(OCI reference, SIF path or None)</code>, prepared once per plan.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.java_env" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">java_env</span><span class="p">()</span></code>
+
+<a href="#biolaunch.planner.Planner.java_env" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Environment that Java GUI tools need to run in the hardened container.</p>
+<p>Java takes its home folder from the user database (<code>/root</code> or none), not
+from <code>$HOME</code>, so on the read-only root it can't save settings and some
+tools (IMOD's etomo) stop at start-up.</p>
 
 
     </div>
