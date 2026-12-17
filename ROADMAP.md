@@ -16,6 +16,14 @@ What's left to do, most important first. Finished work moves to
       check tests the newest Xpra.)*
 - [ ] Publish the display image to a registry (immutable version tags), and make it
       the default `display_image`.
+- [ ] Before the first public release, fix the macOS install instructions: the dmgs
+      need macOS 14.4 or later (the README says 12+), and recent macOS has no
+      right-click → Open for unsigned apps, so describe *System Settings → Privacy &
+      Security → Open Anyway* instead.
+- [ ] `biolaunch doctor` on Windows crashes with `UnicodeEncodeError` when its output
+      is redirected (the ✓/✗ symbols aren't in the cp1252 console encoding). Found by
+      the installers' smoke test, which ends in `|| true` and so doesn't fail; make it
+      fail on a crash once this is fixed.
 - [ ] Code-sign the Windows installer, and sign and notarise the macOS app.
 - [ ] Try the *Container engine* page of the Windows installer on a clean Windows 10
       and 11 (with and without `winget`, with and without administrator rights), and
@@ -35,9 +43,9 @@ What's left to do, most important first. Finished work moves to
 The site is ready to publish: `docs/`, built with Material for MkDocs, grouped by what
 readers need (see docs/development.md).
 
-- [ ] Publish it. This needs the repository to be public (GitHub Pages on the free
-      plan) and Pages turned on (Settings → Pages → Deploy from a branch → `gh-pages`).
-      Both are maintainer decisions.
+- [ ] Publish it: turn on Pages (Settings → Pages → Deploy from a branch →
+      `gh-pages`). The repository is now public, so the free plan allows it. A
+      maintainer decision.
 - [ ] Move the build to Zensical before Material for MkDocs reaches end of life (May
       2027). Zensical already builds this site unchanged.
 - [ ] Once there are releases, keep each release's documentation available (a version
