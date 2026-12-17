@@ -9,6 +9,20 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Added
+
+- **IMOD etomo: tomogram reconstruction**, a new catalogue entry that opens IMOD's
+  step-by-step reconstruction interface. etomo opens 3dmod and the other IMOD
+  programs itself, in the same container.
+
+### Fixed
+
+- IMOD's 3dmod viewer now stays open. Before, it closed as soon as it started,
+  because 3dmod moves itself into the background and the container stopped with it.
+- Java tools (those with `gui: java`, such as etomo and Fiji) now keep their settings
+  in the tool's own home folder. Java looked for its home folder in the container's
+  read-only system files, so etomo stopped at start-up.
+
 ### Development
 
 - The *Installers* workflow attaches only the installers to a release. Called from
