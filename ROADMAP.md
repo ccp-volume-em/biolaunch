@@ -36,6 +36,12 @@ What's left to do, most important first. Finished work moves to
       universal2 build), or stop offering an Intel download.
 - [ ] Usability test with biologists on managed laptops; simplify whatever confuses
       them.
+- [ ] Confirm the network-by-default decision: write the reasons in
+      `docs/decisions.md` (the entry is still "to be confirmed"), or go back to
+      per-tool `network: true` ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
+- [ ] Try ilastik opening a remote OME-Zarr (e.g. from the BioImage Archive) in a
+      real session. So far only the dry run is checked
+      ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
 
 ## Documentation website
 
