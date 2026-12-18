@@ -9,6 +9,21 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Added
+
+- **biolaunch sizes the Podman machine's memory on a Mac.** Whenever it creates or
+  starts the Podman machine, it gives the machine all of your computer's memory except
+  4 GB (16 GB computers or smaller) or 6 GB (bigger ones), so tools get enough memory
+  without the computer stalling. A running machine is never stopped for this. Keep
+  your own size with `podman_machine_memory: off` in your settings
+  ([#45](https://github.com/ccp-volume-em/biolaunch/pull/45)).
+
+### Changed
+
+- **Memory advice in the docs**: give the container engine all but 4–6 GB of your
+  computer's memory, not all of it, and why
+  ([#45](https://github.com/ccp-volume-em/biolaunch/pull/45)).
+
 ### Fixed
 
 - **Fiji starts again.** In 0.4.0, Fiji + MoBIE and other Java tools stopped at once

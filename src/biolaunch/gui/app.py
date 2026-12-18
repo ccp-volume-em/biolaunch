@@ -395,7 +395,11 @@ class MainWindow(QMainWindow):
             dlg.show()
 
             def start():
-                return engine.ensure_running(rt_name, lambda m: run_async(lambda m=m: m, dlg.add))
+                return engine.ensure_running(
+                    rt_name,
+                    lambda m: run_async(lambda m=m: m, dlg.add),
+                    machine_memory=self.settings.podman_machine_memory,
+                )
 
             def started(_):
                 dlg.accept()
@@ -1022,7 +1026,11 @@ class MainWindow(QMainWindow):
         dlg = ProgressDialog(f"Starting {name}", self)
         dlg.show()
         run_async(
-            lambda: engine.ensure_running(name, lambda m: run_async(lambda m=m: m, dlg.add)),
+            lambda: engine.ensure_running(
+                name,
+                lambda m: run_async(lambda m=m: m, dlg.add),
+                machine_memory=self.settings.podman_machine_memory,
+            ),
             lambda _: (dlg.accept(), self.run_checks()),
             lambda e: (dlg.reject(), error_box(self, "Didn't start", str(e))),
         )

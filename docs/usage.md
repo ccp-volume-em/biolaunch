@@ -229,6 +229,7 @@ Common ones:
 
 ```yaml
 engine_stop_on_exit: if-started   # never | if-started | always
+podman_machine_memory: auto       # auto | off: on a Mac, size the Podman machine's memory
 min_free_gb: 10                   # warn below this much free disk space
 records_in_workdir: true          # also save launch records next to results
 memory: 32g                       # default memory limit for tools

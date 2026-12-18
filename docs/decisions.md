@@ -344,6 +344,30 @@ their own words, and record who decided.*
 - **Effect on results:** none on numbers. Tools that ran out of memory before may now
   finish.
 
+### Size the Podman machine's memory on macOS
+
+- **Decision:** on macOS, when biolaunch creates the Podman machine or starts a
+  stopped one, it sets the machine's memory to the computer's memory less 4 GB (on
+  computers with 16 GB or less) or less 6 GB (bigger computers), and never below
+  Podman's default of 2 GB. It changes the size up or down, and never stops a running
+  machine to do it. `podman_machine_memory: off` turns this off. The maintainer chose
+  4 GB for 16 GB computers and 6 GB for bigger ones; Claude chose to treat smaller
+  computers like 16 GB ones and the 2 GB floor, to be confirmed.
+- **Why:** Podman's machine starts with 2–4 GB, too little for volume EM: Fiji + MoBIE
+  ran with 3.8 GB. Giving it all of the computer's memory isn't safe either: a big job
+  then leaves macOS nothing, the computer swaps and stalls (taking the browser that
+  shows the tool with it), instead of the tool stopping with an out-of-memory error.
+  Java tools take 75% of the machine (see *Java tools' heap size* above), so the
+  machine's size decides how much Fiji gets.
+- **Alternatives considered:** setting it only when the machine is created (existing
+  machines would keep a too-small size); only raising it (a machine given all the
+  computer's memory would stay that way); a fixed fraction such as ¾ (the same 12 GB on
+  a 16 GB laptop, but 16 GB left unused on a 64 GB computer). Windows is left
+  alone: its usual WSL machine takes its memory from WSL's own settings.
+- **Effect on results:** none on numbers. Tools that ran out of memory may now finish;
+  someone who had set a size by hand gets the suggested size unless they turn this
+  off.
+
 ### muvis-align: use biolaunch's display, not the image's own Xpra
 
 - **Decision:** the `muvis-align` catalogue entry runs

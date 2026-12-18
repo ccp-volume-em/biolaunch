@@ -338,7 +338,7 @@ def cmd_engine(args, catalog, settings):
         return 0
     name = args.name or choose_runtime(facts, settings)
     if args.action == "start":
-        engine.ensure_running(name)
+        engine.ensure_running(name, machine_memory=settings.podman_machine_memory)
     else:
         engine.stop_engine(name)
     return 0

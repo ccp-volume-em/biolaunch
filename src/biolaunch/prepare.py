@@ -137,7 +137,7 @@ def prepare(
         raise LaunchBlocked(str(e)) from None
     if start_engine and not facts.runtimes[runtime].usable:
         try:
-            engine.ensure_running(runtime, progress)
+            engine.ensure_running(runtime, progress, machine_memory=settings.podman_machine_memory)
         except (RuntimeError, TimeoutError) as e:
             raise LaunchBlocked(str(e)) from None
         facts = detect()

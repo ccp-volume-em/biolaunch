@@ -192,6 +192,7 @@ class Settings:
     ssh_jump_host: str | None = None
     engine_autostart: bool = True
     engine_stop_on_exit: str = "if-started"  # never | if-started | always
+    podman_machine_memory: str = "auto"  # auto | off (macOS: size the machine on start)
     registry_dir: str = "/var/lib/biolaunch/sessions"
     admin_group: str = "biolaunch-admins"
     min_free_gb: float = 10.0
