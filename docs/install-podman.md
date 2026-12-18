@@ -147,6 +147,11 @@ In Podman Desktop go to **Settings → Resources**, and edit the Podman machine:
 | CPUs | All but one or two | Leaves your computer responsive |
 | Disk size | 100 GB or more | The standard tools together take 30–50 GB of images |
 
+The disk size is the most the machine's virtual disk may grow to, not space it takes
+straight away. On a laptop with less disk or 16 GB of memory, see
+[Laptops with little disk space or memory](tips.md#laptops-with-little-disk-space-or-memory)
+for smaller settings.
+
 The machine restarts to apply the change. biolaunch's **Running** tab shows the
 engine's current memory limit at the top. On Linux there is no virtual machine: tools
 can use all of the computer's memory unless you set a limit in biolaunch.
