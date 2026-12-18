@@ -24,6 +24,15 @@ Development (tests, CI and developer docs).
   computer's memory, not all of it, and why
   ([#45](https://github.com/ccp-volume-em/biolaunch/pull/45)).
 
+### Fixed
+
+- **Fiji starts again.** In 0.4.0, Fiji + MoBIE and other Java tools stopped at once
+  with *"Improperly specified VM option 'MaxRAMPercentage=75'"*: the Java 8 that Fiji
+  bundles needs that memory setting written as `75.0`. Java tools now get three
+  quarters of the container's memory as intended, and older Java versions that don't
+  know the setting start with their default instead of stopping
+  ([#44](https://github.com/ccp-volume-em/biolaunch/pull/44)).
+
 ## [0.4.0] - 2026-12-18
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude

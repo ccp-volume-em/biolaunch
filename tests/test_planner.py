@@ -1,5 +1,6 @@
 """Security properties every generated command must have, for every mode and engine."""
 
+import shlex
 from dataclasses import replace
 from pathlib import Path
 
@@ -218,7 +219,20 @@ def test_java_tools_may_use_three_quarters_of_the_container_memory(tmp_path):
     # Java's own default is a quarter: Fiji in a 32 GB container would get 8 GB.
     java = Tool(name="javatool", title="Java tool", image="registry.example/java:1", gui="java")
     _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=java)
-    assert "-XX:MaxRAMPercentage=75" in _app_run(text)
+    assert "-XX:MaxRAMPercentage=75.0" in _app_run(text)
+
+
+def test_java_heap_setting_is_accepted_by_old_java(tmp_path):
+    # Java 8 (bundled with Fiji) refuses to start on "MaxRAMPercentage=75": the value
+    # must be written with a decimal point. Java 8 before 8u191 doesn't know the
+    # setting at all, and must be told to skip it rather than stop.
+    java = Tool(name="javatool", title="Java tool", image="registry.example/java:1", gui="java")
+    _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=java)
+    words = shlex.split(_app_run(text))
+    (env,) = [w for w in words if w.startswith("JAVA_TOOL_OPTIONS=")]
+    options = env.removeprefix("JAVA_TOOL_OPTIONS=").split()
+    assert "-XX:MaxRAMPercentage=75" not in options
+    assert "-XX:+IgnoreUnrecognizedVMOptions" in options
 
 
 SMALL = Tool(name="small", title="Small", image="registry.example/s:1", min_memory_gb=4)
