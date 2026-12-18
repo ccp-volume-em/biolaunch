@@ -49,10 +49,17 @@ What's left to do, most important first. Finished work moves to
 - [ ] Try ilastik opening a remote OME-Zarr (e.g. from the BioImage Archive) in a
       real session. So far only the dry run is checked
       ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
-- [ ] Check the Fiji + MoBIE entry with the Java home-folder setting from
-      [#28](https://github.com/ccp-volume-em/biolaunch/pull/28): it starts, and keeps
-      its settings between sessions. Then try the IMOD 3dmod and etomo entries on
-      Linux, Windows and a cluster (so far only an Apple Silicon Mac).
+- [ ] Check the Fiji + MoBIE entry with the Java settings from
+      [#28](https://github.com/ccp-volume-em/biolaunch/pull/28) and
+      [#44](https://github.com/ccp-volume-em/biolaunch/pull/44): it starts, keeps its
+      settings between sessions, and Fiji reports about three quarters of the engine's
+      memory (*Edit → Options → Memory & Threads*). #44 was checked only with Fiji's
+      Java on its own, not a full launch.
+- [ ] Confirm the Java heap share (75%) and Fiji + MoBIE's 8 GB minimum: both are
+      still "to be confirmed" in `docs/decisions.md`
+      ([#35](https://github.com/ccp-volume-em/biolaunch/pull/35)).
+- [ ] Try the IMOD 3dmod and etomo entries on Linux, Windows and a cluster (so far
+      only an Apple Silicon Mac).
 - [ ] The *Microscopy Image Browser 2* entry (`mib2`) uses `mib-container:latest`,
       which the RFI now says is MIB 3. Decide whether to rename the entry, or offer
       MIB 3 and MIB 2 (`mib2-29102-r2024a`) as two `versions:` of one entry, each
