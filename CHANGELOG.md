@@ -32,6 +32,8 @@ before this release.
 
 ### Changed
 
+- **A new app icon**: a cube of volume EM data with organelles
+  ([#39](https://github.com/ccp-volume-em/biolaunch/pull/39)).
 - **Fiji and other Java tools can use more memory.** They may now use three quarters of
   the container's memory, not Java's default of a quarter. Fiji + MoBIE now asks for at
   least 8 GB ([#35](https://github.com/ccp-volume-em/biolaunch/pull/35)).
