@@ -9,6 +9,17 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-18
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). It found why Fiji wouldn't start in 0.4.0 (Java 8 rejecting the memory
+setting) and wrote the fix, and wrote the Podman memory sizing, its tests and the
+updated memory advice, after the maintainer chose the sizes and when to apply them.
+Expected test values were worked out by hand. The Java fix was checked with the Java
+inside the Fiji + MoBIE image, and the memory sizing on the maintainer's Mac (16 GB:
+the machine went from 3.7 GB to 12 GB). The maintainer reviewed every change through
+pull requests. A full Fiji + MoBIE launch was not tried before this release.
+
 ### Added
 
 - **biolaunch sizes the Podman machine's memory on a Mac.** Whenever it creates or
@@ -336,7 +347,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.1.0...v0.2.0
