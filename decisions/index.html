@@ -817,6 +817,8 @@
       
         
       
+        
+      
     
     
     
@@ -1026,6 +1028,34 @@
     
   
     ilastik
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/muvis-align/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    muvis-align
   
 
     
@@ -1660,6 +1690,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#muvis-align-use-biolaunchs-display-not-the-images-own-xpra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        muvis-align: use biolaunch's display, not the image's own Xpra
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2121,6 +2162,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#muvis-align-use-biolaunchs-display-not-the-images-own-xpra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        muvis-align: use biolaunch's display, not the image's own Xpra
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2487,6 +2539,25 @@ their own words, and record who decided.</em></p>
   setting is easy to miss).</li>
 <li><strong>Effect on results:</strong> none on numbers. Tools that ran out of memory before may now
   finish.</li>
+</ul>
+<h3 id="muvis-align-use-biolaunchs-display-not-the-images-own-xpra">muvis-align: use biolaunch's display, not the image's own Xpra<a class="headerlink" href="#muvis-align-use-biolaunchs-display-not-the-images-own-xpra" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Decision:</strong> the <code>muvis-align</code> catalogue entry runs
+  <code>quay.io/ccp-volume-em/muvis-align-xpra</code> with its own command (napari with the
+  plugin's panel docked), so the image's built-in Xpra never starts and its port is
+  never published. biolaunch's display sidecar shows napari, as for every other tool.
+  The entry asks for at least 16 GB of memory. Claude chose the 16 GB and the v0.8.1
+  tag (the newest muvis-align release); to be confirmed.</li>
+<li><strong>Why:</strong> the image's default command starts Xpra on <code>0.0.0.0:9876</code> with no password,
+  so anyone who can reach the computer could use the session and its data. biolaunch's
+  sidecar listens only on loopback or a same-user socket, with a one-off password, and
+  offers every display mode. The image itself stays unchanged, in line with "images
+  are used unmodified".</li>
+<li><strong>Alternatives considered:</strong> publishing the image's own Xpra port (no password, one
+  display mode only, and a second Xpra to keep up to date); asking the muvis-align
+  maintainers for an image without Xpra (the <code>muvis-align</code> build target exists but
+  isn't pushed). That would save a little download, but isn't needed.</li>
+<li><strong>Effect on results:</strong> none. The same muvis-align code runs either way.</li>
 </ul>
 
 
