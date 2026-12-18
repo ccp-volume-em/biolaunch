@@ -212,3 +212,46 @@ def test_java_tools_keep_settings_in_the_shared_home(facts, mode, tmp_path):
 
     _, text, _, _ = make(facts, mode, tmp_path)  # napari: a Qt tool, no Java
     assert "JAVA_TOOL_OPTIONS" not in _app_run(text)
+
+
+def test_java_tools_may_use_three_quarters_of_the_container_memory(tmp_path):
+    # Java's own default is a quarter: Fiji in a 32 GB container would get 8 GB.
+    java = Tool(name="javatool", title="Java tool", image="registry.example/java:1", gui="java")
+    _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=java)
+    assert "-XX:MaxRAMPercentage=75" in _app_run(text)
+
+
+SMALL = Tool(name="small", title="Small", image="registry.example/s:1", min_memory_gb=4)
+
+
+def _memory_warnings(plan):
+    return [w for w in plan.warnings if "of memory" in w]
+
+
+@pytest.mark.parametrize("vm_gb,warned", [(2, True), (3.9, True), (4, False), (16, False)])
+def test_warns_when_the_engine_vm_is_smaller_than_the_tool_needs(vm_gb, warned, tmp_path):
+    # Podman's machine starts at 2 GB: too little for a tool that needs 4 GB.
+    mac = {**MAC_NO_XPRA}
+    mac["runtimes"] = {"podman": replace(MAC_NO_XPRA["runtimes"]["podman"], vm_memory=vm_gb * 1e9)}
+    plan, _, _, _ = make(mac, "xpra-html5", tmp_path, tool=SMALL)
+    found = _memory_warnings(plan)
+    assert bool(found) == warned
+    if warned:
+        assert "Give the container engine more memory" in found[0]
+
+
+@pytest.mark.parametrize(
+    "limit,warned", [("2g", True), ("3500m", True), ("4g", False), (None, False)]
+)
+def test_warns_when_the_memory_limit_is_smaller_than_the_tool_needs(limit, warned, tmp_path):
+    # 4g is 4 GiB (4.29 GB), enough for 4 GB; 3500m is 3.67 GB, not enough.
+    # On Linux with no limit set, the tool can use the whole computer: no warning.
+    plan, _, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=SMALL, memory=limit)
+    found = _memory_warnings(plan)
+    assert bool(found) == warned
+    if warned:
+        assert "Raise the memory limit" in found[0]
+
+
+def test_fiji_needs_8_gb():
+    assert load_catalog()["fiji-mobie"].min_memory_gb == 8

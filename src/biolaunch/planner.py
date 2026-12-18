@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import display, paths
+from . import display, paths, resources
 from .arch import AMD64, PlatformChoice, choose_platform
 from .binds import WORK_TARGET, Bind
 from .catalog import Settings, Tool
@@ -299,11 +299,48 @@ class Planner:
         Java takes its home folder from the user database (``/root`` or none), not
         from ``$HOME``, so on the read-only root it can't save settings and some
         tools (IMOD's etomo) stop at start-up.
+
+        Java started without ``-Xmx`` may use only a quarter of the container's
+        memory, so a Fiji given 32 GB would get 8 GB. ``MaxRAMPercentage`` raises
+        that to three quarters, the share Fiji's own launcher picks. A launcher
+        that passes ``-Xmx`` still wins: the command line overrides this variable.
         """
         return {
             "_JAVA_AWT_WM_NONREPARENTING": "1",
-            "JAVA_TOOL_OPTIONS": f"-Duser.home={CONTAINER_HOME}",
+            "JAVA_TOOL_OPTIONS": f"-Duser.home={CONTAINER_HOME} -XX:MaxRAMPercentage=75",
         }
+
+    def memory_warnings(self) -> list[str]:
+        """Warn when the tool will get less memory than the catalogue says it needs.
+
+        The limit is the smallest of the container engine's virtual machine (Docker
+        Desktop, the Podman machine) and the memory limit set for this launch.
+        Without either, the tool can use all of the computer's memory.
+        """
+        need = self.t.min_memory_gb * 1e9
+        rt = self.f.runtimes[self.rt_name]
+        limits: list[tuple[float, str]] = []
+        if rt.desktop_vm and rt.vm_memory:
+            limits.append((rt.vm_memory, "vm"))
+        set_limit = _memory_bytes(self.s.memory or self.cfg.memory)
+        if set_limit:
+            limits.append((set_limit, "limit"))
+        if not limits:
+            return []
+        have, why = min(limits)
+        if have >= need:
+            return []
+        msg = (
+            f"{self.t.title} will have only {paths.human_bytes(have)} of memory; it needs "
+            f"at least {paths.human_bytes(need)}, so big volumes may not open."
+        )
+        if why == "vm":
+            return [
+                msg + " Give the container engine more memory: Podman Desktop: Settings → "
+                "Resources → edit the machine's memory. Docker Desktop: Settings → Resources "
+                "→ Memory limit."
+            ]
+        return [msg + " Raise the memory limit under More options (or --memory)."]
 
     def runargs(self) -> dict:
         return {"pids_limit": self.s.pids_limit, "memory": self.s.memory, "cpus": self.s.cpus}
@@ -517,6 +554,7 @@ class Planner:
                 "biolaunch is running as root, so the tool would too. Run it as your normal user."
             )
         self.sess.binds = [b.to_dict() for b in self.cfg.binds]
+        self.plan.warnings += self.memory_warnings()
         getattr(self, "mode_" + self.sess.mode.replace("-", "_"))()
         return self.plan
 
@@ -788,3 +826,15 @@ EOF
 printf '%s\n' "$PY" > "$T/python"
 touch "$T/.complete"
 """
+
+
+def _memory_bytes(text: str | None) -> int | None:
+    """A container memory limit such as ``32g`` or ``512m`` in bytes (None if unset)."""
+    if not text:
+        return None
+    t = text.strip().lower()
+    if t.isdigit():
+        return int(t)
+    if t[-1] in "kmgt":
+        t += "ib"  # Docker and Podman read 32g as 32 GiB
+    return resources.parse_size(t)
