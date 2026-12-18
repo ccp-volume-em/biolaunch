@@ -60,7 +60,7 @@ ACCESS_HELP = {
 class LaunchDialog(QDialog):
     """Choose how to open a tool and what it can see, then launch it.
 
-    ``result_config`` holds the confirmed :class:`LaunchConfig` after ``accept()``,
+    ``result_config`` holds the confirmed ``LaunchConfig`` after ``accept()``,
     and ``confirmed`` whether the person accepted folder risks.
     """
 

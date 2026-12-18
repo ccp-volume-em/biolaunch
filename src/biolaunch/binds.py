@@ -4,19 +4,16 @@ A container only sees the folders it is given. Each is shared either
 **read-only** (the tool can look but not change anything: the default) or
 **read-write** (the tool can create, change and delete files there).
 
-:func:`check_binds` returns plain-language findings at four levels:
+[`check_binds`][biolaunch.binds.check_binds] returns plain-language findings at
+four levels:
 
-``block``
-    Never allowed (e.g. the whole disk, system folders, the container engine's
-    control socket, your SSH keys read-write).
-``confirm``
-    Allowed only after the person explicitly agrees (e.g. your whole home
-    folder read-write, which exposes keys and passwords to the tool).
-``warn``
-    Probably fine, but worth knowing (e.g. a cloud-synced folder, a folder the
-    container engine can't see by default).
-``info``
-    Useful to know (e.g. a network drive will be slower).
+- ``block``: never allowed (e.g. the whole disk, system folders, the container
+  engine's control socket, your SSH keys read-write).
+- ``confirm``: allowed only after the person explicitly agrees (e.g. your whole
+  home folder read-write, which exposes keys and passwords to the tool).
+- ``warn``: probably fine, but worth knowing (e.g. a cloud-synced folder, a
+  folder the container engine can't see by default).
+- ``info``: useful to know (e.g. a network drive will be slower).
 """
 
 from __future__ import annotations
@@ -75,7 +72,19 @@ class Bind:
 
 @dataclass
 class Finding:
-    """One thing the person should know about a bind."""
+    """One thing the person should know about a bind.
+
+    Attributes
+    ----------
+    level : str
+        ``block``, ``confirm``, ``warn`` or ``info``.
+    message : str
+        What the problem is, in plain language.
+    fix : str
+        What to do about it, or ``""`` if there's nothing to suggest.
+    bind : Bind or None
+        The bind it is about, or None for the launch as a whole.
+    """
 
     level: str
     message: str
@@ -282,12 +291,19 @@ def check_binds(
         This computer; enables engine-specific checks (e.g. Docker Desktop file sharing).
     runtime : RuntimeInfo, optional
         The engine that will run the container.
-    extra_blocked, extra_sensitive : list of str, optional
-        Site-configured paths to block, or to require confirmation for.
+    extra_blocked : list of str, optional
+        Site-configured paths that may never be shared, nor any folder inside
+        or above them.
+    extra_sensitive : list of str, optional
+        Site-configured paths treated like keys and passwords. Sharing one
+        (or a folder inside it) is blocked read-write and needs confirmation
+        read-only; sharing a folder that contains one needs confirmation.
 
     Returns
     -------
     BindReport
+        Every finding, with ``blocked`` and ``needs_confirmation`` summarising
+        whether the launch can go ahead.
     """
     rep = BindReport()
     home = _home()

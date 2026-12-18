@@ -75,7 +75,7 @@ class Tool:
     versions : list of Version
         The curated versions people can choose between. Empty for a tool with one
         image. The other attributes describe the version in use: the recommended one,
-        unless :meth:`with_version` chose another.
+        unless ``with_version`` chose another.
     """
 
     name: str

@@ -6,7 +6,7 @@ laptops, AWS Graviton, NVIDIA Grace). A computer runs images for its own type
 natively. Images for another type run only under *emulation* (Rosetta on Apple
 Silicon, otherwise QEMU), which works but is slower.
 
-Everything here is pure: it reads :class:`~biolaunch.detect.HostFacts` and never
+Everything here is pure: it reads ``HostFacts`` and never
 starts anything, so the command line, the desktop app, ``doctor`` and the
 planner all give the same advice.
 """

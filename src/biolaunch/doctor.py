@@ -431,7 +431,7 @@ def engine_install(
 
     Podman Desktop on Windows (with winget) and macOS (with Homebrew), otherwise its
     download page. On Linux installing Podman needs administrator rights, so there
-    is no one-click option: :data:`INSTALL` says what to ask IT for. When Podman
+    is no one-click option: ``INSTALL`` says what to ask IT for. When Podman
     Desktop is already installed, ``installed`` is set and there's nothing to run.
     """
     app = podman_desktop_app(osn)

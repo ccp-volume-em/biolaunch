@@ -316,7 +316,7 @@ def engine_dirs(os_name: str) -> list[str]:
 
 
 def add_engine_dirs_to_path(os_name: str, env: dict | None = None) -> list[str]:
-    """Append the :func:`engine_dirs` that exist and are missing to ``PATH``.
+    """Append the ``engine_dirs`` that exist and are missing to ``PATH``.
 
     Returns the folders added. Every later ``podman``/``docker`` call, here and in
     the engine and admin code, then finds the engine by name.
@@ -349,7 +349,7 @@ def _username() -> str:
 
 
 def detect() -> HostFacts:
-    """Collect :class:`HostFacts` for this computer."""
+    """Collect ``HostFacts`` for this computer."""
     os_name, wsl, wslg = _os_name()
     display, local, ssh_fwd, sock = _display(os_name)
     sched, job, login = _scheduler()

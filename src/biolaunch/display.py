@@ -73,7 +73,7 @@ def is_current(labels_json: str, ctx: Path) -> bool:
     Parameters
     ----------
     labels_json : str
-        Output of :func:`labels_command`. An image built before biolaunch labelled
+        Output of ``labels_command``. An image built before biolaunch labelled
         its images has no recipe label, so it counts as out of date.
     ctx : pathlib.Path
         The recipe folder.

@@ -1,4 +1,4 @@
-"""Turn runtime-neutral :class:`~biolaunch.spec.ContainerSpec` objects into commands."""
+"""Turn runtime-neutral ``ContainerSpec`` objects into commands."""
 
 from ..detect import HostFacts
 from .apptainer import ApptainerRenderer

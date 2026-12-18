@@ -78,6 +78,10 @@ plugins:
           options:
             docstring_style: numpy
             show_source: false
+            # A heading per module, so each one's description doesn't run on from
+            # the previous module's last function.
+            show_root_heading: true
+            show_root_full_path: true
 
 markdown_extensions:
   - admonition
