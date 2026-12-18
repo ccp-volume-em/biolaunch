@@ -90,6 +90,28 @@ tools:
     readonly_rootfs: false   # MATLAB runtime unpacks into its install tree
     tags: [segmentation]
 
+  muvis-align:
+    title: "muvis-align: registration and stitching"
+    description: >
+      napari with the muvis-align plugin: stitching, registration and z reconstruction
+      of large EM and LM datasets with multiview-stitcher, reading and writing OME-Zarr.
+    # The image's own Xpra (its default command) is left unused: it listens on every
+    # network interface with no password. biolaunch shows napari through its display
+    # sidecar instead, like every other tool, by starting the plugin directly.
+    image: quay.io/ccp-volume-em/muvis-align-xpra:v0.8.1
+    gui: qt
+    command:
+      - python3
+      - -c
+      - >-
+        import napari; viewer = napari.Viewer();
+        viewer.window.add_plugin_dock_widget('muvis-align'); napari.run()
+    gpu: none
+    jupyter: "no"
+    min_memory_gb: 16
+    docs: https://ccp-volume-em.github.io/muvis-align/
+    tags: [napari, em, lm, registration, stitching, ome-zarr]
+
   volume-segmantics:
     title: "Volume Segmantics"
     description: 2D U-Net training/prediction for 3D volumes (command line).

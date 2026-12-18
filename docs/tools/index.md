@@ -2,7 +2,7 @@
 
 biolaunch comes with a curated set of volume EM and CLEM tools. Most are packaged by the
 [Rosalind Franklin Institute (RFI)](https://rosalindfranklininstitute.github.io/volume-em-container-documentation/)
-as part of CCP-volumeEM. ilastik is packaged by CCP-volumeEM. biolaunch uses the images
+as part of CCP-volumeEM. ilastik and muvis-align are packaged by CCP-volumeEM. biolaunch uses the images
 **unchanged**: it adds the display, the folder checks and the launch records around
 them.
 
@@ -18,6 +18,7 @@ documentation.
 | Microscopy Image Browser | Segmentation and annotation of large 3D volumes | Yes | Recommended | [MIB](mib.md) |
 | Volume Segmantics | Training and applying 2D U-Nets to 3D volumes | No (command line) | Required | [Volume Segmantics](volume-segmantics.md) |
 | ilastik | Interactive machine-learning pixel and object classification | Yes | Recommended | [ilastik](ilastik.md) |
+| muvis-align | Stitching and registering large EM and LM datasets (OME-Zarr) | Yes | No | [muvis-align](muvis-align.md) |
 
 ## What every tool page covers
 

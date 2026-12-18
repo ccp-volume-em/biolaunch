@@ -343,3 +343,22 @@ their own words, and record who decided.*
   setting is easy to miss).
 - **Effect on results:** none on numbers. Tools that ran out of memory before may now
   finish.
+
+### muvis-align: use biolaunch's display, not the image's own Xpra
+
+- **Decision:** the `muvis-align` catalogue entry runs
+  `quay.io/ccp-volume-em/muvis-align-xpra` with its own command (napari with the
+  plugin's panel docked), so the image's built-in Xpra never starts and its port is
+  never published. biolaunch's display sidecar shows napari, as for every other tool.
+  The entry asks for at least 16 GB of memory. Claude chose the 16 GB and the v0.8.1
+  tag (the newest muvis-align release); to be confirmed.
+- **Why:** the image's default command starts Xpra on `0.0.0.0:9876` with no password,
+  so anyone who can reach the computer could use the session and its data. biolaunch's
+  sidecar listens only on loopback or a same-user socket, with a one-off password, and
+  offers every display mode. The image itself stays unchanged, in line with "images
+  are used unmodified".
+- **Alternatives considered:** publishing the image's own Xpra port (no password, one
+  display mode only, and a second Xpra to keep up to date); asking the muvis-align
+  maintainers for an image without Xpra (the `muvis-align` build target exists but
+  isn't pushed). That would save a little download, but isn't needed.
+- **Effect on results:** none. The same muvis-align code runs either way.
