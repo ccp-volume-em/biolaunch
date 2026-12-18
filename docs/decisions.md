@@ -327,7 +327,7 @@ their own words, and record who decided.*
 
 ### Java tools' heap size, and Fiji's minimum memory
 
-- **Decision:** Java tools (`gui: java`) start with `-XX:MaxRAMPercentage=75` in
+- **Decision:** Java tools (`gui: java`) start with `-XX:MaxRAMPercentage=75.0` in
   `JAVA_TOOL_OPTIONS`, and Fiji + MoBIE lists `min_memory_gb: 8`. Before launching,
   biolaunch warns (and the desktop app asks) when the engine's virtual machine or the
   memory limit is smaller than the tool's `min_memory_gb`. Claude chose 75% and 8 GB;

@@ -304,10 +304,18 @@ class Planner:
         memory, so a Fiji given 32 GB would get 8 GB. ``MaxRAMPercentage`` raises
         that to three quarters, the share Fiji's own launcher picks. A launcher
         that passes ``-Xmx`` still wins: the command line overrides this variable.
+
+        The value is written ``75.0`` because Java 8, which Fiji bundles, rejects a
+        whole number for this setting and then refuses to start. Java 8 builds older
+        than 8u191 don't know the setting at all; ``IgnoreUnrecognizedVMOptions``
+        lets them start with their default instead.
         """
         return {
             "_JAVA_AWT_WM_NONREPARENTING": "1",
-            "JAVA_TOOL_OPTIONS": f"-Duser.home={CONTAINER_HOME} -XX:MaxRAMPercentage=75",
+            "JAVA_TOOL_OPTIONS": (
+                f"-Duser.home={CONTAINER_HOME}"
+                " -XX:+IgnoreUnrecognizedVMOptions -XX:MaxRAMPercentage=75.0"
+            ),
         }
 
     def memory_warnings(self) -> list[str]:

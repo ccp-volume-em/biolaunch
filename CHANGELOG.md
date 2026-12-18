@@ -9,6 +9,14 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Fiji starts again.** In 0.4.0, Fiji + MoBIE and other Java tools stopped at once
+  with *"Improperly specified VM option 'MaxRAMPercentage=75'"*: the Java 8 that Fiji
+  bundles needs that memory setting written as `75.0`. Java tools now get three
+  quarters of the container's memory as intended, and older Java versions that don't
+  know the setting start with their default instead of stopping.
+
 ## [0.4.0] - 2026-12-18
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
