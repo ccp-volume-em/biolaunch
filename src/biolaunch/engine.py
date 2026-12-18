@@ -6,6 +6,10 @@ service and Podman needs nothing started. Apptainer has no engine at all.
 
 biolaunch remembers whether *it* started the engine, so that, by default, it
 only stops what it started (setting ``engine_stop_on_exit``).
+
+On macOS, biolaunch also sizes the Podman machine's memory whenever it creates or
+starts the machine (setting ``podman_machine_memory``): see
+:func:`suggested_machine_memory_mib`.
 """
 
 from __future__ import annotations
@@ -19,12 +23,19 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import psutil
+
 from . import paths
 from .detect import RuntimeInfo, detect_runtimes, hidden_window, run_probe
 
 Progress = Callable[[str], None]
 
 _STARTED_FLAG = "engine-started-by-biolaunch.json"
+
+_MIB = 1024**2
+_GIB = 1024**3
+# Podman's own default machine size; never suggest less.
+_MIN_MACHINE_MIB = 2048
 
 
 @dataclass
@@ -121,6 +132,71 @@ def _podman_machines() -> list[dict]:
         return []
 
 
+def suggested_machine_memory_mib(total_bytes: int) -> int:
+    """Memory to give the Podman machine: the computer's memory less a share for the OS.
+
+    The machine is a virtual machine. If it may use all of the computer's memory, a
+    big job pushes macOS into swapping and the whole computer stalls, instead of the
+    tool stopping with a clear out-of-memory error. So a computer with 16 GB or less
+    keeps 4 GB for macOS, and a bigger one keeps 6 GB.
+
+    Parameters
+    ----------
+    total_bytes : int
+        The computer's physical memory, in bytes.
+
+    Returns
+    -------
+    int
+        Memory for the machine in MiB (the unit ``podman machine`` takes), at least
+        Podman's own default of 2 GB.
+    """
+    keep_gib = 4 if total_bytes <= 16 * _GIB else 6
+    return max(total_bytes // _MIB - keep_gib * 1024, _MIN_MACHINE_MIB)
+
+
+def _default_machine(machines: list[dict]) -> dict | None:
+    default = [m for m in machines if m.get("Default")]
+    if default:
+        return default[0]
+    return machines[0] if len(machines) == 1 else None
+
+
+def _size_machine(policy: str, total_bytes: int, progress: Progress) -> list[str]:
+    """Set the stopped Podman machine's memory, or return ``init`` arguments for a new one.
+
+    Only on macOS: on Windows the usual WSL machine takes its memory from WSL itself.
+    A failure is reported but doesn't stop the engine from starting.
+    """
+    if policy != "auto" or _os() != "darwin":
+        return []
+    want = suggested_machine_memory_mib(total_bytes)
+    keep = total_bytes / _GIB - want / 1024
+    reason = (
+        f"up to {want / 1024:.0f} GB of memory, leaving {keep:.0f} GB for your computer "
+        "(setting: podman_machine_memory)"
+    )
+    machines = _podman_machines()
+    if not machines:
+        progress(f"Podman's virtual machine will use {reason}.")
+        return ["--memory", str(want)]
+    machine = _default_machine(machines)
+    if machine is None or machine.get("Running"):
+        return []
+    try:
+        have = int(machine.get("Memory", 0)) // _MIB
+    except (TypeError, ValueError):
+        have = 0
+    if have == want:
+        return []
+    progress(f"Setting Podman's virtual machine to use {reason}.")
+    try:
+        _run(["podman", "machine", "set", "--memory", str(want), machine["Name"]], progress)
+    except (RuntimeError, TimeoutError) as e:
+        progress(f"Couldn't change its memory ({e}); starting it as it is.")
+    return []
+
+
 def _flag_file() -> Path:
     return paths.state_dir() / _STARTED_FLAG
 
@@ -142,7 +218,12 @@ def _run(argv: list[str], progress: Progress, timeout: float = 900) -> None:
         raise RuntimeError(f"`{' '.join(argv)}` failed (exit code {proc.returncode})")
 
 
-def ensure_running(name: str, progress: Progress = print, timeout: float = 300) -> RuntimeInfo:
+def ensure_running(
+    name: str,
+    progress: Progress = print,
+    timeout: float = 300,
+    machine_memory: str = "auto",
+) -> RuntimeInfo:
     """Make sure engine ``name`` is usable, starting it if needed.
 
     Parameters
@@ -153,6 +234,9 @@ def ensure_running(name: str, progress: Progress = print, timeout: float = 300) 
         Receives plain-language progress lines (shown in the GUI or terminal).
     timeout : float
         Seconds to wait for the engine to answer after starting it.
+    machine_memory : str
+        The ``podman_machine_memory`` setting: ``auto`` sizes a Podman machine on
+        macOS as it is created or started; ``off`` leaves its memory alone.
 
     Returns
     -------
@@ -175,8 +259,9 @@ def ensure_running(name: str, progress: Progress = print, timeout: float = 300) 
     progress(f"The container engine isn't running yet: going to {action.how}.")
     osn = _os()
     if name == "podman":
+        memory_args = _size_machine(machine_memory, psutil.virtual_memory().total, progress)
         if not _podman_machines():
-            _run(["podman", "machine", "init", "--now"], progress)
+            _run(["podman", "machine", "init", "--now", *memory_args], progress)
         else:
             _run(["podman", "machine", "start"], progress)
     elif osn == "darwin":
