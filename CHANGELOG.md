@@ -33,8 +33,8 @@ Development (tests, CI and developer docs).
 
 - The documentation's screenshots are made by a script
   (`.github/tools/make_screenshots.py`), showing a made-up user and folders, instead
-  of by hand. After each change to the app, a workflow remakes them and opens a pull
-  request if any changed. They now show the current app, including the Version choice
+  of by hand. After each change to the app, a workflow remakes them and, if any
+  changed, opens an issue with a one-click link to the pull request. They now show the current app, including the Version choice
   and IMOD etomo.
 - Tests fail when a command, option or catalogue tool isn't described in the docs, and
   pull requests that change the app without the docs get a reminder comment. Missing

@@ -325,7 +325,8 @@ guidance/ (which gets overwritten by updates). -->
   option or tool. After changing the app's windows, run
   `python .github/tools/make_screenshots.py`, look at the pictures it changes in
   `docs/images/`, and commit them; a new picture needs adding to `SHOTS` in that
-  script. After a merge, the *Screenshots* workflow remakes them on GitHub and opens a
-  "docs: refresh screenshots" PR if any differ.
+  script. After a merge, the *Screenshots* workflow remakes them on GitHub and, if any
+  differ, opens an issue with a link to open the "docs: refresh screenshots" PR (the
+  organisation doesn't let workflows open PRs themselves).
 - Tests that start real containers are marked `engine` and need
   `BIOLAUNCH_TEST_ENGINE`. GUI tests run with `QT_QPA_PLATFORM=offscreen`.

@@ -1,11 +1,10 @@
 # Keep the documentation's screenshots up to date. After every change to main that
 # could change what the app looks like, remake them with
-# .github/tools/make_screenshots.py. If any comes out different, open (or update) a
-# pull request "docs: refresh screenshots", for a person to look at and merge.
-#
-# Needs the repository setting Settings → Actions → General → "Allow GitHub Actions
-# to create and approve pull requests". Without it the pictures are still made, and
-# can be downloaded from the run's summary page.
+# .github/tools/make_screenshots.py. If any comes out different, push them to the
+# refresh-screenshots branch and open an issue with a link for a person to open the
+# pull request "docs: refresh screenshots", look at the pictures, and merge. The
+# workflow doesn't open the pull request itself: the ccp-volume-em organisation
+# doesn't allow GitHub Actions to create or approve pull requests.
 name: Screenshots
 
 on:
@@ -34,8 +33,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # push the refresh branch
-      pull-requests: write # open the pull request
-      actions: write # start the required checks on it (see below)
+      issues: write # offer the refresh in an issue
+      pull-requests: read # see whether its pull request is already open
+      actions: write # start the checks after updating an open pull request (see below)
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,7 +60,8 @@ jobs:
             # The pictures are remade next, so main's copies may win any clash.
             git merge --no-edit -X theirs origin/main
           else
-            # A branch left from an earlier refresh that was merged or closed.
+            # Nobody has opened a pull request from the branch yet (or it was merged
+            # or closed), so start it afresh from main; any open issue's link still works.
             git push origin --delete "$BRANCH" 2>/dev/null || true
             git switch -C "$BRANCH"
           fi
@@ -75,28 +76,52 @@ jobs:
           name: screenshots
           path: docs/images/
 
-      - name: Open or update the pull request
+      - name: Offer the new screenshots
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: The documentation's screenshots need refreshing
         run: |
+          issue=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')
           git add docs/images/
           if git diff --cached --quiet; then
             echo "The screenshots are up to date." >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "$issue" ] && [ -z "$pr" ]; then
+              gh issue close "$issue" --comment "The screenshots on main are up to date now, so nothing needs refreshing."
+            fi
             exit 0
           fi
           git commit -m "docs: refresh screenshots" -m "Made by .github/tools/make_screenshots.py after ${GITHUB_SHA::7}."
           git push origin "$BRANCH"
-          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
-            gh pr create --base main --head "$BRANCH" --title "docs: refresh screenshots" --body-file - <<'EOF'
-          The app changed, so the documentation's screenshots were remade by `.github/tools/make_screenshots.py`.
 
-          **To review:** open **Files changed** and look at each picture (GitHub shows the old and new side by side). Check that the app looks as you expect, and that only made-up folders (`/home/ana/…`) and data appear. Then merge.
-
-          This pull request stays open and is updated if the app changes again before it's merged.
-          EOF
+          if [ -n "$pr" ]; then
+            echo "Screenshots changed: pull request #$pr is updated." >> "$GITHUB_STEP_SUMMARY"
+            # GitHub runs no checks for pushes made with the workflow's own token, but
+            # main requires them, so start them here, for the branch's latest commit.
+            gh workflow run tests.yml --ref "$BRANCH"
+            gh workflow run safety.yml --ref "$BRANCH"
+            exit 0
           fi
-          echo "Screenshots changed: see the refresh-screenshots pull request." >> "$GITHUB_STEP_SUMMARY"
-          # GitHub doesn't run checks on pull requests a workflow opens, but main
-          # requires them, so start them here, for the branch's latest commit.
-          gh workflow run tests.yml --ref "$BRANCH"
-          gh workflow run safety.yml --ref "$BRANCH"
+
+          # The organisation doesn't let workflows open pull requests, so a person
+          # opens it from this issue's link. Their pull request gets the usual checks.
+          if [ -z "$issue" ]; then
+            cat > body.md <<'BODY'
+          The app changed, so `.github/tools/make_screenshots.py` remade the documentation's screenshots, and some came out different. They are on the `refresh-screenshots` branch.
+
+          **To review them:**
+
+          1. Click **[Open the pull request](COMPARE)**, then the green **Create pull request** button.
+          2. In the pull request, open **Files changed** and look at each picture (GitHub shows the old and new side by side). Check that the app looks as you expect, and that only made-up folders (`/home/ana/…`) and data appear.
+          3. Once the checks pass, merge it. This issue then closes by itself.
+
+          If the app changes again first, the branch is updated and the same link still works.
+          BODY
+            num=$(gh issue create --title "$TITLE" --body-file body.md | grep -o '[0-9]*$')
+            compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1&title=docs:%20refresh%20screenshots&body=Closes%20%23$num."
+            # Python, not sed: the link's & would mean "the matched text" to sed.
+            python -c 'import pathlib, sys; p = pathlib.Path("body.md"); p.write_text(p.read_text().replace("COMPARE", sys.argv[1]))' "$compare"
+            gh issue edit "$num" --body-file body.md
+            issue=$num
+          fi
+          echo "Screenshots changed: see issue #$issue to open the pull request." >> "$GITHUB_STEP_SUMMARY"

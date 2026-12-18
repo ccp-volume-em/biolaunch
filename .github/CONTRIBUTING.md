@@ -212,8 +212,9 @@ PR is still open, or that has work not in `main`, without asking its owner.
 - **Screenshots** in `docs/images/` are made by a script, never by hand:
   `python .github/tools/make_screenshots.py`. It shows a made-up user "ana" with
   made-up folders, so no real data or paths appear. You don't have to run it: after
-  each merge, the *Screenshots* workflow remakes them and opens a pull request if any
-  changed, for you to look at and merge. To add a picture, add it to `SHOTS` in that
+  each merge, the *Screenshots* workflow remakes them and, if any changed, opens an
+  issue with a link: click it to open the pull request, look at the pictures, and
+  merge. To add a picture, add it to `SHOTS` in that
   script.
 - **Without one:** the README is the user documentation. To add a site
   later, ask your AI assistant to run the `add-part` skill.
