@@ -32,7 +32,7 @@ it can be repeated.
 
     ---
 
-    napari, Fiji + MoBIE, IMOD, MIB, Volume Segmantics and ilastik: what each is
+    napari, Fiji + MoBIE, IMOD, MIB, Volume Segmantics, ilastik and muvis-align: what each is
     for, and how to get the best from it.
 
     [Standard tools](tools/index.md)
