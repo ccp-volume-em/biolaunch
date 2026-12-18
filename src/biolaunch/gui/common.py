@@ -202,7 +202,7 @@ def app_icon(size: int = 256) -> QIcon:
     p.setBrush(Qt.NoBrush)
     p.drawPath(outside)
     # The inner edges stop where the rounded outline cuts across their corner.
-    p.drawLine(QPointF(144, 142), QPointF(144, 280))
+    p.drawLine(QPointF(144, 142), QPointF(144, 277))
     for x in (24, 264):
         p.drawLine(QPointF(144, 142), QPointF(x + (144 - x) * 0.04, 76 + 66 * 0.04))
 
