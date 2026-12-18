@@ -2,6 +2,10 @@
 
 [![Tests](https://github.com/ccp-volume-em/biolaunch/actions/workflows/tests.yml/badge.svg)](https://github.com/ccp-volume-em/biolaunch/actions/workflows/tests.yml)
 
+**Documentation: <https://ccp-volume-em.github.io/biolaunch/>.** How to install
+biolaunch and a container engine, a tour of the app, a page for each tool,
+troubleshooting, and the administrator guide.
+
 Open curated bioimage-analysis tools (napari, Fiji, ilastik, IMOD, …) packaged as
 containers. They run on your laptop, a lab workstation, an HPC cluster or a cloud
 machine, with their windows on your screen or in a web browser. You don't need to
