@@ -2523,7 +2523,7 @@ their own words, and record who decided.</em></p>
 </ul>
 <h3 id="java-tools-heap-size-and-fijis-minimum-memory">Java tools' heap size, and Fiji's minimum memory<a class="headerlink" href="#java-tools-heap-size-and-fijis-minimum-memory" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Decision:</strong> Java tools (<code>gui: java</code>) start with <code>-XX:MaxRAMPercentage=75</code> in
+<li><strong>Decision:</strong> Java tools (<code>gui: java</code>) start with <code>-XX:MaxRAMPercentage=75.0</code> in
   <code>JAVA_TOOL_OPTIONS</code>, and Fiji + MoBIE lists <code>min_memory_gb: 8</code>. Before launching,
   biolaunch warns (and the desktop app asks) when the engine's virtual machine or the
   memory limit is smaller than the tool's <code>min_memory_gb</code>. Claude chose 75% and 8 GB;

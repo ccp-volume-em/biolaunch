@@ -4394,6 +4394,10 @@ tools (IMOD's etomo) stop at start-up.</p>
 memory, so a Fiji given 32 GB would get 8 GB. <code>MaxRAMPercentage</code> raises
 that to three quarters, the share Fiji's own launcher picks. A launcher
 that passes <code>-Xmx</code> still wins: the command line overrides this variable.</p>
+<p>The value is written <code>75.0</code> because Java 8, which Fiji bundles, rejects a
+whole number for this setting and then refuses to start. Java 8 builds older
+than 8u191 don't know the setting at all; <code>IgnoreUnrecognizedVMOptions</code>
+lets them start with their default instead.</p>
 
 
     </div>
