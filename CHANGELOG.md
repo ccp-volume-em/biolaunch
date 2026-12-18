@@ -73,6 +73,8 @@ before this release.
   options (`--ssl-cert`, `--ssl-key`, `history --tool`/`--limit`,
   `biocontainers --name` and others) are now documented
   ([#33](https://github.com/ccp-volume-em/biolaunch/pull/33)).
+- The README links to the documentation site at the top
+  ([#38](https://github.com/ccp-volume-em/biolaunch/pull/38)).
 
 ## [0.3.0] - 2026-12-17
 
