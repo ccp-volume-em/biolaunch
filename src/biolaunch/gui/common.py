@@ -6,8 +6,17 @@ import traceback
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 
-from PySide6.QtCore import QObject, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPixmap
+from PySide6.QtCore import QObject, QPointF, Qt, Signal
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QIcon,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+    QPolygonF,
+)
 from PySide6.QtWidgets import QLabel, QMessageBox, QProgressBar, QWidget
 
 from ..paths import human_bytes
@@ -54,32 +63,153 @@ def run_async(
     return fut
 
 
+# The logo (a cube of volume EM data with organelles, and the corners of the next
+# block), in units of a 288 × 288 square. Drawn in code so the repository holds no
+# image files and the icon stays sharp at every size the installers need.
+_CUBE = {
+    "top": [(144, 6), (264, 76), (144, 142), (24, 76)],
+    "left": [(24, 76), (144, 142), (144, 280), (24, 212)],
+    "right": [(144, 142), (264, 76), (264, 212), (144, 280)],
+}
+_OUTSIDE = [(144, 6), (264, 76), (264, 212), (144, 280), (24, 212), (24, 76)]
+_FACE_COLOURS = {"top": "#fcc6a3", "left": "#f9b785", "right": "#b5835d"}
+_BLOBS = [
+    (
+        "#f28121",
+        [
+            (76, 72),
+            (86, 63),
+            (110, 61),
+            (118, 50),
+            (132, 42),
+            (150, 42),
+            (162, 50),
+            (165, 62),
+            (182, 67),
+            (205, 71),
+            (215, 80),
+            (205, 90),
+            (184, 90),
+            (160, 82),
+            (138, 80),
+            (110, 80),
+            (84, 80),
+        ],
+    ),
+    (
+        "#125b61",
+        [
+            (54, 140),
+            (64, 130),
+            (75, 140),
+            (81, 162),
+            (102, 180),
+            (112, 197),
+            (106, 209),
+            (90, 211),
+            (72, 210),
+            (62, 198),
+            (58, 172),
+        ],
+    ),
+    (
+        "#125b61",
+        [
+            (222, 136),
+            (233, 132),
+            (238, 146),
+            (230, 167),
+            (214, 188),
+            (198, 210),
+            (182, 221),
+            (167, 219),
+            (165, 205),
+            (176, 188),
+            (196, 165),
+            (212, 148),
+        ],
+    ),
+]
+_CORNERS = [
+    ((6, 57), [(45, 36), (6, 106), (-10, 48)]),
+    ((282, 225), [(282, 178), (242, 247), (298, 230)]),
+]
+
+
+def _smooth_closed(points: list[tuple[float, float]]) -> QPainterPath:
+    """A smooth closed curve through ``points`` (Catmull-Rom, as cubic Béziers)."""
+    path = QPainterPath()
+    n = len(points)
+    path.moveTo(*points[0])
+    for i in range(n):
+        p0, p1, p2, p3 = (points[(i + k) % n] for k in (-1, 0, 1, 2))
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        path.cubicTo(*c1, *c2, *p2)
+    return path
+
+
+def _rounded_polygon(points: list[tuple[float, float]], radius: float) -> QPainterPath:
+    """A closed polygon through ``points`` with each corner rounded off."""
+    path = QPainterPath()
+    n = len(points)
+    for i in range(n):
+        (px, py), (x, y), (nx, ny) = points[i - 1], points[i], points[(i + 1) % n]
+        d1 = ((px - x) ** 2 + (py - y) ** 2) ** 0.5
+        d2 = ((nx - x) ** 2 + (ny - y) ** 2) ** 0.5
+        a = QPointF(x + (px - x) * radius / d1, y + (py - y) * radius / d1)
+        b = QPointF(x + (nx - x) * radius / d2, y + (ny - y) * radius / d2)
+        if i == 0:
+            path.moveTo(a)
+        else:
+            path.lineTo(a)
+        path.quadTo(QPointF(x, y), b)
+    path.closeSubpath()
+    return path
+
+
 def app_icon(size: int = 256) -> QIcon:
-    """The biolaunch icon, drawn in code (no image files in the repository)."""
+    """The biolaunch logo as an icon, drawn in code (no image files in the repository).
+
+    Parameters
+    ----------
+    size : int
+        Width and height in pixels.
+    """
     pm = QPixmap(size, size)
     pm.fill(Qt.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
-    r = QRectF(size * 0.04, size * 0.04, size * 0.92, size * 0.92)
-    g = QLinearGradient(r.topLeft(), r.bottomRight())
-    g.setColorAt(0, QColor("#2a7ab0"))
-    g.setColorAt(1, QColor("#1b4f72"))
-    path = QPainterPath()
-    path.addRoundedRect(r, size * 0.2, size * 0.2)
-    p.fillPath(path, g)
-    # a cell: membrane, nucleus, and a launch arrow
+    p.scale(size / 288, size / 288)
+    ink = QColor("#08090c")
+
+    teal = QPen(QColor("#125b61"), 4.5, Qt.SolidLine, Qt.FlatCap, Qt.MiterJoin)
+    p.setPen(teal)
+    for (x, y), ends in _CORNERS:
+        for ex, ey in ends:
+            p.drawLine(QPointF(x, y), QPointF(ex, ey))
+
+    outline = QPen(ink, 6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
+    outside = _rounded_polygon(_OUTSIDE, 12)
+    p.save()
+    p.setClipPath(outside)
     p.setPen(Qt.NoPen)
-    p.setBrush(QColor(255, 255, 255, 230))
-    p.drawEllipse(QRectF(size * 0.2, size * 0.24, size * 0.6, size * 0.52))
-    p.setBrush(QColor("#2a7ab0"))
-    p.drawEllipse(QRectF(size * 0.38, size * 0.38, size * 0.24, size * 0.24))
-    p.setBrush(QColor("#f5b041"))
-    arrow = QPainterPath()
-    arrow.moveTo(size * 0.62, size * 0.18)
-    arrow.lineTo(size * 0.86, size * 0.18)
-    arrow.lineTo(size * 0.86, size * 0.42)
-    arrow.closeSubpath()
-    p.drawPath(arrow)
+    for face, corners in _CUBE.items():
+        p.setBrush(QColor(_FACE_COLOURS[face]))
+        p.drawPolygon(QPolygonF([QPointF(x, y) for x, y in corners]))
+    p.restore()
+    p.setPen(outline)
+    p.setBrush(Qt.NoBrush)
+    p.drawPath(outside)
+    # The inner edges stop where the rounded outline cuts across their corner.
+    p.drawLine(QPointF(144, 142), QPointF(144, 280))
+    for x in (24, 264):
+        p.drawLine(QPointF(144, 142), QPointF(x + (144 - x) * 0.04, 76 + 66 * 0.04))
+
+    p.setPen(QPen(ink, 4.5, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    for colour, points in _BLOBS:
+        p.setBrush(QColor(colour))
+        p.drawPath(_smooth_closed(points))
     p.end()
     return QIcon(pm)
 
