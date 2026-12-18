@@ -204,10 +204,12 @@ Two things to know:
 | --- | --- | --- |
 | Engine disk size (Windows, macOS) | About 10 GB per tool you plan to use, plus 10 GB. For example, 30 GB for napari and Fiji | Room for the tools, a version update and the display image |
 | Free space left on your computer | At least 10 GB, plus room for results | Your operating system needs free space to run well; biolaunch's **Storage** tab warns below 10 GB (`min_free_gb`) |
-| Engine memory | 10–12 GB | Leaves 4–6 GB for your operating system and browser |
+| Engine memory | 12 GB (biolaunch sets this on a Mac) | Leaves 4 GB for your operating system and browser |
 | Engine CPUs | All but one or two | Keeps your computer responsive |
 
-On a Mac, set the memory and disk size in Podman Desktop → **Settings → Resources**.
+On a Mac, biolaunch sets the engine's memory when it starts the Podman machine (see
+[Installing Podman](install-podman.md#give-the-engine-enough-memory-and-disk)). Set the
+disk size in Podman Desktop → **Settings → Resources**.
 The disk size can only be changed when the machine is created, so choose it then (or
 recreate the machine). On Windows, the Podman machine runs in WSL and shares WSL's
 memory and disk limits, which by default are half your computer's memory and a 1 TB

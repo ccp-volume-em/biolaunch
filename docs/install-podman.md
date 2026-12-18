@@ -139,11 +139,24 @@ On **Windows and macOS** the Podman machine is a virtual machine with its **own
 memory and disk limits**, separate from your computer's. The defaults (often 2–4 GB
 of memory) are too small for volume EM.
 
-In Podman Desktop go to **Settings → Resources**, and edit the Podman machine:
+**On a Mac, biolaunch sets the memory for you** each time it creates or starts the
+Podman machine: all of your computer's memory except 4 GB on a computer with 16 GB or
+less, or except 6 GB on a bigger one. For example, 12 GB on a 16 GB laptop and 26 GB on
+a 32 GB one. It can only change the size while the machine is stopped, so a machine
+that is already running keeps its size until biolaunch next starts it. To choose the
+size yourself, set `podman_machine_memory: off` in your [settings](usage.md#settings).
+
+Don't give the machine all of your computer's memory. A big job would then leave
+nothing for your operating system: the computer starts swapping and stalls, and the
+browser showing the tool freezes with it, instead of the tool stopping with a clear
+out-of-memory message.
+
+To set the rest, or the memory on Windows, go to **Settings → Resources** in Podman
+Desktop and edit the Podman machine:
 
 | Setting | Suggested | Why |
 | --- | --- | --- |
-| Memory | At least 16 GB, or about ¾ of your computer's memory | napari with deep-learning plugins needs 16 GB; big volumes need more |
+| Memory | All but 4 GB (16 GB computers) or all but 6 GB (bigger) | Big volumes need memory, but your operating system needs some too. napari with deep-learning plugins asks for 16 GB, so it needs a 24 GB computer or more |
 | CPUs | All but one or two | Leaves your computer responsive |
 | Disk size | 100 GB or more | The standard tools together take 30–50 GB of images |
 
