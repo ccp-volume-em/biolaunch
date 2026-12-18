@@ -38,3 +38,50 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install ".[docs]"
       - run: mkdocs gh-deploy --force
+
+  # A reminder, never a failure: if a pull request changes what people see or type
+  # but no documentation, say so once in a comment. Many changes need no docs;
+  # tests/test_docs_in_sync.py fails for the ones that always do (a new command,
+  # option or tool).
+  reminder:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Did what people see change, without the docs?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          visible=$(echo "$changed" | grep -E '^src/biolaunch/(gui/|cli\.py|catalog\.(py|yaml)|doctor\.py|troubleshoot\.py)' || true)
+          docs=$(echo "$changed" | grep -E '^(docs/|README\.md)' || true)
+          if [ -z "$visible" ] || [ -n "$docs" ]; then
+            echo "Nothing to remind about." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          marker="<!-- docs-reminder -->"
+          {
+            echo "$marker"
+            echo "**Do the docs need updating?** This pull request changes what people see or type, but nothing in \`docs/\` or the README:"
+            echo
+            echo "$visible" | sed 's/^/- `/; s/$/`/'
+            echo
+            echo "If the change affects how biolaunch is used, update the matching page in \`docs/\`. If it doesn't, ignore this comment."
+            if echo "$visible" | grep -q '^src/biolaunch/gui/'; then
+              echo
+              echo "Screenshots don't need doing by hand: after this is merged, the *Screenshots* workflow remakes them and opens a pull request if any changed. To see them now, run \`python .github/tools/make_screenshots.py\`."
+            fi
+          } > reminder.md
+          echo "::warning::Changes what people see, but no docs: see the pull request comment."
+          cat reminder.md >> "$GITHUB_STEP_SUMMARY"
+          # One comment per pull request; pull requests from forks can't comment.
+          if ! gh pr view "$PR" --json comments --jq '.comments[].body' | grep -qF "$marker"; then
+            gh pr comment "$PR" --body-file reminder.md || true
+          fi

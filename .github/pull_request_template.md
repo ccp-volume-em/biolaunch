@@ -30,7 +30,8 @@ Write "None" if none. See guidance/ai-use.md. -->
 ## Checklist
 
 - [ ] No data, images, results, secrets or personal data added
-- [ ] Docstrings, docs and `README.md` updated where needed
+- [ ] Docstrings, docs and `README.md` updated where needed (screenshots refresh
+      themselves after merging: see CONTRIBUTING.md)
 - [ ] `CHANGELOG.md` entry under `[Unreleased]` (unless nothing user-facing changed)
 - [ ] I understand every line of this change and can explain it to a reviewer
 - [ ] Reviewing alone? I read the whole diff after a break and worked through

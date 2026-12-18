@@ -204,6 +204,18 @@ PR is still open, or that has work not in `main`, without asking its owner.
   the reference built from docstrings live in `docs/`. Preview with
   `mkdocs serve`, then open <http://127.0.0.1:8000>. Pull requests check that
   it builds.
+- **Keep it up to date in the same pull request.** If you change what people see or
+  type, update the page that describes it. A test fails if a command, option or
+  catalogue tool isn't described anywhere in `docs/`, and pull requests that change
+  the app without touching the docs get a reminder comment (ignore it if no docs
+  are needed).
+- **Screenshots** in `docs/images/` are made by a script, never by hand:
+  `python .github/tools/make_screenshots.py`. It shows a made-up user "ana" with
+  made-up folders, so no real data or paths appear. You don't have to run it: after
+  each merge, the *Screenshots* workflow remakes them and, if any changed, opens an
+  issue with a link: click it to open the pull request, look at the pictures, and
+  merge. To add a picture, add it to `SHOTS` in that
+  script.
 - **Without one:** the README is the user documentation. To add a site
   later, ask your AI assistant to run the `add-part` skill.
 

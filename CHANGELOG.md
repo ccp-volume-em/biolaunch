@@ -28,7 +28,6 @@ Development (tests, CI and developer docs).
   virtual machine (Podman Desktop, Docker Desktop) or the memory limit you set is
   smaller than the tool needs, biolaunch says so before launching and explains how to
   give it more. Before, Fiji could start with about 1.3 GB without saying why.
-
 - **napari + CLEM-Reg + Empanada** now recommends the Rosalind Franklin Institute's
   newest build (its `testing` image of 27 November 2026), with CLEM-Reg version 2, a
   newer Empanada, the aiod-napari plugin and Python 3.11. The 2025 build (napari
@@ -48,6 +47,18 @@ Development (tests, CI and developer docs).
   doesn't exist yet. Opened from the Finder or the Start menu, the launch window
   offers `biolaunch-work` in your home folder, and now creates it, as the command line
   already did ([#34](https://github.com/ccp-volume-em/biolaunch/pull/34)).
+
+### Development
+
+- The documentation's screenshots are made by a script
+  (`.github/tools/make_screenshots.py`), showing a made-up user and folders, instead
+  of by hand. After each change to the app, a workflow remakes them and, if any
+  changed, opens an issue with a one-click link to the pull request. They now show
+  the current app, including the Version choice and IMOD etomo.
+- Tests fail when a command, option or catalogue tool isn't described in the docs, and
+  pull requests that change the app without the docs get a reminder comment. Missing
+  options (`--ssl-cert`, `--ssl-key`, `history --tool`/`--limit`,
+  `biocontainers --name` and others) are now documented.
 
 ## [0.3.0] - 2026-12-17
 
