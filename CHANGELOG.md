@@ -20,7 +20,8 @@ Development (tests, CI and developer docs).
   (see the administrator guide) ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 - **Guide for laptops with little disk space or memory** (Tips and tricks): what the
   disk space is for, why the suggested 100 GB engine disk is a ceiling rather than
-  space taken up front, and suggested settings for a 16 GB laptop.
+  space taken up front, and suggested settings for a 16 GB laptop
+  ([#42](https://github.com/ccp-volume-em/biolaunch/pull/42)).
 
 ### Changed
 
