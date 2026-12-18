@@ -939,6 +939,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#laptops-with-little-disk-space-or-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Laptops with little disk space or memory
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Laptops with little disk space or memory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-disk-space-is-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the disk space is for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#suggested-settings-for-a-16-gb-laptop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggested settings for a 16 GB laptop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-to-expect-with-16-gb-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to expect with 16 GB of memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#working-habits-that-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working habits that help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#handy-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1970,6 +2031,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#laptops-with-little-disk-space-or-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Laptops with little disk space or memory
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Laptops with little disk space or memory">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-the-disk-space-is-for" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the disk space is for
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#suggested-settings-for-a-16-gb-laptop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggested settings for a 16 GB laptop
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-to-expect-with-16-gb-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What to expect with 16 GB of memory
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#working-habits-that-help" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working habits that help
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#handy-commands" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2202,6 +2324,119 @@ that's fine. For large 3D renderings, use a Linux workstation's own screen.</p>
   a clean-up. See <em>The disk is full</em> in <a href="../troubleshooting/">Troubleshooting</a>.</li>
 <li>On a <strong>cluster</strong>, point the Apptainer cache at scratch space
   (<code>apptainer_cachedir</code> in your <a href="../usage/#settings">settings</a>), not your home folder.</li>
+</ul>
+<h2 id="laptops-with-little-disk-space-or-memory">Laptops with little disk space or memory<a class="headerlink" href="#laptops-with-little-disk-space-or-memory" title="Permanent link">&para;</a></h2>
+<p>biolaunch runs on a laptop with 16 GB of memory and well under 100 GB of free disk.
+The app itself is small (a 30–70 MB download). The bigger figures elsewhere in these
+docs are for the <strong>tools</strong>, and you only need room for the tools you actually use.</p>
+<h3 id="what-the-disk-space-is-for">What the disk space is for<a class="headerlink" href="#what-the-disk-space-is-for" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where it lives</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The biolaunch app</td>
+<td>Your computer</td>
+<td>Under 100 MB</td>
+</tr>
+<tr>
+<td>Tool images</td>
+<td>Inside the engine's virtual disk (Windows, macOS); your home folder (Linux)</td>
+<td>4–6 GB each for napari; the standard tools together take 30–50 GB</td>
+</tr>
+<tr>
+<td>Your data and results</td>
+<td>The folders you choose, written straight to them</td>
+<td>Depends on your data</td>
+</tr>
+<tr>
+<td>Tool settings and downloaded model weights</td>
+<td>biolaunch's data folder (see <strong>Storage</strong>)</td>
+<td>Usually under a few GB</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>100 GB disk size</strong> suggested in
+<a href="../install-podman/#give-the-engine-enough-memory-and-disk">Installing Podman</a> is the
+most the engine's <strong>virtual disk</strong> may grow to, so that every standard tool fits. It
+is not taken from your disk when you create the Podman machine, and biolaunch doesn't
+need it free to open. The virtual disk starts small and grows as you download tools.</p>
+<p>Two things to know:</p>
+<ul>
+<li><strong>Results don't go into the virtual disk.</strong> What a tool saves to <code>/work</code> is written
+  directly to the folder you chose, so that folder's disk needs room for results. An
+  external drive works well for data and results. On a Mac with Podman, an external
+  drive (<code>/Volumes/…</code>) may not be shared with the Podman machine by default: biolaunch
+  warns you when a folder isn't shared (see <em>My data folder is empty</em> in
+  <a href="../troubleshooting/">Troubleshooting</a>).</li>
+<li><strong>The virtual disk doesn't give space back</strong> when you remove tools (see <em>The disk is
+  full</em> in <a href="../troubleshooting/">Troubleshooting</a>). So set its size to what you can
+  spare, rather than letting it grow to fill your computer.</li>
+</ul>
+<h3 id="suggested-settings-for-a-16-gb-laptop">Suggested settings for a 16 GB laptop<a class="headerlink" href="#suggested-settings-for-a-16-gb-laptop" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Suggested</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Engine disk size (Windows, macOS)</td>
+<td>About 10 GB per tool you plan to use, plus 10 GB. For example, 30 GB for napari and Fiji</td>
+<td>Room for the tools, a version update and the display image</td>
+</tr>
+<tr>
+<td>Free space left on your computer</td>
+<td>At least 10 GB, plus room for results</td>
+<td>Your operating system needs free space to run well; biolaunch's <strong>Storage</strong> tab warns below 10 GB (<code>min_free_gb</code>)</td>
+</tr>
+<tr>
+<td>Engine memory</td>
+<td>10–12 GB</td>
+<td>Leaves 4–6 GB for your operating system and browser</td>
+</tr>
+<tr>
+<td>Engine CPUs</td>
+<td>All but one or two</td>
+<td>Keeps your computer responsive</td>
+</tr>
+</tbody>
+</table>
+<p>On a Mac, set the memory and disk size in Podman Desktop → <strong>Settings → Resources</strong>.
+The disk size can only be changed when the machine is created, so choose it then (or
+recreate the machine). On Windows, the Podman machine runs in WSL and shares WSL's
+memory and disk limits, which by default are half your computer's memory and a 1 TB
+virtual disk that grows as needed.</p>
+<h3 id="what-to-expect-with-16-gb-of-memory">What to expect with 16 GB of memory<a class="headerlink" href="#what-to-expect-with-16-gb-of-memory" title="Permanent link">&para;</a></h3>
+<p>napari + CLEM-Reg + Empanada, muvis-align and Volume Segmantics ask for at least
+16 GB. On a 16 GB laptop the engine can't be given all of it, so biolaunch warns you
+before launching. You can still launch: browsing, annotating, small volumes and
+cropped regions usually work. Fiji + MoBIE asks for 8 GB, and IMOD, MIB and ilastik
+for less, so they fit comfortably.</p>
+<p>For deep learning (Empanada segmentation, Volume Segmantics training) and big
+volumes, use a workstation or the cluster. Volume Segmantics also needs an NVIDIA
+GPU, which laptops rarely have.</p>
+<h3 id="working-habits-that-help">Working habits that help<a class="headerlink" href="#working-habits-that-help" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Download only the tools you need.</strong> Each tool, and each extra version of a tool,
+  can add several GB. Remove the ones you no longer use in <strong>Storage</strong>.</li>
+<li><strong>Run one tool at a time</strong>, and <strong>Stop</strong> it when you finish, so its memory is freed.
+  Close other big programs, especially browsers with many tabs.</li>
+<li><strong>Let biolaunch stop the engine when you quit</strong> (the default,
+  <code>engine_stop_on_exit: if-started</code>), so the Podman machine gives its memory back.</li>
+<li><strong>Open less of the volume.</strong> Use OME-Zarr, so tools read only the part on screen.
+  Open a crop or a downsampled copy, or use a tool's virtual-stack mode (for example
+  MIB's) rather than loading the whole dataset into memory.</li>
+<li><strong>Keep large data on an external drive</strong> or institute storage, and save results
+  there too, rather than filling your laptop's disk.</li>
 </ul>
 <h2 id="handy-commands">Handy commands<a class="headerlink" href="#handy-commands" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>biolaunch<span class="w"> </span>doctor<span class="w"> </span>napari-clemreg-empanada<span class="w">   </span><span class="c1"># which display modes work here, for this tool</span>
