@@ -165,6 +165,80 @@ that's fine. For large 3D renderings, use a Linux workstation's own screen.
 - On a **cluster**, point the Apptainer cache at scratch space
   (`apptainer_cachedir` in your [settings](usage.md#settings)), not your home folder.
 
+## Laptops with little disk space or memory
+
+biolaunch runs on a laptop with 16 GB of memory and well under 100 GB of free disk.
+The app itself is small (a 30–70 MB download). The bigger figures elsewhere in these
+docs are for the **tools**, and you only need room for the tools you actually use.
+
+### What the disk space is for
+
+| What | Where it lives | Size |
+| --- | --- | --- |
+| The biolaunch app | Your computer | Under 100 MB |
+| Tool images | Inside the engine's virtual disk (Windows, macOS); your home folder (Linux) | 4–6 GB each for napari; the standard tools together take 30–50 GB |
+| Your data and results | The folders you choose, written straight to them | Depends on your data |
+| Tool settings and downloaded model weights | biolaunch's data folder (see **Storage**) | Usually under a few GB |
+
+The **100 GB disk size** suggested in
+[Installing Podman](install-podman.md#give-the-engine-enough-memory-and-disk) is the
+most the engine's **virtual disk** may grow to, so that every standard tool fits. It
+is not taken from your disk when you create the Podman machine, and biolaunch doesn't
+need it free to open. The virtual disk starts small and grows as you download tools.
+
+Two things to know:
+
+- **Results don't go into the virtual disk.** What a tool saves to `/work` is written
+  directly to the folder you chose, so that folder's disk needs room for results. An
+  external drive works well for data and results. On a Mac with Podman, an external
+  drive (`/Volumes/…`) may not be shared with the Podman machine by default: biolaunch
+  warns you when a folder isn't shared (see *My data folder is empty* in
+  [Troubleshooting](troubleshooting.md)).
+- **The virtual disk doesn't give space back** when you remove tools (see *The disk is
+  full* in [Troubleshooting](troubleshooting.md)). So set its size to what you can
+  spare, rather than letting it grow to fill your computer.
+
+### Suggested settings for a 16 GB laptop
+
+| Setting | Suggested | Why |
+| --- | --- | --- |
+| Engine disk size (Windows, macOS) | About 10 GB per tool you plan to use, plus 10 GB. For example, 30 GB for napari and Fiji | Room for the tools, a version update and the display image |
+| Free space left on your computer | At least 10 GB, plus room for results | Your operating system needs free space to run well; biolaunch's **Storage** tab warns below 10 GB (`min_free_gb`) |
+| Engine memory | 10–12 GB | Leaves 4–6 GB for your operating system and browser |
+| Engine CPUs | All but one or two | Keeps your computer responsive |
+
+On a Mac, set the memory and disk size in Podman Desktop → **Settings → Resources**.
+The disk size can only be changed when the machine is created, so choose it then (or
+recreate the machine). On Windows, the Podman machine runs in WSL and shares WSL's
+memory and disk limits, which by default are half your computer's memory and a 1 TB
+virtual disk that grows as needed.
+
+### What to expect with 16 GB of memory
+
+napari + CLEM-Reg + Empanada, muvis-align and Volume Segmantics ask for at least
+16 GB. On a 16 GB laptop the engine can't be given all of it, so biolaunch warns you
+before launching. You can still launch: browsing, annotating, small volumes and
+cropped regions usually work. Fiji + MoBIE asks for 8 GB, and IMOD, MIB and ilastik
+for less, so they fit comfortably.
+
+For deep learning (Empanada segmentation, Volume Segmantics training) and big
+volumes, use a workstation or the cluster. Volume Segmantics also needs an NVIDIA
+GPU, which laptops rarely have.
+
+### Working habits that help
+
+- **Download only the tools you need.** Each tool, and each extra version of a tool,
+  can add several GB. Remove the ones you no longer use in **Storage**.
+- **Run one tool at a time**, and **Stop** it when you finish, so its memory is freed.
+  Close other big programs, especially browsers with many tabs.
+- **Let biolaunch stop the engine when you quit** (the default,
+  `engine_stop_on_exit: if-started`), so the Podman machine gives its memory back.
+- **Open less of the volume.** Use OME-Zarr, so tools read only the part on screen.
+  Open a crop or a downsampled copy, or use a tool's virtual-stack mode (for example
+  MIB's) rather than loading the whole dataset into memory.
+- **Keep large data on an external drive** or institute storage, and save results
+  there too, rather than filling your laptop's disk.
+
 ## Handy commands
 
 ```bash

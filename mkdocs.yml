@@ -29,6 +29,7 @@ nav:
       - Microscopy Image Browser: tools/mib.md
       - Volume Segmantics: tools/volume-segmantics.md
       - ilastik: tools/ilastik.md
+      - muvis-align: tools/muvis-align.md
   - Tutorials:
       - tutorials/index.md
       - Make your own image with plugins: tutorials/custom-images.md

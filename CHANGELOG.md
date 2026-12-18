@@ -33,6 +33,10 @@ before this release.
   (OME-Zarr), built on multiview-stitcher. Its image's own Xpra isn't used: biolaunch
   shows napari with its usual display, password and display choices
   ([#40](https://github.com/ccp-volume-em/biolaunch/pull/40)).
+- **Guide for laptops with little disk space or memory** (Tips and tricks): what the
+  disk space is for, why the suggested 100 GB engine disk is a ceiling rather than
+  space taken up front, and suggested settings for a 16 GB laptop
+  ([#42](https://github.com/ccp-volume-em/biolaunch/pull/42)).
 
 ### Changed
 

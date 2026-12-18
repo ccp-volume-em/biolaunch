@@ -255,3 +255,15 @@ def test_warns_when_the_memory_limit_is_smaller_than_the_tool_needs(limit, warne
 
 def test_fiji_needs_8_gb():
     assert load_catalog()["fiji-mobie"].min_memory_gb == 8
+
+
+def test_muvis_align_runs_napari_on_biolaunchs_display_not_its_own_xpra(tmp_path):
+    # The image's default command starts its own Xpra on 0.0.0.0:9876 with no
+    # password. biolaunch must start the plugin instead, and never publish that port.
+    tool = load_catalog()["muvis-align"]
+    _, text, _, _ = make(LAPTOP_LINUX, "x11", tmp_path, tool=tool)
+    app = _app_run(text)
+    assert app.endswith("napari.run()'")
+    assert "add_plugin_dock_widget" in app
+    assert "xpra" not in app.split("muvis-align-xpra:", 1)[1]
+    assert "9876" not in text

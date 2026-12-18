@@ -250,3 +250,23 @@ def test_the_default_results_folder_is_made_so_the_first_launch_works(qapp, tmp_
     assert (home / "biolaunch-work").is_dir()
     assert [b.host for b in d.binds() if b.role == "work"] == [str(home / "biolaunch-work")]
     assert d.launch_btn.isEnabled()
+
+
+@pytest.mark.parametrize("size", [16, 288, 1024])
+def test_app_icon_is_the_cube_logo(qapp, size):
+    # Points in the logo's 288 × 288 design, away from the blobs and edges: the
+    # peach top, the lighter left face and the darker right face, and a corner
+    # outside the cube that stays see-through.
+    from biolaunch.gui.common import app_icon
+
+    img = app_icon(size).pixmap(size, size).toImage()
+    assert (img.width(), img.height()) == (size, size)
+
+    def colour(x, y):
+        return img.pixelColor(round(x * size / 288), round(y * size / 288))
+
+    assert colour(4, 4).alpha() == 0
+    if size >= 288:
+        assert colour(144, 112).name() == "#fcc6a3"
+        assert colour(40, 150).name() == "#f9b785"
+        assert colour(250, 190).name() == "#b5835d"
