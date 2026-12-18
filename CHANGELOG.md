@@ -21,6 +21,13 @@ Development (tests, CI and developer docs).
 
 ### Changed
 
+- **Fiji and other Java tools can use more memory.** They may now use three quarters of
+  the container's memory, not Java's default of a quarter. Fiji + MoBIE now asks for at
+  least 8 GB.
+- **A warning when a tool will get too little memory.** If the container engine's
+  virtual machine (Podman Desktop, Docker Desktop) or the memory limit you set is
+  smaller than the tool needs, biolaunch says so before launching and explains how to
+  give it more. Before, Fiji could start with about 1.3 GB without saying why.
 - **napari + CLEM-Reg + Empanada** now recommends the Rosalind Franklin Institute's
   newest build (its `testing` image of 27 November 2026), with CLEM-Reg version 2, a
   newer Empanada, the aiod-napari plugin and Python 3.11. The 2025 build (napari
@@ -29,13 +36,25 @@ Development (tests, CI and developer docs).
   relaunch from its launch record. The first launch of `testing` downloads about
   5.6 GB ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 
+### Fixed
+
+- **The launch window's folder list no longer shrinks to less than one row** when a
+  long message (such as the warning about Intel-only tools on Apple Silicon Macs)
+  needs the space, as happened with macOS's larger font. The list always has room for
+  four folders, and if the whole window doesn't fit on the screen, its contents
+  scroll instead of being squeezed ([#34](https://github.com/ccp-volume-em/biolaunch/pull/34)).
+- **The first launch from the app is no longer blocked** by a results folder that
+  doesn't exist yet. Opened from the Finder or the Start menu, the launch window
+  offers `biolaunch-work` in your home folder, and now creates it, as the command line
+  already did ([#34](https://github.com/ccp-volume-em/biolaunch/pull/34)).
+
 ### Development
 
 - The documentation's screenshots are made by a script
   (`.github/tools/make_screenshots.py`), showing a made-up user and folders, instead
   of by hand. After each change to the app, a workflow remakes them and, if any
-  changed, opens an issue with a one-click link to the pull request. They now show the current app, including the Version choice
-  and IMOD etomo.
+  changed, opens an issue with a one-click link to the pull request. They now show
+  the current app, including the Version choice and IMOD etomo.
 - Tests fail when a command, option or catalogue tool isn't described in the docs, and
   pull requests that change the app without the docs get a reminder comment. Missing
   options (`--ssl-cert`, `--ssl-key`, `history --tool`/`--limit`,

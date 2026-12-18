@@ -436,6 +436,13 @@ class MainWindow(QMainWindow):
             ):
                 prep.discard()
                 return
+        short = [w for w in prep.plan.warnings if " of memory; it needs " in w]
+        if short and (
+            QMessageBox.question(self, "Not enough memory", short[0] + "\n\nLaunch anyway?")
+            != QMessageBox.Yes
+        ):
+            prep.discard()
+            return
         prep.discard()  # the background supervisor builds its own plan from the same config
         cfg = prep.cfg
         cfgdir = paths.state_dir() / "pending"
