@@ -1649,6 +1649,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#java-tools-heap-size-and-fijis-minimum-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Java tools' heap size, and Fiji's minimum memory
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2099,6 +2110,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#java-tools-heap-size-and-fijis-minimum-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Java tools' heap size, and Fiji's minimum memory
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2446,6 +2468,25 @@ their own words, and record who decided.</em></p>
   pulling a pinned version (still on the ROADMAP; this doesn't rule it out).</li>
 <li><strong>Effect on results:</strong> none. The display only shows the tool's windows. An image
   built before this change is rebuilt once, the next time a tool is opened.</li>
+</ul>
+<h3 id="java-tools-heap-size-and-fijis-minimum-memory">Java tools' heap size, and Fiji's minimum memory<a class="headerlink" href="#java-tools-heap-size-and-fijis-minimum-memory" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Decision:</strong> Java tools (<code>gui: java</code>) start with <code>-XX:MaxRAMPercentage=75</code> in
+  <code>JAVA_TOOL_OPTIONS</code>, and Fiji + MoBIE lists <code>min_memory_gb: 8</code>. Before launching,
+  biolaunch warns (and the desktop app asks) when the engine's virtual machine or the
+  memory limit is smaller than the tool's <code>min_memory_gb</code>. Claude chose 75% and 8 GB;
+  to be confirmed.</li>
+<li><strong>Why:</strong> Fiji reported <em>"Global cache set to 676 Mb, out of 1353 Mb available"</em>: it
+  could use about 1.35 GB. Java started without <code>-Xmx</code> takes a quarter of the
+  container's memory, and nothing told the user that the engine's virtual machine was
+  small (Podman's machine starts with 2 GB). 75% matches what Fiji's own launcher
+  picks. 8 GB is a guess at a usable floor for MoBIE with remote OME-Zarr data.</li>
+<li><strong>Alternatives considered:</strong> a fixed <code>-Xmx</code> per tool (wrong on every computer but
+  one); a higher percentage such as 90% (leaves too little for Java's own overheads,
+  so the container can be killed for running out of memory); only documenting it (the
+  setting is easy to miss).</li>
+<li><strong>Effect on results:</strong> none on numbers. Tools that ran out of memory before may now
+  finish.</li>
 </ul>
 
 

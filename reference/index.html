@@ -1824,6 +1824,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.memory_warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        memory_warnings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#biolaunch.planner.Planner.platform_key" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2820,6 +2831,17 @@
     <span class="md-ellipsis">
       
         java_env
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.planner.Planner.memory_warnings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        memory_warnings
       
     </span>
   </a>
@@ -4338,6 +4360,31 @@ every engine. A site-wide pre-built add-on folder is used if present.</p>
 <p>Java takes its home folder from the user database (<code>/root</code> or none), not
 from <code>$HOME</code>, so on the read-only root it can't save settings and some
 tools (IMOD's etomo) stop at start-up.</p>
+<p>Java started without <code>-Xmx</code> may use only a quarter of the container's
+memory, so a Fiji given 32 GB would get 8 GB. <code>MaxRAMPercentage</code> raises
+that to three quarters, the share Fiji's own launcher picks. A launcher
+that passes <code>-Xmx</code> still wins: the command line overrides this variable.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.planner.Planner.memory_warnings" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">memory_warnings</span><span class="p">()</span></code>
+
+<a href="#biolaunch.planner.Planner.memory_warnings" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Warn when the tool will get less memory than the catalogue says it needs.</p>
+<p>The limit is the smallest of the container engine's virtual machine (Docker
+Desktop, the Podman machine) and the memory limit set for this launch.
+Without either, the tool can use all of the computer's memory.</p>
 
 
     </div>
