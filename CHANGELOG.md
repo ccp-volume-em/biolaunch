@@ -9,6 +9,17 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5): the version choice and the new napari build's catalogue entries, the launch
+window fixes, the screenshot script and its workflow, the docs check, and the Fiji
+memory fix. For the memory fix, it found why Fiji started with about 1.3 GB (Java's
+default share of a small container engine), and wrote the fix, the memory warning and
+their tests, from expected values worked out by hand. The maintainer reviewed every
+change through pull requests. The memory fix was not tried with the real Fiji image
+before this release.
+
 ### Added
 
 - **Choose a tool's version.** Tools can offer several versions: pick one under
@@ -18,6 +29,10 @@ Development (tests, CI and developer docs).
   build. Every version is pinned to an exact build, and relaunching from a launch
   record uses the version it ran. Site and personal catalogues can list versions too
   (see the administrator guide) ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
+- **muvis-align**, a new tool for stitching and registering large EM and LM datasets
+  (OME-Zarr), built on multiview-stitcher. Its image's own Xpra isn't used: biolaunch
+  shows napari with its usual display, password and display choices
+  ([#40](https://github.com/ccp-volume-em/biolaunch/pull/40)).
 - **Guide for laptops with little disk space or memory** (Tips and tricks): what the
   disk space is for, why the suggested 100 GB engine disk is a ceiling rather than
   space taken up front, and suggested settings for a 16 GB laptop
@@ -25,13 +40,16 @@ Development (tests, CI and developer docs).
 
 ### Changed
 
+- **A new app icon**: a cube of volume EM data with organelles
+  ([#39](https://github.com/ccp-volume-em/biolaunch/pull/39)).
 - **Fiji and other Java tools can use more memory.** They may now use three quarters of
   the container's memory, not Java's default of a quarter. Fiji + MoBIE now asks for at
-  least 8 GB.
+  least 8 GB ([#35](https://github.com/ccp-volume-em/biolaunch/pull/35)).
 - **A warning when a tool will get too little memory.** If the container engine's
   virtual machine (Podman Desktop, Docker Desktop) or the memory limit you set is
   smaller than the tool needs, biolaunch says so before launching and explains how to
-  give it more. Before, Fiji could start with about 1.3 GB without saying why.
+  give it more. Before, Fiji could start with about 1.3 GB without saying why
+  ([#35](https://github.com/ccp-volume-em/biolaunch/pull/35)).
 - **napari + CLEM-Reg + Empanada** now recommends the Rosalind Franklin Institute's
   newest build (its `testing` image of 27 November 2026), with CLEM-Reg version 2, a
   newer Empanada, the aiod-napari plugin and Python 3.11. The 2025 build (napari
@@ -58,11 +76,15 @@ Development (tests, CI and developer docs).
   (`.github/tools/make_screenshots.py`), showing a made-up user and folders, instead
   of by hand. After each change to the app, a workflow remakes them and, if any
   changed, opens an issue with a one-click link to the pull request. They now show
-  the current app, including the Version choice and IMOD etomo.
+  the current app, including the Version choice and IMOD etomo
+  ([#33](https://github.com/ccp-volume-em/biolaunch/pull/33)).
 - Tests fail when a command, option or catalogue tool isn't described in the docs, and
   pull requests that change the app without the docs get a reminder comment. Missing
   options (`--ssl-cert`, `--ssl-key`, `history --tool`/`--limit`,
-  `biocontainers --name` and others) are now documented.
+  `biocontainers --name` and others) are now documented
+  ([#33](https://github.com/ccp-volume-em/biolaunch/pull/33)).
+- The README links to the documentation site at the top
+  ([#38](https://github.com/ccp-volume-em/biolaunch/pull/38)).
 
 ## [0.3.0] - 2026-12-17
 
@@ -290,7 +312,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ccp-volume-em/biolaunch/releases/tag/v0.1.0
