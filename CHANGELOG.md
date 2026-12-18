@@ -29,6 +29,18 @@ Development (tests, CI and developer docs).
   relaunch from its launch record. The first launch of `testing` downloads about
   5.6 GB ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
 
+### Fixed
+
+- **The launch window's folder list no longer shrinks to less than one row** when a
+  long message (such as the warning about Intel-only tools on Apple Silicon Macs)
+  needs the space, as happened with macOS's larger font. The list always has room for
+  four folders, and if the whole window doesn't fit on the screen, its contents
+  scroll instead of being squeezed ([#34](https://github.com/ccp-volume-em/biolaunch/pull/34)).
+- **The first launch from the app is no longer blocked** by a results folder that
+  doesn't exist yet. Opened from the Finder or the Start menu, the launch window
+  offers `biolaunch-work` in your home folder, and now creates it, as the command line
+  already did ([#34](https://github.com/ccp-volume-em/biolaunch/pull/34)).
+
 ## [0.3.0] - 2026-12-17
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude

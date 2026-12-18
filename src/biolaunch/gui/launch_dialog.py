@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -22,9 +23,11 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPlainTextEdit,
     QPushButton,
+    QScrollArea,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
+    QWidget,
 )
 
 from .. import arch, records
@@ -37,6 +40,8 @@ from ..planner import default_work_folder
 from ..prepare import LaunchBlocked, prepare
 from ..records import LaunchConfig
 from .common import STATUS_ICONS, coloured, error_box, heading
+
+FOLDER_ROWS_SHOWN = 4  # the folder table always has room for at least this many
 
 MODE_NAMES = {
     "x11": "Windows on this screen",
@@ -80,7 +85,11 @@ class LaunchDialog(QDialog):
         self.confirmed = False
         self.tool = self._initial_tool()
 
-        lay = QVBoxLayout(self)
+        # Everything but the buttons scrolls, so a short screen (or a long warning)
+        # never squeezes the window's contents on top of each other.
+        self.body = QWidget()
+        lay = QVBoxLayout(self.body)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.addWidget(heading(tool.title))
         self.sub = QLabel()
         self.sub.setTextFormat(Qt.RichText)
@@ -157,6 +166,13 @@ class LaunchDialog(QDialog):
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.verticalHeader().setVisible(False)
         self.table.itemChanged.connect(lambda *_: self._schedule_check())
+        # Room for a few folders at any font size. Without a minimum, a long message
+        # above (e.g. the processor warning) squeezes the table to less than a row.
+        self.table.setMinimumHeight(
+            hh.sizeHint().height()
+            + FOLDER_ROWS_SHOWN * self.table.verticalHeader().defaultSectionSize()
+            + 2 * self.table.frameWidth()
+        )
         fl.addWidget(self.table)
         row = QHBoxLayout()
         add = QPushButton("Add data folder…")
@@ -233,7 +249,13 @@ class LaunchDialog(QDialog):
         self.fav_btn.clicked.connect(self.save_favourite)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
-        lay.addWidget(bb)
+        self.scroll = QScrollArea()
+        self.scroll.setWidgetResizable(True)
+        self.scroll.setFrameShape(QScrollArea.NoFrame)
+        self.scroll.setWidget(self.body)
+        outer = QVBoxLayout(self)
+        outer.addWidget(self.scroll, 1)
+        outer.addWidget(bb)
 
         self._timer = QTimer(self, singleShot=True, interval=300)
         self._timer.timeout.connect(self.check)
@@ -245,6 +267,24 @@ class LaunchDialog(QDialog):
         self._show_tool()
         self._sync_exact()
         self._refresh_arch()
+        self._fit_to_screen()
+
+    def _fit_to_screen(self) -> None:
+        """Open big enough for everything in the window, but no bigger than the screen."""
+        body = self.body.sizeHint()
+        bar = self.scroll.verticalScrollBar().sizeHint().width()
+        m = self.layout().contentsMargins()
+        size = QSize(
+            body.width() + bar + m.left() + m.right(),
+            body.height()
+            + self.layout().spacing()
+            + self.layout().itemAt(1).sizeHint().height()
+            + m.top()
+            + m.bottom(),
+        ).expandedTo(QSize(900, 720))
+        if screen := self.screen():
+            size = size.boundedTo(screen.availableGeometry().size())
+        self.resize(size)
 
     # ------------------------------------------------------------------
     def _initial_tool(self) -> Tool:
@@ -291,7 +331,13 @@ class LaunchDialog(QDialog):
         self.gpu.setCurrentIndex(max(0, self.gpu.findData(cfg.gpu)))
         binds = [b for b in cfg.binds if Path(b.host).exists() or b.role != "work"]
         if not any(b.role == "work" for b in binds):
-            binds.insert(0, Bind(str(default_work_folder()), WORK_TARGET, "rw", role="work"))
+            work = default_work_folder()
+            # Made when offered, as on the command line: otherwise opening the app from
+            # the Finder or Start menu (home folder → ~/biolaunch-work) blocks the
+            # first launch with "this folder doesn't exist".
+            with contextlib.suppress(OSError):
+                work.mkdir(parents=True, exist_ok=True)
+            binds.insert(0, Bind(str(work), WORK_TARGET, "rw", role="work"))
         self.table.setRowCount(0)
         for b in sorted(binds, key=lambda b: b.role != "work"):
             self._add_row(b)
