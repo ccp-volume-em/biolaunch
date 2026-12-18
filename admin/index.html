@@ -1911,7 +1911,7 @@ sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> <
   <strong>Admin</strong> tab.</li>
 </ul>
 <h2 id="administrator-mode">Administrator mode<a class="headerlink" href="#administrator-mode" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>biolaunch<span class="w"> </span>admin<span class="w"> </span>list<span class="w">             </span><span class="c1"># every user's sessions: user, tool, engine, memory</span>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>biolaunch<span class="w"> </span>admin<span class="w"> </span>list<span class="w"> </span><span class="o">[</span>--json<span class="o">]</span><span class="w">    </span><span class="c1"># every user's sessions: user, tool, engine, memory</span>
 sudo<span class="w"> </span>biolaunch<span class="w"> </span>admin<span class="w"> </span>stop<span class="w"> </span>SESSION<span class="w">     </span><span class="c1"># graceful (10 s to save), by id</span>
 sudo<span class="w"> </span>biolaunch<span class="w"> </span>admin<span class="w"> </span>stop<span class="w"> </span>alice<span class="w">       </span><span class="c1"># all of one user's sessions</span>
 sudo<span class="w"> </span>biolaunch<span class="w"> </span>admin<span class="w"> </span><span class="nb">kill</span><span class="w"> </span>all<span class="w">         </span><span class="c1"># immediately, everyone's (e.g. before maintenance)</span>

@@ -2066,28 +2066,36 @@ BioContainers.</p>
 <div class="highlight"><pre><span></span><code>biolaunch<span class="w">                       </span><span class="c1"># the desktop app</span>
 biolaunch<span class="w"> </span>list<span class="w">                  </span><span class="c1"># tools (★ = in your favourites), and their versions</span>
 biolaunch<span class="w"> </span>doctor<span class="w"> </span><span class="o">[</span>TOOL<span class="o">]</span><span class="w">         </span><span class="c1"># checks; with TOOL, which display modes work here</span>
+<span class="w">    </span>--offline<span class="w">                   </span><span class="c1"># skip the network check;  --json for scripts</span>
 biolaunch<span class="w"> </span>run<span class="w"> </span>TOOL<span class="w"> </span><span class="o">[</span>options<span class="o">]</span><span class="w"> </span><span class="o">[</span>--<span class="w"> </span>COMMAND<span class="w"> </span>…<span class="o">]</span>
-<span class="w">    </span>--ro<span class="w"> </span>DIR<span class="o">[=</span>NAME<span class="o">]</span><span class="w">             </span><span class="c1"># share read-only at /data/NAME (repeatable)</span>
+<span class="w">    </span>--ro<span class="w"> </span>DIR<span class="o">[=</span>NAME<span class="o">]</span><span class="w">             </span><span class="c1"># share read-only at /data/NAME (repeatable; or --data)</span>
 <span class="w">    </span>--rw<span class="w"> </span>DIR<span class="o">[=</span>NAME<span class="o">]</span><span class="w">             </span><span class="c1"># share read-write (careful)</span>
 <span class="w">    </span>--work<span class="w"> </span>DIR<span class="w">                  </span><span class="c1"># results folder (/work)</span>
 <span class="w">    </span>--mode<span class="w"> </span>auto<span class="p">|</span>ask<span class="p">|</span>x11<span class="p">|</span>xpra-html5<span class="p">|</span>xpra-seamless<span class="p">|</span>jupyter<span class="p">|</span>headless
+<span class="w">    </span>--runtime<span class="w"> </span>auto<span class="p">|</span>docker<span class="p">|</span>podman<span class="p">|</span>apptainer<span class="w">   </span><span class="c1"># which container engine</span>
 <span class="w">    </span>--gpu<span class="w"> </span>auto<span class="p">|</span>on<span class="p">|</span>off<span class="w">   </span>--memory<span class="w"> </span>32g<span class="w">   </span>--cpus<span class="w"> </span><span class="m">8</span>
 <span class="w">    </span>--tag<span class="w"> </span>TAG<span class="w">                   </span><span class="c1"># which version (default: the recommended one, ★)</span>
 <span class="w">    </span>--platform<span class="w"> </span>auto<span class="p">|</span>linux/amd64<span class="p">|</span>linux/arm64<span class="w">   </span><span class="c1"># advanced: which build (default: yours)</span>
 <span class="w">    </span>--last<span class="w"> </span><span class="p">|</span><span class="w"> </span>--favourite<span class="w"> </span>NAME<span class="w"> </span><span class="p">|</span><span class="w"> </span>--config<span class="w"> </span>RECORD<span class="w"> </span><span class="o">[</span>--latest<span class="o">]</span>
 <span class="w">    </span>--dry-run<span class="w">                   </span><span class="c1"># show the commands only</span>
+<span class="w">    </span>--detach<span class="w">                    </span><span class="c1"># keep the tool running after this command ends</span>
+<span class="w">    </span>--no-browser<span class="w">                </span><span class="c1"># don't open the web browser (browser modes)</span>
+<span class="w">    </span>--public<span class="w"> </span>--ssl-cert<span class="w"> </span>FILE<span class="w"> </span>--ssl-key<span class="w"> </span>FILE
+<span class="w">                                </span><span class="c1"># listen on the network, encrypted; only if your</span>
+<span class="w">                                </span><span class="c1"># site's settings allow it (allow_public)</span>
 <span class="w">    </span>--yes<span class="w">                       </span><span class="c1"># agree to folder warnings that need it (scripts)</span>
 biolaunch<span class="w"> </span>sessions<span class="w"> </span><span class="o">[</span>--all<span class="o">]</span><span class="w">      </span><span class="c1"># what's running, CPU and memory</span>
 biolaunch<span class="w"> </span>stats<span class="w">                 </span><span class="c1"># the same, plus the whole computer and GPUs</span>
 biolaunch<span class="w"> </span>stop<span class="w"> </span>SESSION<span class="p">|</span>all<span class="w"> </span><span class="o">[</span>--force<span class="o">]</span>
 biolaunch<span class="w"> </span>open<span class="w"> </span>SESSION<span class="w">          </span><span class="c1"># reopen in the browser</span>
-biolaunch<span class="w"> </span><span class="nb">history</span><span class="w"> </span>/<span class="w"> </span>favourites<span class="w"> </span><span class="o">[</span>add<span class="w"> </span>NAME<span class="w"> </span><span class="p">|</span><span class="w"> </span>remove<span class="w"> </span>NAME<span class="o">]</span>
+biolaunch<span class="w"> </span><span class="nb">history</span><span class="w"> </span><span class="o">[</span>--tool<span class="w"> </span>TOOL<span class="o">]</span><span class="w"> </span><span class="o">[</span>--limit<span class="w"> </span>N<span class="o">]</span>
+biolaunch<span class="w"> </span>favourites<span class="w"> </span><span class="o">[</span>add<span class="w"> </span>NAME<span class="w"> </span><span class="p">|</span><span class="w"> </span>remove<span class="w"> </span>NAME<span class="o">]</span>
 biolaunch<span class="w"> </span>storage<span class="w"> </span><span class="o">[</span>--clean<span class="w"> </span><span class="o">[</span>ITEM<span class="w"> </span>…<span class="o">]]</span>
 biolaunch<span class="w"> </span>engine<span class="w"> </span>status<span class="p">|</span>start<span class="p">|</span>stop
 biolaunch<span class="w"> </span>build-display<span class="w"> </span><span class="o">[</span>--sif<span class="w"> </span>FILE<span class="o">]</span><span class="w"> </span><span class="o">[</span>--platform<span class="w"> </span>linux/amd64,linux/arm64<span class="o">]</span>
 <span class="w">                                </span><span class="c1"># builds for your processor type unless told otherwise</span>
-biolaunch<span class="w"> </span>biocontainers<span class="w"> </span>search<span class="p">|</span>info<span class="p">|</span>add<span class="w"> </span>TOOL<span class="o">[</span>:VERSION--BUILD<span class="o">]</span>
-biolaunch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>nextflow<span class="w"> </span><span class="o">[</span>TOOL<span class="w"> </span>…<span class="o">]</span><span class="w"> </span>-o<span class="w"> </span>biolaunch.config
+biolaunch<span class="w"> </span>biocontainers<span class="w"> </span>search<span class="p">|</span>info<span class="p">|</span>add<span class="w"> </span>TOOL<span class="o">[</span>:VERSION--BUILD<span class="o">]</span><span class="w"> </span><span class="o">[</span>--name<span class="w"> </span>NAME<span class="o">]</span>
+biolaunch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>nextflow<span class="w"> </span><span class="o">[</span>TOOL<span class="w"> </span>…<span class="o">]</span><span class="w"> </span>-o/--output<span class="w"> </span>biolaunch.config
 biolaunch<span class="w"> </span>pin<span class="w"> </span>TOOL<span class="w"> </span><span class="o">[</span>--tag<span class="w"> </span>TAG<span class="o">]</span><span class="w">  </span><span class="c1"># look up the exact build (digest) of a tool's image</span>
 </code></pre></div>
 <h2 id="on-an-hpc-cluster">On an HPC cluster<a class="headerlink" href="#on-an-hpc-cluster" title="Permanent link">&para;</a></h2>
