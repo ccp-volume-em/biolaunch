@@ -1,6 +1,6 @@
 """Turn a launch configuration into a concrete, hardened plan of commands.
 
-The planner decides *what* runs; :mod:`biolaunch.launcher` runs it. Planning
+The planner decides *what* runs; [`biolaunch.launcher`][biolaunch.launcher] runs it. Planning
 has no side effects beyond creating the session's private folder, so it is
 also used for ``--dry-run`` and by the GUI's "Preview commands" button.
 """
@@ -54,7 +54,10 @@ def _display_num(display: str) -> str:
 
 
 def wait_until(pred, timeout: float, what: str):
-    """Poll ``pred`` until it returns something truthy, or raise :class:`PlanError`."""
+    """Poll ``pred`` until it returns something truthy.
+
+    Raises [`PlanError`][biolaunch.planner.PlanError] if ``timeout`` passes first.
+    """
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if v := pred():
@@ -85,7 +88,7 @@ def ensure_work_bind(binds: list[Bind]) -> tuple[list[Bind], str | None]:
 
 
 class Planner:
-    """Build the :class:`~biolaunch.spec.Plan` for one session."""
+    """Build the ``Plan`` for one session."""
 
     def __init__(
         self,

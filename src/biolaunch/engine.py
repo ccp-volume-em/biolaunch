@@ -9,7 +9,7 @@ only stops what it started (setting ``engine_stop_on_exit``).
 
 On macOS, biolaunch also sizes the Podman machine's memory whenever it creates or
 starts the machine (setting ``podman_machine_memory``): see
-:func:`suggested_machine_memory_mib`.
+[`suggested_machine_memory_mib`][biolaunch.engine.suggested_machine_memory_mib].
 """
 
 from __future__ import annotations

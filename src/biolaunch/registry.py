@@ -4,7 +4,7 @@ The administrator creates the registry folder once (``biolaunch admin setup``)
 with mode ``1733``: every user can add files, but can't list the folder or
 touch other people's entries. Entries hold no secrets: who, what, which
 containers and processes. Without the folder, admins fall back to asking each
-container engine directly (:mod:`biolaunch.admin`).
+container engine directly (``biolaunch.admin``).
 """
 
 from __future__ import annotations

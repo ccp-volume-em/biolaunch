@@ -145,12 +145,12 @@ def execute(
     Parameters
     ----------
     plan : Plan
-        From :class:`~biolaunch.planner.Planner`.
+        From [`Planner`][biolaunch.planner.Planner].
     sess : Session
         The session; its status file is updated as things happen.
     cfg : LaunchConfig
         Written as the launch record once the tool has started.
-    renderer
+    renderer : OCIRenderer or ApptainerRenderer
         The engine's command renderer, used for stopping and digests.
     work : Path, optional
         The work folder; a copy of the launch record is saved there.

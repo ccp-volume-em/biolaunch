@@ -140,7 +140,7 @@ def choose_runtime(f: HostFacts, s: Settings, requested: str = "auto") -> str:
     """Pick the container engine.
 
     Engines that are installed but not running count too: the launcher starts
-    them (see :mod:`biolaunch.engine`).
+    them (see [`biolaunch.engine`][biolaunch.engine]).
     """
     want = requested if requested != "auto" else s.runtime
     found = f.runtimes

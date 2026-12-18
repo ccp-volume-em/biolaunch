@@ -1,7 +1,7 @@
 """Runtime-neutral descriptions of what to run.
 
-:mod:`biolaunch.runtimes` turns a :class:`ContainerSpec` into a docker,
-podman or apptainer command; :mod:`biolaunch.planner` builds them.
+``biolaunch.runtimes`` turns a ``ContainerSpec`` into a docker,
+podman or apptainer command; ``biolaunch.planner`` builds them.
 """
 
 from __future__ import annotations

@@ -6,7 +6,7 @@ root shell, install the sudoers rule in ``examples/sudoers-biolaunch``.
 
 Sessions are found three ways, so nothing is missed:
 
-1. the machine-wide registry (:mod:`biolaunch.registry`);
+1. the machine-wide registry (``biolaunch.registry``);
 2. each engine directly: containers labelled ``org.biolaunch.session``, in
    rootful Docker/Podman and in every user's rootless Podman;
 3. processes carrying ``BIOLAUNCH_SESSION`` in their environment (Apptainer).
