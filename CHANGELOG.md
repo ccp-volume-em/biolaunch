@@ -29,6 +29,10 @@ before this release.
   build. Every version is pinned to an exact build, and relaunching from a launch
   record uses the version it ran. Site and personal catalogues can list versions too
   (see the administrator guide) ([#32](https://github.com/ccp-volume-em/biolaunch/pull/32)).
+- **muvis-align**, a new tool for stitching and registering large EM and LM datasets
+  (OME-Zarr), built on multiview-stitcher. Its image's own Xpra isn't used: biolaunch
+  shows napari with its usual display, password and display choices
+  ([#40](https://github.com/ccp-volume-em/biolaunch/pull/40)).
 
 ### Changed
 
