@@ -53,6 +53,7 @@ tools:
     gpu: none
     network: true            # MoBIE streams remote OME-Zarr projects
     jupyter: "no"
+    min_memory_gb: 8
     docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/
     tags: [fiji, imagej, mobie]
 

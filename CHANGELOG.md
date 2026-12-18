@@ -21,6 +21,14 @@ Development (tests, CI and developer docs).
 
 ### Changed
 
+- **Fiji and other Java tools can use more memory.** They may now use three quarters of
+  the container's memory, not Java's default of a quarter. Fiji + MoBIE now asks for at
+  least 8 GB.
+- **A warning when a tool will get too little memory.** If the container engine's
+  virtual machine (Podman Desktop, Docker Desktop) or the memory limit you set is
+  smaller than the tool needs, biolaunch says so before launching and explains how to
+  give it more. Before, Fiji could start with about 1.3 GB without saying why.
+
 - **napari + CLEM-Reg + Empanada** now recommends the Rosalind Franklin Institute's
   newest build (its `testing` image of 27 November 2026), with CLEM-Reg version 2, a
   newer Empanada, the aiod-napari plugin and Python 3.11. The 2025 build (napari

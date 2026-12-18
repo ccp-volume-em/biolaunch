@@ -324,3 +324,22 @@ their own words, and record who decided.*
   pulling a pinned version (still on the ROADMAP; this doesn't rule it out).
 - **Effect on results:** none. The display only shows the tool's windows. An image
   built before this change is rebuilt once, the next time a tool is opened.
+
+### Java tools' heap size, and Fiji's minimum memory
+
+- **Decision:** Java tools (`gui: java`) start with `-XX:MaxRAMPercentage=75` in
+  `JAVA_TOOL_OPTIONS`, and Fiji + MoBIE lists `min_memory_gb: 8`. Before launching,
+  biolaunch warns (and the desktop app asks) when the engine's virtual machine or the
+  memory limit is smaller than the tool's `min_memory_gb`. Claude chose 75% and 8 GB;
+  to be confirmed.
+- **Why:** Fiji reported *"Global cache set to 676 Mb, out of 1353 Mb available"*: it
+  could use about 1.35 GB. Java started without `-Xmx` takes a quarter of the
+  container's memory, and nothing told the user that the engine's virtual machine was
+  small (Podman's machine starts with 2 GB). 75% matches what Fiji's own launcher
+  picks. 8 GB is a guess at a usable floor for MoBIE with remote OME-Zarr data.
+- **Alternatives considered:** a fixed `-Xmx` per tool (wrong on every computer but
+  one); a higher percentage such as 90% (leaves too little for Java's own overheads,
+  so the container can be killed for running out of memory); only documenting it (the
+  setting is easy to miss).
+- **Effect on results:** none on numbers. Tools that ran out of memory before may now
+  finish.
