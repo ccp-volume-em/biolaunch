@@ -38,7 +38,7 @@ Development (tests, CI and developer docs).
 - **The API reference reads properly**: links between functions work instead of
   showing raw `:func:` markup, the four levels of folder-check findings are a list,
   each module has its own heading, and `check_binds`, `Finding` and `execute` are
-  fully described.
+  fully described ([#48](https://github.com/ccp-volume-em/biolaunch/pull/48)).
 
 ## [0.4.0] - 2026-12-18
 
