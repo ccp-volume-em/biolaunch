@@ -2090,6 +2090,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#biolaunch.engine.suggested_machine_memory_mib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        suggested_machine_memory_mib
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#biolaunch.resources" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3097,6 +3108,17 @@
     <span class="md-ellipsis">
       
         stop_engine
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#biolaunch.engine.suggested_machine_memory_mib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        suggested_machine_memory_mib
       
     </span>
   </a>
@@ -4850,6 +4872,9 @@ machine that has to be running first. On Linux, rootless Docker runs as a user
 service and Podman needs nothing started. Apptainer has no engine at all.</p>
 <p>biolaunch remembers whether <em>it</em> started the engine, so that, by default, it
 only stops what it started (setting <code>engine_stop_on_exit</code>).</p>
+<p>On macOS, biolaunch also sizes the Podman machine's memory whenever it creates or
+starts the machine (setting <code>podman_machine_memory</code>): see
+:func:<code>suggested_machine_memory_mib</code>.</p>
 
 
 
@@ -4925,7 +4950,7 @@ only stops what it started (setting <code>engine_stop_on_exit</code>).</p>
 
 
 <h2 id="biolaunch.engine.ensure_running" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">ensure_running</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="nb">print</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">ensure_running</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">progress</span><span class="o">=</span><span class="nb">print</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">machine_memory</span><span class="o">=</span><span class="s1">'auto'</span><span class="p">)</span></code>
 
 <a href="#biolaunch.engine.ensure_running" class="headerlink" title="Permanent link">&para;</a></h2>
 
@@ -4992,6 +5017,23 @@ only stops what it started (setting <code>engine_stop_on_exit</code>).</p>
             </td>
             <td>
                   <code>300</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>machine_memory</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The <code>podman_machine_memory</code> setting: <code>auto</code> sizes a Podman machine on
+macOS as it is created or started; <code>off</code> leaves its memory alone.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;auto&#39;</code>
             </td>
           </tr>
       </tbody>
@@ -5114,6 +5156,83 @@ only stops what it started (setting <code>engine_stop_on_exit</code>).</p>
     <div class="doc doc-contents ">
 
         <p>Stop the engine's virtual machine / service. Running containers stop too.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h2 id="biolaunch.engine.suggested_machine_memory_mib" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">suggested_machine_memory_mib</span><span class="p">(</span><span class="n">total_bytes</span><span class="p">)</span></code>
+
+<a href="#biolaunch.engine.suggested_machine_memory_mib" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Memory to give the Podman machine: the computer's memory less a share for the OS.</p>
+<p>The machine is a virtual machine. If it may use all of the computer's memory, a
+big job pushes macOS into swapping and the whole computer stalls, instead of the
+tool stopping with a clear out-of-memory error. So a computer with 16 GB or less
+keeps 4 GB for macOS, and a bigger one keeps 6 GB.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>total_bytes</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The computer's physical memory, in bytes.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Memory for the machine in MiB (the unit <code>podman machine</code> takes), at least
+Podman's own default of 2 GB.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>

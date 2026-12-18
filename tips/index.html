@@ -2400,8 +2400,8 @@ need it free to open. The virtual disk starts small and grows as you download to
 </tr>
 <tr>
 <td>Engine memory</td>
-<td>10–12 GB</td>
-<td>Leaves 4–6 GB for your operating system and browser</td>
+<td>12 GB (biolaunch sets this on a Mac)</td>
+<td>Leaves 4 GB for your operating system and browser</td>
 </tr>
 <tr>
 <td>Engine CPUs</td>
@@ -2410,7 +2410,9 @@ need it free to open. The virtual disk starts small and grows as you download to
 </tr>
 </tbody>
 </table>
-<p>On a Mac, set the memory and disk size in Podman Desktop → <strong>Settings → Resources</strong>.
+<p>On a Mac, biolaunch sets the engine's memory when it starts the Podman machine (see
+<a href="../install-podman/#give-the-engine-enough-memory-and-disk">Installing Podman</a>). Set the
+disk size in Podman Desktop → <strong>Settings → Resources</strong>.
 The disk size can only be changed when the machine is created, so choose it then (or
 recreate the machine). On Windows, the Podman machine runs in WSL and shares WSL's
 memory and disk limits, which by default are half your computer's memory and a 1 TB

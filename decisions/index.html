@@ -1691,6 +1691,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#size-the-podman-machines-memory-on-macos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Size the Podman machine's memory on macOS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#muvis-align-use-biolaunchs-display-not-the-images-own-xpra" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2163,6 +2174,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#size-the-podman-machines-memory-on-macos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Size the Podman machine's memory on macOS
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#muvis-align-use-biolaunchs-display-not-the-images-own-xpra" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2539,6 +2561,30 @@ their own words, and record who decided.</em></p>
   setting is easy to miss).</li>
 <li><strong>Effect on results:</strong> none on numbers. Tools that ran out of memory before may now
   finish.</li>
+</ul>
+<h3 id="size-the-podman-machines-memory-on-macos">Size the Podman machine's memory on macOS<a class="headerlink" href="#size-the-podman-machines-memory-on-macos" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Decision:</strong> on macOS, when biolaunch creates the Podman machine or starts a
+  stopped one, it sets the machine's memory to the computer's memory less 4 GB (on
+  computers with 16 GB or less) or less 6 GB (bigger computers), and never below
+  Podman's default of 2 GB. It changes the size up or down, and never stops a running
+  machine to do it. <code>podman_machine_memory: off</code> turns this off. The maintainer chose
+  4 GB for 16 GB computers and 6 GB for bigger ones; Claude chose to treat smaller
+  computers like 16 GB ones and the 2 GB floor, to be confirmed.</li>
+<li><strong>Why:</strong> Podman's machine starts with 2–4 GB, too little for volume EM: Fiji + MoBIE
+  ran with 3.8 GB. Giving it all of the computer's memory isn't safe either: a big job
+  then leaves macOS nothing, the computer swaps and stalls (taking the browser that
+  shows the tool with it), instead of the tool stopping with an out-of-memory error.
+  Java tools take 75% of the machine (see <em>Java tools' heap size</em> above), so the
+  machine's size decides how much Fiji gets.</li>
+<li><strong>Alternatives considered:</strong> setting it only when the machine is created (existing
+  machines would keep a too-small size); only raising it (a machine given all the
+  computer's memory would stay that way); a fixed fraction such as ¾ (the same 12 GB on
+  a 16 GB laptop, but 16 GB left unused on a 64 GB computer). Windows is left
+  alone: its usual WSL machine takes its memory from WSL's own settings.</li>
+<li><strong>Effect on results:</strong> none on numbers. Tools that ran out of memory may now finish;
+  someone who had set a size by hand gets the suggested size unless they turn this
+  off.</li>
 </ul>
 <h3 id="muvis-align-use-biolaunchs-display-not-the-images-own-xpra">muvis-align: use biolaunch's display, not the image's own Xpra<a class="headerlink" href="#muvis-align-use-biolaunchs-display-not-the-images-own-xpra" title="Permanent link">&para;</a></h3>
 <ul>

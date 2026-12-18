@@ -2148,6 +2148,7 @@ set <code>apptainer_cachedir: /scratch/$USER/apptainer-cache</code> in your sett
 <p>Your settings live in <code>config.yaml</code> in the settings folder (shown in Setup check).
 Common ones:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">engine_stop_on_exit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">if-started</span><span class="w">   </span><span class="c1"># never | if-started | always</span>
+<span class="nt">podman_machine_memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span><span class="w">       </span><span class="c1"># auto | off: on a Mac, size the Podman machine's memory</span>
 <span class="nt">min_free_gb</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span><span class="w">                   </span><span class="c1"># warn below this much free disk space</span>
 <span class="nt">records_in_workdir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">          </span><span class="c1"># also save launch records next to results</span>
 <span class="nt">memory</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32g</span><span class="w">                       </span><span class="c1"># default memory limit for tools</span>
