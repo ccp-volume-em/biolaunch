@@ -112,6 +112,14 @@ The **Running** tab shows the tools that are open now, and what they're using.
 | **★ Add to Quick Access** | Saves this session's set-up for next time |
 | **Clear finished** | Removes stopped sessions from the list |
 
+The **first launch of a tool** (or of a new version) downloads its container image,
+often several GB. While it downloads, a bar under the table shows how far it has got,
+e.g. *1.2 GB of 2.3 GB (52%)*. This happens only once: the image is then kept on this
+computer, so later launches start without downloading. On Windows, with Apptainer,
+and with Podman on Linux unless its socket service is on, biolaunch can't read the
+engine's progress reports: the bar then moves without a percentage, and the status
+shows the size and the time so far.
+
 If a launch fails, this tab shows a plain-language explanation of what went wrong.
 
 ## Storage

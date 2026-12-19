@@ -44,7 +44,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import __version__, admin, doctor, engine, launcher, paths, records, resources, storage
+from .. import (
+    __version__,
+    admin,
+    doctor,
+    download,
+    engine,
+    launcher,
+    paths,
+    records,
+    resources,
+    storage,
+)
 from ..catalog import load_catalog, load_settings
 from ..decide import choose_runtime
 from ..detect import detect as _detect_host
@@ -536,6 +547,9 @@ class MainWindow(QMainWindow):
             row.addWidget(b)
         row.addStretch()
         v.addLayout(row)
+        self.download_bar = QProgressBar()
+        self.download_bar.setVisible(False)
+        v.addWidget(self.download_bar)
         self.session_msg = QLabel("")
         self.session_msg.setWordWrap(True)
         v.addWidget(self.session_msg)
@@ -667,6 +681,31 @@ class MainWindow(QMainWindow):
         self.btn_record.setEnabled(bool(s and s.record and Path(s.record).exists()))
         self.btn_fav.setEnabled(bool(s and s.record and Path(s.record).exists()))
         self.session_msg.setText(s.message if s else "Select a session to manage it.")
+        self._show_download(s)
+
+    def _show_download(self, selected: Session | None) -> None:
+        """A progress bar while a tool's image downloads, and why it happens only once.
+
+        Shown for the selected session, or, with none selected (as straight after a
+        launch), for any session that is downloading.
+        """
+        s = selected if selected and selected.download else None
+        if s is None and selected is None:
+            sessions = getattr(self, "current_sessions", [])
+            s = next((x for x in sessions if x.alive and x.download), None)
+        bar = self.download_bar
+        if s is None or not s.alive or not s.download:
+            bar.setVisible(False)
+            return
+        done, total = s.download.get("done"), s.download.get("total")
+        if done is not None and total:
+            bar.setRange(0, 100)
+            bar.setValue(max(0, min(100, int(100 * done / total))))
+            bar.setFormat(f"{paths.human_bytes(done)} of {paths.human_bytes(total)} (%p%)")
+        else:
+            bar.setRange(0, 0)  # moving "busy" bar: the engine doesn't say how far it is
+        bar.setVisible(True)
+        self.session_msg.setText(f"{s.message}\n{download.FIRST_TIME_NOTE}")
 
     def open_session(self) -> None:
         s = self._selected_session()
