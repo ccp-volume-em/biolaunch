@@ -9,6 +9,13 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- **GPU set-up for Podman on Linux is documented**, with two extra steps for Ubuntu 24.04:
+  switch Podman to runc, because its crun makes GPU launches fail with
+  `error executing hook /usr/bin/nvidia-cdi-hook`, and adjust the GPU description
+  that Podman 4.9 can't read. Troubleshooting explains the hook error.
+
 ## [0.6.1] - 2026-12-19
 
 **AI use.** The fixes in this release were made with Claude Code (Anthropic's Claude
