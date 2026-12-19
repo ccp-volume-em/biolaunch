@@ -28,7 +28,8 @@ Development (tests, CI and developer docs).
   emulation. A machine you already have is left alone, because giving it Rosetta means
   deleting it: the
   [install guide](docs/install-podman.md#macos-144-sonoma-or-newer) and biolaunch's
-  messages now say so, instead of "turn on Rosetta and restart", which didn't work.
+  messages now say so, instead of "turn on Rosetta and restart", which didn't work
+  ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
 
 ## [0.5.0] - 2026-12-18
 

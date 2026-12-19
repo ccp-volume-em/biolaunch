@@ -48,7 +48,7 @@ Mac; the maintainer asked for it but hasn't yet given reasons in their own words
   every downloaded image and anything built locally, so left to the person, with
   instructions).
 - **Effect on results:** none on numbers. Tools that crashed under QEMU now run.
-- **Decided by:** Martin Jones, to be confirmed. **Links:** pull request to follow.
+- **Decided by:** Martin Jones, to be confirmed. **Links:** [#50](https://github.com/ccp-volume-em/biolaunch/pull/50).
 
 ## 2026-12-17: Choose between curated tool versions; napari recommends `testing`
 
