@@ -141,7 +141,10 @@ def emulation(facts: HostFacts, runtime: RuntimeInfo | None, target: str) -> Emu
     if facts.os == "darwin" and target == AMD64:
         name = runtime.name if runtime else ""
         where = {
-            "podman": "Podman Desktop: Settings → Preferences → Rosetta",
+            # Podman adds Rosetta only to machines it creates, and only with applehv.
+            "podman": "Podman Desktop: Settings → Preferences → Rosetta, then delete the "
+            "Podman machine and create a new one with the Apple HyperVisor provider "
+            "(restarting it isn't enough; the tools you downloaded go with it)",
             "docker": "Docker Desktop: Settings → General → 'Use Rosetta for x86_64/amd64 "
             "emulation' (with the Apple Virtualization framework)",
         }.get(name, "your container engine's settings")

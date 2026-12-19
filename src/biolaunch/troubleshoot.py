@@ -85,8 +85,9 @@ KNOWN_PROBLEMS: list[tuple[str, str]] = [
         r"exec format error|platform .* does not match",
         "This container is built for a different kind of processor (e.g. Intel/AMD images "
         "on an Apple Silicon Mac or an ARM server), and emulation isn't working. On a Mac, "
-        "turn on Rosetta in Podman Desktop (Settings → Preferences) or Docker Desktop "
-        "(Settings → General). On Linux, ask IT to install `qemu-user-static` (with "
+        "turn on Rosetta in Podman Desktop (Settings → Preferences), then delete the "
+        "Podman machine and create a new one, or in Docker Desktop (Settings → General). "
+        "On Linux, ask IT to install `qemu-user-static` (with "
         "binfmt support). `biolaunch doctor` checks this.",
     ),
     (

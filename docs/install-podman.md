@@ -61,16 +61,24 @@ because containers are always Linux.
    `brew install --cask podman-desktop`.
 2. **Open Podman Desktop** and click **Set up** to install Podman. It may ask for
    your Mac password.
-3. **Create the Podman machine** when offered, and start it.
-4. **Apple Silicon (M1, M2, M3, M4…) only: turn on Rosetta.** In Podman Desktop go to
-   **Settings → Preferences** and turn on **Rosetta** support, then restart the
-   machine. Most bioimage tools are built only for Intel/AMD processors. Rosetta
-   makes them run much faster on your Mac. See
-   [Tips: ARM and Intel/AMD](tips.md#arm-and-intelamd-processors).
+3. **Apple Silicon (M1, M2, M3, M4…) only: turn on Rosetta before you create the
+   machine.** In Podman Desktop go to **Settings → Preferences** and turn on
+   **Rosetta**. Most bioimage tools are built only for Intel/AMD processors. Rosetta
+   makes them run much faster on your Mac, and without it some (such as napari)
+   crash. See [Tips: ARM and Intel/AMD](tips.md#arm-and-intelamd-processors).
+4. **Create the Podman machine**, and start it. On Apple Silicon, choose the
+   **Apple HyperVisor** provider if Podman Desktop asks: Rosetta works only with that
+   one, not with *LibKrun*. Or skip this step: when biolaunch finds no machine, it
+   creates one for you, with Rosetta on an Apple Silicon Mac.
+
+Rosetta is set when a machine is created: turning it on later, or restarting the
+machine, doesn't add it. To give an existing machine Rosetta, delete it and create a
+new one (**Settings → Resources**). That deletes the tools you've downloaded; they
+download again the next time you open them.
 
 *Or let biolaunch start it:* if biolaunch finds no container engine when it opens, it
 offers to install Podman Desktop for you (with Homebrew if you have it, otherwise by
-opening the download page). You still do steps 2–4.
+opening the download page). You still do steps 2 and 3.
 
 ## Linux
 
