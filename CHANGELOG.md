@@ -9,6 +9,21 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). For the download progress, it looked into what each engine reports while
+downloading, proposed the approach the maintainer chose (the engine's API, falling
+back to the command line), and wrote the code, tests and docs. For the Rosetta fix, it
+found why napari crashed on an Apple Silicon Mac (pyarrow under QEMU, from the crash's
+core file), and wrote the fix, tests and docs after a first version was shown, with
+throwaway Podman machines, not to turn Rosetta on. Expected test values were worked
+out by hand. Both were tried on the maintainer's Mac with Podman 6.2: a small image's
+download progress, and a napari viewer starting under Rosetta. The maintainer reviewed
+every change through pull requests. Not tried: a full multi-GB download from the app,
+biolaunch creating the Podman machine end to end, Docker Desktop, Windows, Linux and
+Apptainer.
+
 ### Added
 
 - **See a tool's first download happening.** The first launch of a tool (or a new
@@ -376,7 +391,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.2.0...v0.3.0
