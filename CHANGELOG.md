@@ -14,7 +14,8 @@ Development (tests, CI and developer docs).
 - **Containers start from the Linux AppImage with podman.** Launches failed just after
   the download with `conmon: symbol lookup error: … g_assertion_message_cmpint`, because
   podman's helper picked up the app's own bundled libraries. The app now gives the
-  programs it starts the computer's normal library path.
+  programs it starts the computer's normal library path
+  ([#54](https://github.com/ccp-volume-em/biolaunch/pull/54)).
 - **The macOS app shows its version.** Finder's *Get Info* and the app's *About* box
   showed 0.0.0; they now show biolaunch's real version
   ([#53](https://github.com/ccp-volume-em/biolaunch/pull/53)).
