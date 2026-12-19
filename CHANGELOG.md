@@ -9,6 +9,17 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-19
+
+**AI use.** The fixes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). For the Linux fix, it found from the launch log why podman's helper failed
+(the AppImage's bundled libraries leaking into programs it starts), and wrote the fix
+and its test. For the macOS fix, it wrote the change that gives the app its version.
+The Linux fix was tried on the maintainer's Ubuntu workstation with podman 4.9: napari
+and napari-clemreg launched from a rebuilt AppImage, with and without the GPU. The
+maintainer reviewed every change through pull requests. Not tried: Docker or Apptainer
+from the AppImage, and other Linux distributions.
+
 ### Fixed
 
 - **Containers start from the Linux AppImage with podman.** Launches failed just after
@@ -402,7 +413,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.3.0...v0.4.0
