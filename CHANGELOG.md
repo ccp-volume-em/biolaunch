@@ -9,6 +9,17 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Added
+
+- **See a tool's first download happening.** The first launch of a tool (or a new
+  version) downloads its container image, often several GB. biolaunch now says so,
+  shows how far it has got (*1.2 GB of 2.3 GB, 52%*) with a bar in the **Running**
+  tab, and explains that this happens only once: the image is kept on your computer,
+  so later launches start without downloading. Before, Docker and Podman downloaded
+  it silently while the status said *"Start the tool"*. On Windows and with
+  Apptainer, the bar shows that it is busy, with the size and the time so far
+  ([#49](https://github.com/ccp-volume-em/biolaunch/pull/49)).
+
 ## [0.5.0] - 2026-12-18
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude

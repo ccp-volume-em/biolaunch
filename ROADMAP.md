@@ -67,6 +67,17 @@ What's left to do, most important first. Finished work moves to
 - [ ] Check MIB starts in biolaunch. The RFI runs it with
       `AGREE_TO_MATLAB_RUNTIME_LICENSE=yes`, and biolaunch doesn't set that (catalogue
       entries can't set environment variables yet).
+- [ ] Try the first-download progress
+      ([#49](https://github.com/ccp-volume-em/biolaunch/pull/49)) with a real
+      multi-GB tool from the app, on Docker Desktop (Mac), Docker and Podman on Linux,
+      and Windows. So far only checked with a small image through the Podman machine's
+      API on a Mac.
+- [ ] Show byte progress on Windows too: Docker Desktop and Podman there offer their
+      API on a named pipe, which biolaunch doesn't read yet, so Windows gets a busy
+      bar ([#49](https://github.com/ccp-volume-em/biolaunch/pull/49)).
+- [ ] Show progress while the display image is downloaded or built (first launch in
+      Xpra and browser modes). It still happens silently, under *"check the display
+      image is up to date"*.
 - [ ] All six standard images are published for Intel/AMD only (`linux/amd64`), so
       Apple Silicon and ARM computers emulate them. Ask the RFI about `linux/arm64`
       builds, and add `platforms:` to the catalogue entries that get one.

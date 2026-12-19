@@ -111,7 +111,9 @@ that's fine. For large 3D renderings, use a Linux workstation's own screen.
 ## Faster launches
 
 - **The first launch of a tool downloads it** (several GB). Do this on a fast network,
-  ideally wired, before you need it, for example the day before a session.
+  ideally wired, before you need it, for example the day before a session. The
+  **Running** tab shows the download's progress. After that, the tool starts without
+  downloading, until you choose a new version.
 - **Same as last time** (Tools tab), **★ Quick Access** and **Recent** skip the set-up
   questions entirely.
 - **Leave the engine running** if you launch tools often: set

@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import display, paths, resources
+from . import display, download, paths, resources
 from .arch import AMD64, PlatformChoice, choose_platform
 from .binds import WORK_TARGET, Bind
 from .catalog import Settings, Tool
@@ -232,8 +232,15 @@ class Planner:
                 if dest.is_file():  # someone else finished it while we waited
                     return
                 tmp = dest.with_suffix(f".{os.getpid()}.tmp")
-                subprocess.run(argv_for(str(tmp)), check=True, env=env)
+                sizes = None if source else download.layer_sizes(ref, self.choice.platform)
+                total = sum(sizes.values()) if sizes else None
+                reporter = self._reporter()
+                reporter.start(total)
+                download.run_with_ticks(
+                    argv_for(str(tmp)), lambda: reporter.update(None, total), env=env
+                )
                 os.replace(tmp, dest)  # nobody ever sees a half-written SIF
+                reporter.finish()
 
         self.plan.add(
             "prepare",
@@ -246,6 +253,27 @@ class Planner:
             timeout=3600,
         )
         return ref, str(dest)
+
+    def _reporter(self) -> download.Reporter:
+        from .launcher import say
+
+        return download.Reporter(self.t.title, self.sess.save, say)
+
+    def _ensure_image(self, ref: str) -> None:
+        # `run` would download a missing image itself, silently: pull it first so
+        # the person sees the progress of what can be a long first download.
+        from .launcher import say
+
+        download.ensure_image(
+            self.r,
+            self.rt_name,
+            self.vm,
+            ref,
+            self.choice.platform,
+            self.choice.platform if self.choice.forced else None,
+            self._reporter(),
+            say,
+        )
 
     def verify_signature(self) -> None:
         if not self.t.pinned and not (self.cfg.exact and self.cfg.image_digest):
@@ -566,6 +594,14 @@ class Planner:
             )
         self.sess.binds = [b.to_dict() for b in self.cfg.binds]
         self.plan.warnings += self.memory_warnings()
+        if not self.apptainer:
+            ref, _ = self.image_for(self.t)
+            self.plan.add(
+                "prepare",
+                "check the container image is on this computer",
+                fn=lambda: self._ensure_image(ref),
+                timeout=3600,
+            )
         getattr(self, "mode_" + self.sess.mode.replace("-", "_"))()
         return self.plan
 

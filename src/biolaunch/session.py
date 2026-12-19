@@ -89,6 +89,7 @@ class Session:
     record: str = ""  # path of the launch record
     log: str = ""
     detached: bool = False
+    download: dict = field(default_factory=dict)  # done/total bytes while an image downloads
 
     @classmethod
     def create(
