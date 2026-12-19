@@ -12,7 +12,7 @@ authors:
     email: "martin.l.jones@gmail.com"
     affiliation: "The Francis Crick Institute"
     orcid: "https://orcid.org/0000-0003-0994-5652"  # add your ORCID iD
-version: "0.6.0"
+version: "0.6.1"
 date-released: "2026-12-19"
 license: BSD-3-Clause
 repository-code: "https://github.com/ccp-volume-em/biolaunch"
