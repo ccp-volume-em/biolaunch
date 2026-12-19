@@ -16,6 +16,15 @@ What's left to do, most important first. Finished work moves to
       inspect` reports `"Rosetta": false`, or the provider is `libkrun`) that
       Intel/AMD tools run under QEMU, and how to recreate the machine. The emulation
       note now says "Rosetta or QEMU" even when it could tell which.
+- [ ] Only stop a Podman machine biolaunch really started. Closing the app shut down a
+      machine created by hand after biolaunch had started an earlier one the same day
+      (the "engine started by biolaunch" marker outlived that machine), cutting off a
+      12 GB download. Record which machine was started, e.g. its creation time
+      ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
+- [ ] Check what the Intel macOS app does on an Apple Silicon Mac: running under
+      Rosetta, it probably sees an `x86_64` processor, so it wouldn't create the
+      Podman machine with Rosetta
+      ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
 - [ ] Check the napari-clemreg-empanada catalogue entry's `python:` path: it gives
       `/opt/Python-3.9.21/python`, but the `testing` image runs
       `/opt/venv/bin/python3.11`.
