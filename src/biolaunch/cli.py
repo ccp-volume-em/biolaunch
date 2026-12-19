@@ -25,7 +25,7 @@ from . import __version__, admin, display, engine, launcher, paths, records, res
 from .binds import parse_bind
 from .catalog import load_catalog, load_settings
 from .decide import DESCRIPTIONS, MODES, Option, choose_runtime, rank_modes
-from .detect import detect
+from .detect import detect, restore_host_libraries
 from .display import build_command as build_display_command
 from .doctor import it_request, run_checks
 from .planner import RunFlags
@@ -609,6 +609,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """Entry point of the ``biolaunch`` command."""
+    restore_host_libraries()
     argv = list(sys.argv[1:] if argv is None else argv)
     command: list[str] = []
     if "--" in argv:  # everything after a bare `--` belongs to the container

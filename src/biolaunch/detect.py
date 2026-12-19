@@ -48,6 +48,33 @@ def hidden_window() -> dict:
     return {}
 
 
+def restore_host_libraries(environ=None) -> None:
+    """Stop the packaged app's own libraries leaking into the programs it starts.
+
+    The packaged Linux app (PyInstaller, AppImage) puts its bundled libraries
+    first on ``LD_LIBRARY_PATH``. Children inherit that, so podman's helper
+    ``conmon`` picked up the bundled, older GLib and died with
+    ``undefined symbol: g_assertion_message_cmpint``. PyInstaller keeps the
+    original value in ``LD_LIBRARY_PATH_ORIG``; put that back, or remove the
+    variable when there was none. The app itself is unaffected: the dynamic
+    loader reads the variable only when a process starts.
+
+    Parameters
+    ----------
+    environ : MutableMapping, optional
+        Environment to fix; defaults to ``os.environ``. Changed only when
+        running as the packaged app.
+    """
+    if not getattr(sys, "frozen", False):
+        return
+    env = os.environ if environ is None else environ
+    orig = env.pop("LD_LIBRARY_PATH_ORIG", None)
+    if orig:
+        env["LD_LIBRARY_PATH"] = orig
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
+
+
 @dataclass
 class RuntimeInfo:
     """A container engine found on this computer."""
