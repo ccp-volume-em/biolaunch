@@ -2209,9 +2209,14 @@ for Intel/AMD run under emulation: slower, and without the GPU. All the standard
 are built only for Intel/AMD at the moment. <a href="../tips/#arm-and-intelamd-processors">Tips: ARM and Intel/AMD</a>
 explains what that means and how to get the best from it. If something fails:</p>
 <ul>
-<li><strong>Very slow on a Mac</strong>: turn on <strong>Rosetta</strong>: Podman Desktop → Settings →
-  Preferences, or Docker Desktop → Settings → General ("Use Rosetta for x86_64/amd64
-  emulation", with the Apple Virtualization framework).</li>
+<li><strong>Very slow on a Mac, or the tool closes as it starts</strong>: turn on <strong>Rosetta</strong>. Without
+  it, Intel/AMD tools run under QEMU, which is slower and crashes some (napari
+  segfaults while loading). In Podman Desktop, turn on Settings → Preferences →
+  Rosetta, then delete the Podman machine and create a new one with the <strong>Apple
+  HyperVisor</strong> provider: restarting it isn't enough
+  (<a href="../install-podman/#macos-144-sonoma-or-newer">details</a>). In Docker Desktop: Settings →
+  General ("Use Rosetta for x86_64/amd64 emulation", with the Apple Virtualization
+  framework).</li>
 <li><strong>"exec format error"</strong> on Linux: emulation isn't installed. It needs administrator
   rights once: ask IT to install <code>qemu-user-static</code> (with <code>binfmt-support</code> on
   Ubuntu/Debian). <code>biolaunch doctor</code> shows whether it's there.</li>

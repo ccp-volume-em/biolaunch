@@ -1901,16 +1901,23 @@ because containers are always Linux.</p>
    <code>brew install --cask podman-desktop</code>.</li>
 <li><strong>Open Podman Desktop</strong> and click <strong>Set up</strong> to install Podman. It may ask for
    your Mac password.</li>
-<li><strong>Create the Podman machine</strong> when offered, and start it.</li>
-<li><strong>Apple Silicon (M1, M2, M3, M4…) only: turn on Rosetta.</strong> In Podman Desktop go to
-   <strong>Settings → Preferences</strong> and turn on <strong>Rosetta</strong> support, then restart the
-   machine. Most bioimage tools are built only for Intel/AMD processors. Rosetta
-   makes them run much faster on your Mac. See
-   <a href="../tips/#arm-and-intelamd-processors">Tips: ARM and Intel/AMD</a>.</li>
+<li><strong>Apple Silicon (M1, M2, M3, M4…) only: turn on Rosetta before you create the
+   machine.</strong> In Podman Desktop go to <strong>Settings → Preferences</strong> and turn on
+   <strong>Rosetta</strong>. Most bioimage tools are built only for Intel/AMD processors. Rosetta
+   makes them run much faster on your Mac, and without it some (such as napari)
+   crash. See <a href="../tips/#arm-and-intelamd-processors">Tips: ARM and Intel/AMD</a>.</li>
+<li><strong>Create the Podman machine</strong>, and start it. On Apple Silicon, choose the
+   <strong>Apple HyperVisor</strong> provider if Podman Desktop asks: Rosetta works only with that
+   one, not with <em>LibKrun</em>. Or skip this step: when biolaunch finds no machine, it
+   creates one for you, with Rosetta on an Apple Silicon Mac.</li>
 </ol>
+<p>Rosetta is set when a machine is created: turning it on later, or restarting the
+machine, doesn't add it. To give an existing machine Rosetta, delete it and create a
+new one (<strong>Settings → Resources</strong>). That deletes the tools you've downloaded; they
+download again the next time you open them.</p>
 <p><em>Or let biolaunch start it:</em> if biolaunch finds no container engine when it opens, it
 offers to install Podman Desktop for you (with Homebrew if you have it, otherwise by
-opening the download page). You still do steps 2–4.</p>
+opening the download page). You still do steps 2 and 3.</p>
 <h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
 <p>On Linux, Podman runs directly, with no virtual machine. It runs <strong>rootless</strong>: as
 your own user, with no special rights once it's set up. Installing it needs

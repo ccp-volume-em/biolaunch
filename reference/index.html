@@ -5092,7 +5092,9 @@ service and Podman needs nothing started. Apptainer has no engine at all.</p>
 only stops what it started (setting <code>engine_stop_on_exit</code>).</p>
 <p>On macOS, biolaunch also sizes the Podman machine's memory whenever it creates or
 starts the machine (setting <code>podman_machine_memory</code>): see
-<a class="autorefs autorefs-internal" title="suggested_machine_memory_mib(total_bytes)" href="#biolaunch.engine.suggested_machine_memory_mib"><code>suggested_machine_memory_mib</code></a>.</p>
+<a class="autorefs autorefs-internal" title="suggested_machine_memory_mib(total_bytes)" href="#biolaunch.engine.suggested_machine_memory_mib"><code>suggested_machine_memory_mib</code></a>.
+On an Apple Silicon Mac it creates the machine with Rosetta, so Intel/AMD tools run
+well; an existing machine is never recreated, because that deletes its images.</p>
 
 
 
