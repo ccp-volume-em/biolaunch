@@ -143,9 +143,14 @@ for Intel/AMD run under emulation: slower, and without the GPU. All the standard
 are built only for Intel/AMD at the moment. [Tips: ARM and Intel/AMD](tips.md#arm-and-intelamd-processors)
 explains what that means and how to get the best from it. If something fails:
 
-- **Very slow on a Mac**: turn on **Rosetta**: Podman Desktop → Settings →
-  Preferences, or Docker Desktop → Settings → General ("Use Rosetta for x86_64/amd64
-  emulation", with the Apple Virtualization framework).
+- **Very slow on a Mac, or the tool closes as it starts**: turn on **Rosetta**. Without
+  it, Intel/AMD tools run under QEMU, which is slower and crashes some (napari
+  segfaults while loading). In Podman Desktop, turn on Settings → Preferences →
+  Rosetta, then delete the Podman machine and create a new one with the **Apple
+  HyperVisor** provider: restarting it isn't enough
+  ([details](install-podman.md#macos-144-sonoma-or-newer)). In Docker Desktop: Settings →
+  General ("Use Rosetta for x86_64/amd64 emulation", with the Apple Virtualization
+  framework).
 - **"exec format error"** on Linux: emulation isn't installed. It needs administrator
   rights once: ask IT to install `qemu-user-static` (with `binfmt-support` on
   Ubuntu/Debian). `biolaunch doctor` shows whether it's there.

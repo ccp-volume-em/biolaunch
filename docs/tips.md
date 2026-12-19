@@ -55,8 +55,10 @@ the command line. Leave it on *Automatic* otherwise.
 
 1. **Turn on Rosetta** in your engine. Emulated tools run much faster with it (see
    the table above).
-    - Podman Desktop: **Settings → Preferences → Rosetta**, then restart the Podman
-      machine.
+    - Podman: a machine biolaunch creates has Rosetta already. Otherwise, turn on
+      **Settings → Preferences → Rosetta** in Podman Desktop, then delete the machine
+      and create a new one with the **Apple HyperVisor** provider (restarting isn't
+      enough). See [Installing Podman](install-podman.md#macos-144-sonoma-or-newer).
     - Docker Desktop: **Settings → General → Use Rosetta for x86_64/amd64
       emulation** (with the *Apple Virtualization framework*).
 2. **Give the engine plenty of memory.** Emulation itself uses some. See

@@ -5,6 +5,23 @@ What's left to do, most important first. Finished work moves to
 
 ## Next
 
+- [ ] Say when a tool crashes as it starts. When napari segfaulted under QEMU, the
+      session still said it was running and the browser showed an empty desktop.
+      Notice the tool's process ending and show the last lines of its output, with
+      advice from `troubleshoot.py`.
+- [ ] Keep core dumps out of the person's work folder: a crash under QEMU wrote an
+      830 MB `qemu_python3.11_*.core` into `/work` (e.g. run tools with a core size
+      limit of 0, or a working directory that isn't the shared folder).
+- [ ] Tell people with an existing Podman machine without Rosetta (`podman machine
+      inspect` reports `"Rosetta": false`, or the provider is `libkrun`) that
+      Intel/AMD tools run under QEMU, and how to recreate the machine. The emulation
+      note now says "Rosetta or QEMU" even when it could tell which.
+- [ ] Check the napari-clemreg-empanada catalogue entry's `python:` path: it gives
+      `/opt/Python-3.9.21/python`, but the `testing` image runs
+      `/opt/venv/bin/python3.11`.
+- [ ] Tell the RFI that their napari-clemreg-empanada `testing` image ships a pyarrow
+      that needs NumPy 2 with NumPy 1.26.4: `import pyarrow` fails (pandas skips it,
+      so napari still starts, but anything that needs pyarrow won't work).
 - [ ] Test the RFI napari-clemreg-empanada image end to end on real hardware (Linux
       workstation with an NVIDIA GPU, a Mac, a Windows laptop, a Slurm cluster). In
       particular: a read-only system disk and an arbitrary user ID. Set
