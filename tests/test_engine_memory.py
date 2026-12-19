@@ -1,5 +1,6 @@
 """Sizing the Podman machine's memory on macOS, without a real engine."""
 
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -28,11 +29,16 @@ def test_machine_leaves_4_gb_up_to_16_gb_and_6_gb_above(laptop_gb, machine_mib):
 class FakePodman:
     """Records the podman commands biolaunch runs; starts "working" once started."""
 
-    def __init__(self, monkeypatch, machines, osn="darwin", laptop_gb=16):
+    def __init__(
+        self, monkeypatch, machines, osn="darwin", laptop_gb=16, cpu="x86_64", rosetta=True
+    ):
         self.machines = machines
         self.commands: list[list[str]] = []
         self.started = False
         monkeypatch.setattr(engine, "_os", lambda: osn)
+        monkeypatch.setattr(engine.platform, "machine", lambda: cpu)
+        inspect = json.dumps([{"Name": "podman-machine-default", "Rosetta": rosetta}])
+        monkeypatch.setattr(engine, "run_probe", lambda argv, *a, **k: inspect)
         monkeypatch.setattr(engine, "_podman_machines", lambda: self.machines)
         monkeypatch.setattr(engine, "_run", self.run)
         monkeypatch.setattr(engine, "detect_runtimes", self.detect)

@@ -25,6 +25,31 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-19: New Podman machines on Apple Silicon use `applehv`, for Rosetta (proposed, to be confirmed)
+
+*Drafted by an AI assistant (Claude Opus 5.5) from what it found on the maintainer's
+Mac; the maintainer asked for it but hasn't yet given reasons in their own words.*
+
+- **Decision:** when biolaunch creates the Podman machine on an Apple Silicon Mac, it
+  passes `--provider applehv`, so the machine gets Rosetta (Podman's default for that
+  provider). If the new machine still reports no Rosetta (e.g. it is turned off in
+  Podman Desktop), biolaunch says how to fix it. An existing machine is never changed.
+- **Why:** napari + CLEM-Reg + Empanada closed as it started on a Mac whose machine
+  used `libkrun`, Podman's other macOS provider, which can't use Rosetta. Under QEMU,
+  `import pyarrow` (which napari imports through pandas) segfaults every time. Under
+  Rosetta on an `applehv` machine it raises an ordinary `ImportError` instead (the
+  image's pyarrow needs NumPy 2 but has 1.26), which pandas skips, and a napari viewer
+  starts in about 16 s. QEMU is also several times slower.
+  Podman adds Rosetta only when it creates a machine, so turning on the Podman Desktop
+  setting and restarting changed nothing.
+- **Alternatives considered:** keeping Podman's default provider (`libkrun`, which
+  gives containers GPU access through Vulkan, but no biolaunch tool uses that, and
+  most tools are Intel/AMD-only); recreating existing machines automatically (deletes
+  every downloaded image and anything built locally, so left to the person, with
+  instructions).
+- **Effect on results:** none on numbers. Tools that crashed under QEMU now run.
+- **Decided by:** Martin Jones, to be confirmed. **Links:** pull request to follow.
+
 ## 2026-12-17: Choose between curated tool versions; napari recommends `testing`
 
 *Drafted by an AI assistant (Claude Opus 5.5). The reasons are the maintainer's own;

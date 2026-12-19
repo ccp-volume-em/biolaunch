@@ -10,11 +10,14 @@ only stops what it started (setting ``engine_stop_on_exit``).
 On macOS, biolaunch also sizes the Podman machine's memory whenever it creates or
 starts the machine (setting ``podman_machine_memory``): see
 [`suggested_machine_memory_mib`][biolaunch.engine.suggested_machine_memory_mib].
+On an Apple Silicon Mac it creates the machine with Rosetta, so Intel/AMD tools run
+well; an existing machine is never recreated, because that deletes its images.
 """
 
 from __future__ import annotations
 
 import json
+import platform
 import shutil
 import subprocess
 import sys
@@ -52,6 +55,10 @@ def _os() -> str:
     if sys.platform.startswith("win"):
         return "windows"
     return "darwin" if sys.platform == "darwin" else "linux"
+
+
+def _apple_silicon() -> bool:
+    return _os() == "darwin" and platform.machine().lower() in ("arm64", "aarch64")
 
 
 def _docker_desktop_exe() -> str | None:
@@ -197,6 +204,39 @@ def _size_machine(policy: str, total_bytes: int, progress: Progress) -> list[str
     return []
 
 
+def _rosetta_args(progress: Progress) -> list[str]:
+    """``init`` arguments that give a new Podman machine Rosetta on an Apple Silicon Mac.
+
+    Most tool images are built only for Intel/AMD. Rosetta runs them on the
+    ``applehv`` provider alone; Podman's other macOS provider, ``libkrun``, falls
+    back to QEMU, which is several times slower and crashes some libraries
+    (pyarrow, which napari imports, dies on loading). Podman turns Rosetta on by
+    default for ``applehv`` machines, and only when it creates them.
+    """
+    if not _apple_silicon():
+        return []
+    progress("Podman's virtual machine will use Rosetta to run Intel/AMD tools.")
+    return ["--provider", "applehv"]
+
+
+def _warn_if_no_rosetta(progress: Progress) -> None:
+    """Say so if a machine biolaunch just created came up without Rosetta."""
+    if not _apple_silicon():
+        return
+    raw = run_probe(["podman", "machine", "inspect"])
+    try:
+        info = json.loads(raw) if raw else []
+    except ValueError:
+        return
+    if info and info[0].get("Rosetta") is False:
+        progress(
+            "Podman's virtual machine was created without Rosetta, so Intel/AMD tools "
+            "will be slow and some may crash. To fix it: in Podman Desktop, turn on "
+            "Settings → Preferences → Rosetta, then delete the machine and create a new "
+            "one (Settings → Resources). That deletes the tools you downloaded."
+        )
+
+
 def _flag_file() -> Path:
     return paths.state_dir() / _STARTED_FLAG
 
@@ -261,7 +301,9 @@ def ensure_running(
     if name == "podman":
         memory_args = _size_machine(machine_memory, psutil.virtual_memory().total, progress)
         if not _podman_machines():
-            _run(["podman", "machine", "init", "--now", *memory_args], progress)
+            rosetta_args = _rosetta_args(progress)
+            _run(["podman", "machine", "init", "--now", *memory_args, *rosetta_args], progress)
+            _warn_if_no_rosetta(progress)
         else:
             _run(["podman", "machine", "start"], progress)
     elif osn == "darwin":
