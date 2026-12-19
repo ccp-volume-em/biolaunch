@@ -9,6 +9,11 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The macOS app shows its version.** Finder's *Get Info* and the app's *About* box
+  showed 0.0.0; they now show biolaunch's real version.
+
 ## [0.6.0] - 2026-12-19
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude

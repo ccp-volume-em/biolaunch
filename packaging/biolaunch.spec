@@ -9,9 +9,12 @@
 # On macOS the folder is wrapped in biolaunch.app.
 # ruff: noqa
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
+# macOS shows the bundle's version in Finder and the About box; without it, 0.0.0.
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
 ICONS = ROOT / "build" / "icons"
 icon = {"win32": ICONS / "biolaunch.ico", "darwin": ICONS / "biolaunch.icns"}.get(
     sys.platform, ICONS / "biolaunch.png")
@@ -41,7 +44,8 @@ coll = COLLECT(cli_exe, cli_a.binaries, cli_a.datas, gui_exe, gui_a.binaries, gu
                name="biolaunch")
 if sys.platform == "darwin":
     app = BUNDLE(coll, name="biolaunch.app", icon=str(icon) if icon.exists() else None,
-                 bundle_identifier="org.ccp-volume-em.biolaunch",
+                 bundle_identifier="org.ccp-volume-em.biolaunch", version=VERSION,
                  info_plist={"CFBundleExecutable": "biolaunch-gui",
+                             "CFBundleVersion": VERSION,
                              "NSHighResolutionCapable": True,
                              "LSMinimumSystemVersion": "14.4"})
