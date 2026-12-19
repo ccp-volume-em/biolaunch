@@ -12,7 +12,8 @@ Development (tests, CI and developer docs).
 ### Fixed
 
 - **The macOS app shows its version.** Finder's *Get Info* and the app's *About* box
-  showed 0.0.0; they now show biolaunch's real version.
+  showed 0.0.0; they now show biolaunch's real version
+  ([#53](https://github.com/ccp-volume-em/biolaunch/pull/53)).
 
 ## [0.6.0] - 2026-12-19
 
