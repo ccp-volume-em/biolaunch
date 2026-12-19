@@ -31,9 +31,11 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 Mac; the maintainer asked for it but hasn't yet given reasons in their own words.*
 
 - **Decision:** when biolaunch creates the Podman machine on an Apple Silicon Mac, it
-  passes `--provider applehv`, so the machine gets Rosetta (Podman's default for that
-  provider). If the new machine still reports no Rosetta (e.g. it is turned off in
-  Podman Desktop), biolaunch says how to fix it. An existing machine is never changed.
+  passes `--provider applehv` and, for that one command only, a Podman configuration
+  override (`CONTAINERS_CONF_OVERRIDE`) saying `rosetta = true`. The person's own
+  `containers.conf` isn't changed. If they already set their own override, biolaunch
+  uses theirs instead. If the new machine still reports no Rosetta, biolaunch says how
+  to fix it. An existing machine is never changed.
 - **Why:** napari + CLEM-Reg + Empanada closed as it started on a Mac whose machine
   used `libkrun`, Podman's other macOS provider, which can't use Rosetta. Under QEMU,
   `import pyarrow` (which napari imports through pandas) segfaults every time. Under
@@ -41,12 +43,18 @@ Mac; the maintainer asked for it but hasn't yet given reasons in their own words
   image's pyarrow needs NumPy 2 but has 1.26), which pandas skips, and a napari viewer
   starts in about 16 s. QEMU is also several times slower.
   Podman adds Rosetta only when it creates a machine, so turning on the Podman Desktop
-  setting and restarting changed nothing.
+  setting and restarting changed nothing. Podman 6.2 also leaves Rosetta off unless
+  its configuration turns it on: throwaway `applehv` machines created with a blank
+  configuration had no Rosetta, and one created through biolaunch's override had it.
+  (`CONTAINERS_MACHINE_ROSETTA` doesn't exist in Podman 6.2.)
 - **Alternatives considered:** keeping Podman's default provider (`libkrun`, which
   gives containers GPU access through Vulkan, but no biolaunch tool uses that, and
   most tools are Intel/AMD-only); recreating existing machines automatically (deletes
   every downloaded image and anything built locally, so left to the person, with
-  instructions).
+  instructions); writing `rosetta = true` into the person's own `containers.conf`
+  (changes Podman for everything else they do, not only biolaunch's machine). The
+  override also wins over someone who set `rosetta = false` in their own
+  configuration; that seemed rare enough to accept.
 - **Effect on results:** none on numbers. Tools that crashed under QEMU now run.
 - **Decided by:** Martin Jones, to be confirmed. **Links:** [#50](https://github.com/ccp-volume-em/biolaunch/pull/50).
 

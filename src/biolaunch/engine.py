@@ -17,6 +17,7 @@ well; an existing machine is never recreated, because that deletes its images.
 from __future__ import annotations
 
 import json
+import os
 import platform
 import shutil
 import subprocess
@@ -204,19 +205,38 @@ def _size_machine(policy: str, total_bytes: int, progress: Progress) -> list[str
     return []
 
 
-def _rosetta_args(progress: Progress) -> list[str]:
-    """``init`` arguments that give a new Podman machine Rosetta on an Apple Silicon Mac.
+_ROSETTA_CONF = "podman-rosetta.conf"
 
-    Most tool images are built only for Intel/AMD. Rosetta runs them on the
-    ``applehv`` provider alone; Podman's other macOS provider, ``libkrun``, falls
-    back to QEMU, which is several times slower and crashes some libraries
-    (pyarrow, which napari imports, dies on loading). Podman turns Rosetta on by
-    default for ``applehv`` machines, and only when it creates them.
+
+def _rosetta_init(progress: Progress) -> tuple[list[str], dict[str, str] | None]:
+    """``init`` arguments and environment that give a new Podman machine Rosetta.
+
+    Only on an Apple Silicon Mac. Most tool images are built only for Intel/AMD.
+    Rosetta runs them on the ``applehv`` provider alone; Podman's other macOS
+    provider, ``libkrun``, falls back to QEMU, which is several times slower and
+    crashes some libraries (pyarrow, which napari imports, dies on loading).
+    Podman leaves Rosetta off unless its configuration says ``rosetta = true``,
+    and reads that only when it creates a machine. An override file passed
+    through ``CONTAINERS_CONF_OVERRIDE`` turns it on for this one command,
+    without changing the person's own ``containers.conf``.
+
+    Returns
+    -------
+    tuple
+        Extra ``podman machine init`` arguments, and the environment to run it
+        with (``None``: unchanged).
     """
     if not _apple_silicon():
-        return []
+        return [], None
     progress("Podman's virtual machine will use Rosetta to run Intel/AMD tools.")
-    return ["--provider", "applehv"]
+    if os.environ.get("CONTAINERS_CONF_OVERRIDE"):
+        # Someone's own override wins; the check after init reports if it turns
+        # Rosetta off.
+        return ["--provider", "applehv"], None
+    conf = paths.state_dir() / _ROSETTA_CONF
+    conf.parent.mkdir(parents=True, exist_ok=True)
+    conf.write_text("[machine]\nrosetta = true\n")
+    return ["--provider", "applehv"], {**os.environ, "CONTAINERS_CONF_OVERRIDE": str(conf)}
 
 
 def _warn_if_no_rosetta(progress: Progress) -> None:
@@ -241,10 +261,17 @@ def _flag_file() -> Path:
     return paths.state_dir() / _STARTED_FLAG
 
 
-def _run(argv: list[str], progress: Progress, timeout: float = 900) -> None:
+def _run(
+    argv: list[str], progress: Progress, timeout: float = 900, env: dict[str, str] | None = None
+) -> None:
     progress("$ " + " ".join(argv))
     proc = subprocess.Popen(
-        argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, **hidden_window()
+        argv,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        env=env,
+        **hidden_window(),
     )
     assert proc.stdout is not None
     deadline = time.monotonic() + timeout
@@ -301,8 +328,12 @@ def ensure_running(
     if name == "podman":
         memory_args = _size_machine(machine_memory, psutil.virtual_memory().total, progress)
         if not _podman_machines():
-            rosetta_args = _rosetta_args(progress)
-            _run(["podman", "machine", "init", "--now", *memory_args, *rosetta_args], progress)
+            rosetta_args, env = _rosetta_init(progress)
+            _run(
+                ["podman", "machine", "init", "--now", *memory_args, *rosetta_args],
+                progress,
+                env=env,
+            )
             _warn_if_no_rosetta(progress)
         else:
             _run(["podman", "machine", "start"], progress)

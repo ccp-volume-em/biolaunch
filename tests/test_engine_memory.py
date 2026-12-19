@@ -1,6 +1,7 @@
 """Sizing the Podman machine's memory on macOS, without a real engine."""
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -27,18 +28,25 @@ def test_machine_leaves_4_gb_up_to_16_gb_and_6_gb_above(laptop_gb, machine_mib):
 
 
 class FakePodman:
-    """Records the podman commands biolaunch runs; starts "working" once started."""
+    """Records the podman commands biolaunch runs; starts "working" once started.
 
-    def __init__(
-        self, monkeypatch, machines, osn="darwin", laptop_gb=16, cpu="x86_64", rosetta=True
-    ):
+    Like Podman 6.2, a machine it creates has Rosetta only if the configuration
+    ``init`` ran with says ``rosetta = true``: here, an override file named by
+    ``CONTAINERS_CONF_OVERRIDE`` (the person's own ``containers.conf`` is taken to
+    say nothing about Rosetta).
+    """
+
+    def __init__(self, monkeypatch, machines, osn="darwin", laptop_gb=16, cpu="x86_64", state=None):
         self.machines = machines
         self.commands: list[list[str]] = []
         self.started = False
+        self.rosetta = False
+        monkeypatch.delenv("CONTAINERS_CONF_OVERRIDE", raising=False)
+        if state is not None:
+            monkeypatch.setattr(engine.paths, "state_dir", lambda: state)
         monkeypatch.setattr(engine, "_os", lambda: osn)
         monkeypatch.setattr(engine.platform, "machine", lambda: cpu)
-        inspect = json.dumps([{"Name": "podman-machine-default", "Rosetta": rosetta}])
-        monkeypatch.setattr(engine, "run_probe", lambda argv, *a, **k: inspect)
+        monkeypatch.setattr(engine, "run_probe", self.probe)
         monkeypatch.setattr(engine, "_podman_machines", lambda: self.machines)
         monkeypatch.setattr(engine, "_run", self.run)
         monkeypatch.setattr(engine, "detect_runtimes", self.detect)
@@ -47,10 +55,16 @@ class FakePodman:
             engine.psutil, "virtual_memory", lambda: SimpleNamespace(total=laptop_gb * GIB)
         )
 
-    def run(self, argv, progress, timeout=900):
+    def run(self, argv, progress, timeout=900, env=None):
         self.commands.append(argv)
+        if argv[2] == "init" and env and env.get("CONTAINERS_CONF_OVERRIDE"):
+            conf = Path(env["CONTAINERS_CONF_OVERRIDE"]).read_text()
+            self.rosetta = "[machine]" in conf and "rosetta = true" in conf
         if argv[2] in ("init", "start"):
             self.started = True
+
+    def probe(self, argv, *args, **kwargs):
+        return json.dumps([{"Name": "podman-machine-default", "Rosetta": self.rosetta}])
 
     def detect(self, osn):
         return {"podman": RuntimeInfo("podman", "/opt/podman/bin/podman", usable=self.started)}
