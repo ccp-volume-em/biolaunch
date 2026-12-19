@@ -2054,6 +2054,13 @@ greyed out until you tick <strong>I understand the risks</strong>:</p>
 </tr>
 </tbody>
 </table>
+<p>The <strong>first launch of a tool</strong> (or of a new version) downloads its container image,
+often several GB. While it downloads, a bar under the table shows how far it has got,
+e.g. <em>1.2 GB of 2.3 GB (52%)</em>. This happens only once: the image is then kept on this
+computer, so later launches start without downloading. On Windows, with Apptainer,
+and with Podman on Linux unless its socket service is on, biolaunch can't read the
+engine's progress reports: the bar then moves without a percentage, and the status
+shows the size and the time so far.</p>
 <p>If a launch fails, this tab shows a plain-language explanation of what went wrong.</p>
 <h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <p>Container images are large and are never deleted automatically. The <strong>Storage</strong> tab
