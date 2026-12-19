@@ -59,6 +59,7 @@ from .. import (
 from ..catalog import load_catalog, load_settings
 from ..decide import choose_runtime
 from ..detect import detect as _detect_host
+from ..detect import restore_host_libraries
 from ..prepare import LaunchBlocked, prepare
 from ..records import LaunchConfig
 from ..session import Session, new_session_id
@@ -1341,6 +1342,7 @@ class MainWindow(QMainWindow):
 
 def main() -> int:
     """Start the desktop app."""
+    restore_host_libraries()
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName("biolaunch")
     app.setWindowIcon(app_icon())
