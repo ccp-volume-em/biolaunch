@@ -9,6 +9,18 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-20
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). It helped write the launch window fix, and the change to the screenshot
+script so its pictures are sized after the window fits its screen. It found the
+disk-space check measuring the system disk after Podman's images were moved to another
+disk, and wrote the per-disk check and its tests (expected values worked out by hand).
+It also wrote the **Show log** documentation. Tried on the maintainer's Ubuntu 24.04
+workstation: **Setup check** and `biolaunch storage` with Podman's images on a second
+disk. The maintainer reviewed every change through pull requests. Not tried: the
+per-disk check with Docker, or on macOS or Windows by hand.
+
 ### Changed
 
 - **The docs explain following a tool's terminal output** with **Show log**: what
@@ -491,7 +503,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/ccp-volume-em/biolaunch/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.0...v0.6.1
