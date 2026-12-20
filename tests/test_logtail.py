@@ -1,5 +1,6 @@
 """Turning a tool's terminal output into readable text for the log window."""
 
+from biolaunch import logtail
 from biolaunch.logtail import clean_log_text, read_tail
 
 
@@ -35,3 +36,26 @@ def test_tail_starts_at_a_whole_line(tmp_path):
 
 def test_a_missing_log_reads_as_empty(tmp_path):
     assert read_tail(tmp_path / "none.log") == ("", -1)
+
+
+def test_utf8_logs_are_read_as_utf8(tmp_path):
+    log = tmp_path / "s.log"
+    log.write_bytes("» Segmenting █\n".encode())
+    assert read_tail(log) == ("» Segmenting █\n", 18)
+
+
+def test_a_windows_code_page_log_is_still_readable(tmp_path, monkeypatch):
+    # On Windows biolaunch's own "»" can reach the log as cp1252 byte 0xBB, which
+    # isn't valid UTF-8. It must still show as "»", not as a replacement mark.
+    monkeypatch.setattr(logtail, "_fallback_encoding", lambda: "cp1252")
+    log = tmp_path / "s.log"
+    log.write_bytes(b"\xbb start napari\n")
+    assert read_tail(log) == ("» start napari\n", 15)
+
+
+def test_a_cut_inside_a_utf8_character_is_dropped_with_its_line(tmp_path):
+    # "█" is 3 bytes. Reading the last 7 bytes of "a█\nb█\n" (10 bytes) starts inside
+    # the first "█"; that partial line goes, and the rest is still read as UTF-8.
+    log = tmp_path / "s.log"
+    log.write_bytes("a█\nb█\n".encode())
+    assert read_tail(log, max_bytes=7) == ("b█\n", 10)

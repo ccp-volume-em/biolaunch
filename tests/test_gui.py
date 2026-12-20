@@ -276,11 +276,11 @@ def test_log_window_follows_new_output(qapp, tmp_path):
     from biolaunch.gui.log_window import LogWindow
 
     log = tmp_path / "s.log"
-    log.write_text("» start napari\n")
+    log.write_text("» start napari\n", encoding="utf-8")
     w = LogWindow("Log", str(log))
     try:
         assert w.text.toPlainText() == "» start napari\n"
-        with log.open("a") as fh:
+        with log.open("a", encoding="utf-8") as fh:
             fh.write("Downloading model\r\x1b[32mDownloaded model\x1b[0m\n")
         w.refresh()
         assert w.text.toPlainText() == "» start napari\nDownloaded model\n"
@@ -297,7 +297,7 @@ def test_a_new_launch_can_show_its_log_straight_away(qapp, monkeypatch, tmp_path
     monkeypatch.setattr(gui, "_detect_host", lambda: host())
     log = tmp_path / "logs" / "ana-napari-1.log"
     log.parent.mkdir()
-    log.write_text("Error: could not start\n")
+    log.write_text("Error: could not start\n", encoding="utf-8")
     Session(
         "ana-napari-1",
         "napari-clemreg-empanada",

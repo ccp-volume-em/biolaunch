@@ -8,6 +8,7 @@ can be tested.
 
 from __future__ import annotations
 
+import locale
 import re
 from pathlib import Path
 
@@ -41,6 +42,22 @@ def clean_log_text(text: str) -> str:
     return "\n".join(lines)
 
 
+def _fallback_encoding() -> str:
+    return locale.getpreferredencoding(False)
+
+
+def _decode(raw: bytes) -> str:
+    """Decode log bytes: UTF-8, else the computer's own encoding.
+
+    Tools in containers write UTF-8. On Windows, before Python 3.15, biolaunch's own
+    messages reach the log in the Windows code page (e.g. cp1252) instead.
+    """
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode(_fallback_encoding(), "replace")
+
+
 def read_tail(path: str | Path, max_bytes: int = 200_000) -> tuple[str, int]:
     """Read the last part of a log file, cleaned for display.
 
@@ -69,7 +86,6 @@ def read_tail(path: str | Path, max_bytes: int = 200_000) -> tuple[str, int]:
             raw = fh.read(size - start)
     except OSError:
         return "", -1
-    text = raw.decode("utf-8", "replace")
-    if start > 0:
-        text = text.partition("\n")[2]
-    return clean_log_text(text), size
+    if start > 0:  # cut on a line boundary, never inside a multi-byte character
+        raw = raw.partition(b"\n")[2]
+    return clean_log_text(_decode(raw)), size
