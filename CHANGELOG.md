@@ -9,6 +9,19 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). It wrote the live log window, its text clean-up (colour codes, progress
+bars, Windows code-page logs) and their tests, and found that **Show log** looked
+broken after a failed launch because no session was selected. It also found that GPU
+start-up errors got folder advice, and wrote the new advice and its tests from the
+exact messages seen on the maintainer's Ubuntu 24.04 workstation. Expected test values
+were worked out by hand. Tried there: the text clean-up on a real napari-clemreg log;
+the Windows tests ran on GitHub. The maintainer reviewed every change through pull
+requests. Not tried: the log window on a real screen (tests run it without one), and
+on macOS or Windows by hand.
+
 ### Changed
 
 - **Show log updates live.** It now opens a window that follows everything the tool
@@ -458,7 +471,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.5.0...v0.6.0
