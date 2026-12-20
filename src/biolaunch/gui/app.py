@@ -75,6 +75,7 @@ from .common import (
     usage_bar,
 )
 from .launch_dialog import MODE_NAMES, LaunchDialog
+from .log_window import LogWindow
 
 REFRESH_MS = 3000
 
@@ -144,6 +145,7 @@ class MainWindow(QMainWindow):
         self.statusBar().addWidget(self.engine_label, 1)
         self.statusBar().addPermanentWidget(QLabel(f"biolaunch {__version__}"))
 
+        self._log_windows: dict[str, LogWindow] = {}  # one live log window per session
         self.timer = QTimer(self, interval=REFRESH_MS)
         self.timer.timeout.connect(self.refresh_sessions)
         self.timer.start()
@@ -484,6 +486,7 @@ class MainWindow(QMainWindow):
             placeholder.save()
         self.tabs.setCurrentIndex(1)
         self.refresh_sessions()
+        self.select_session(sid)  # so Show log works straight away, even if it fails
         QTimer.singleShot(1500, self.refresh_quick_access)
 
     # ==================================================================
@@ -665,6 +668,13 @@ class MainWindow(QMainWindow):
                     t.selectRow(r)
         self._update_session_buttons()
 
+    def select_session(self, sid: str) -> None:
+        """Select a session's row in the Running tab, if it's listed."""
+        for r, s in enumerate(getattr(self, "current_sessions", [])):
+            if s.id == sid:
+                self.sessions_table.selectRow(r)
+                return
+
     def _selected_session(self) -> Session | None:
         rows = {i.row() for i in self.sessions_table.selectedIndexes()}
         sessions = getattr(self, "current_sessions", [])
@@ -744,9 +754,17 @@ class MainWindow(QMainWindow):
 
     def show_log(self) -> None:
         s = self._selected_session()
-        if s:
-            text = Path(s.log).read_text(errors="replace")[-60000:]
-            self._show_text(f"Log of {s.id}", text)
+        if not s:
+            return
+        windows = self._log_windows
+        win = windows.get(s.id)
+        if win is None:
+            win = LogWindow(f"Log of {s.id}", s.log, self)
+            win.destroyed.connect(lambda _=None, sid=s.id: windows.pop(sid, None))
+            windows[s.id] = win
+        win.show()
+        win.raise_()
+        win.activateWindow()
 
     def show_record(self) -> None:
         s = self._selected_session()

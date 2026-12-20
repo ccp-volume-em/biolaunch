@@ -93,7 +93,11 @@ your IT team. **★ Add to Quick Access…** saves the whole set-up under a name
   removed. Use this normally.
 - **Force stop** ends it immediately. Unsaved work *in the tool* is lost. Files it has
   already written to your folders are kept. Use it when a tool hangs.
-- **Show log** shows what happened, useful when asking for help.
+- **Show log** shows everything the tool prints: model downloads, pipeline progress
+  (e.g. Nextflow), warnings and errors. It updates live while the window is open, so
+  you can keep it beside the tool. It's also what to send when asking for help.
+  Prefer a terminal? `tail -f` the session's file in the logs folder (see *Settings*
+  in **Setup check** for where it is).
 - **Launch record** shows exactly what ran.
 
 Closing the biolaunch window **doesn't stop your tools**. biolaunch keeps running

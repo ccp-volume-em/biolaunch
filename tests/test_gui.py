@@ -270,3 +270,60 @@ def test_app_icon_is_the_cube_logo(qapp, size):
         assert colour(144, 112).name() == "#fcc6a3"
         assert colour(40, 150).name() == "#f9b785"
         assert colour(250, 190).name() == "#b5835d"
+
+
+def test_log_window_follows_new_output(qapp, tmp_path):
+    from biolaunch.gui.log_window import LogWindow
+
+    log = tmp_path / "s.log"
+    log.write_text("» start napari\n")
+    w = LogWindow("Log", str(log))
+    try:
+        assert w.text.toPlainText() == "» start napari\n"
+        with log.open("a") as fh:
+            fh.write("Downloading model\r\x1b[32mDownloaded model\x1b[0m\n")
+        w.refresh()
+        assert w.text.toPlainText() == "» start napari\nDownloaded model\n"
+    finally:
+        w.timer.stop()
+        w.close()
+
+
+def test_a_new_launch_can_show_its_log_straight_away(qapp, monkeypatch, tmp_path):
+    from biolaunch.gui import app as gui
+    from biolaunch.session import Session
+
+    monkeypatch.setenv("BIOLAUNCH_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(gui, "_detect_host", lambda: host())
+    log = tmp_path / "logs" / "ana-napari-1.log"
+    log.parent.mkdir()
+    log.write_text("Error: could not start\n")
+    Session(
+        "ana-napari-1",
+        "napari-clemreg-empanada",
+        "x11",
+        "podman",
+        "ana",
+        "ws1",
+        "",
+        status="failed",
+        message="Couldn't start",
+        log=str(log),
+    ).save()
+    w = gui.MainWindow()
+    try:
+        w.refresh_sessions()
+        assert not w.btn_log.isEnabled()  # nothing selected yet
+        w.select_session("ana-napari-1")
+        assert w.btn_log.isEnabled()
+        w.show_log()
+        w.show_log()  # a second click brings the same window forward
+        assert list(w._log_windows) == ["ana-napari-1"]
+        assert "could not start" in w._log_windows["ana-napari-1"].text.toPlainText()
+    finally:
+        for win in list(w._log_windows.values()):
+            win.timer.stop()
+            win.close()
+        w.quitting = True
+        w.timer.stop()
+        w.close()
