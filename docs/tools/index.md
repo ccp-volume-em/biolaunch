@@ -43,6 +43,9 @@ documentation.
   tools use each image's `latest` tag until they are pinned too. Your launch record
   always notes the exact version (`image_digest`) you ran, so you can cite and repeat
   it.
+- **Messages a tool prints**, such as a plugin's progress, model downloads, warnings
+  and errors, appear in **Running** → **Show log**, which updates live. See
+  [Following what the tool prints](../usage.md#following-what-the-tool-prints).
 - **First launch** downloads the image: several GB, so allow time and disk space. Later
   launches start in seconds.
 

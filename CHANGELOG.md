@@ -9,6 +9,13 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- **The docs explain following a tool's terminal output** with **Show log**: what
+  appears there (napari plugins' progress and errors, model downloads, Nextflow and
+  other pipelines), in *Using biolaunch*, the tool pages, napari-clemreg's segmentation
+  tips and Troubleshooting.
+
 ## [0.7.0] - 2026-12-20
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
