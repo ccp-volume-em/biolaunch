@@ -9,6 +9,18 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-20
+
+**AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
+Opus 5.5). On the maintainer's Ubuntu 24.04 workstation, it found why GPU launches
+failed with Podman (crun applying read-only before NVIDIA's set-up steps, then the
+same graphics device requested twice under runc), tested runc as the fix, and wrote
+the code change, its test, the docs and the decision-log entry. Tried there: a
+napari-clemreg launch in Xpra windows mode with runc, with the segmentation on the
+GPU, and a dry run showing the new podman command. The maintainer reviewed every
+change through a pull request. Not tried: a GPU launch in *Windows on this screen*
+mode from a build with this fix, other Linux distributions, and Docker.
+
 ### Fixed
 
 - **GPU tools start in *Windows on this screen* mode with Podman and runc.** They
@@ -428,7 +440,8 @@ AI proposed are marked "to be confirmed" in `docs/decisions.md`.
   runner: GitHub retired `macos-13`, so that job waited in the queue and never ran
   ([#14](https://github.com/ccp-volume-em/biolaunch/pull/14)).
 
-[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/ccp-volume-em/biolaunch/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ccp-volume-em/biolaunch/compare/v0.4.0...v0.5.0
