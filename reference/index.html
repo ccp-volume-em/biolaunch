@@ -2287,6 +2287,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#biolaunch.storage.local_storage_roots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        local_storage_roots
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#biolaunch.storage.report" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3365,6 +3376,17 @@
     <span class="md-ellipsis">
       
         free_space
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.storage.local_storage_roots" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        local_storage_roots
       
     </span>
   </a>
@@ -5814,8 +5836,82 @@ containers, or images that favourites or recent launches use.</p>
 <div class="doc doc-object doc-function">
 
 
+<h3 id="biolaunch.storage.local_storage_roots" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">local_storage_roots</span><span class="p">(</span><span class="n">facts</span><span class="p">)</span></code>
+
+<a href="#biolaunch.storage.local_storage_roots" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Where each container engine keeps its images, if that's on this computer.</p>
+<p>Engines in a virtual machine (Docker Desktop, a Podman machine) keep images on
+the machine's own disk, which the free-space check can't see, so they're left out.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>facts</code>
+            </td>
+            <td>
+                  <code>HostFacts or None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>What <code>detect()</code> found.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>A label such as <code>"Podman images"</code>, mapped to the engine's storage folder.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h3 id="biolaunch.storage.report" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">report</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">engines</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
+            <code class="highlight language-python"><span class="n">report</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">engines</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">storage_roots</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span></code>
 
 <a href="#biolaunch.storage.report" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -5823,6 +5919,10 @@ containers, or images that favourites or recent launches use.</p>
     <div class="doc doc-contents ">
 
         <p>Measure everything biolaunch knows about. Can take a few seconds.</p>
+<p>Free space is measured once per disk, for the home folder, biolaunch's data, the
+tool home folders and each engine's image storage (<code>storage_roots</code>, from
+:func:<code>local_storage_roots</code>). Places on the same disk share one entry, named after
+all of them.</p>
 
 
     </div>
