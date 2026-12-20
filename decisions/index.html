@@ -1723,6 +1723,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#podman-gpu-launches-dont-add-devdri-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Podman GPU launches don't add /dev/dri separately
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2217,6 +2228,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#podman-gpu-launches-dont-add-devdri-separately" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Podman GPU launches don't add /dev/dri separately
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2658,6 +2680,27 @@ their own words, and record who decided.</em></p>
   maintainers for an image without Xpra (the <code>muvis-align</code> build target exists but
   isn't pushed). That would save a little download, but isn't needed.</li>
 <li><strong>Effect on results:</strong> none. The same muvis-align code runs either way.</li>
+</ul>
+<h3 id="podman-gpu-launches-dont-add-devdri-separately">Podman GPU launches don't add <code>/dev/dri</code> separately<a class="headerlink" href="#podman-gpu-launches-dont-add-devdri-separately" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Decision:</strong> when a tool gets the NVIDIA GPU through Podman (the CDI device
+  <code>nvidia.com/gpu=all</code>), biolaunch no longer adds <code>--device /dev/dri</code> for the
+  <em>Windows on this screen</em> mode. Without the GPU, and with Docker or Apptainer,
+  nothing changes. Claude proposed this; to be confirmed by the maintainer.</li>
+<li><strong>Why:</strong> NVIDIA's CDI spec already gives the container the card's <code>/dev/dri</code> nodes
+  (<code>card1</code>, <code>renderD128</code>, …). Asking for the whole folder as well requests the same
+  device twice, and runc then fails to start the container with
+  <code>create device inode /dev/dri/card1: … permission denied</code>. This was found on a
+  workstation running Ubuntu 24.04, where Podman has to use runc for GPU launches
+  (see <a href="../install-podman/#linux">Installing Podman → Linux</a>).</li>
+<li><strong>Alternatives considered:</strong> adding only the <code>/dev/dri</code> nodes the CDI spec leaves
+  out (biolaunch would have to read and follow NVIDIA's spec, which changes between
+  toolkit versions); turning the GPU off in this mode (loses CUDA for segmentation).</li>
+<li><strong>Trade-off:</strong> on a computer with a second, non-NVIDIA graphics chip (e.g. Intel
+  graphics driving the screen), that chip's <code>/dev/dri</code> node isn't added when the GPU
+  is on, so OpenGL drawing in direct windows may fall back to the processor. NVIDIA
+  drawing and CUDA are unaffected.</li>
+<li><strong>Effect on results:</strong> none. Only how the windows are drawn can change.</li>
 </ul>
 
 

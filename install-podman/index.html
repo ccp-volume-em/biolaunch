@@ -1952,6 +1952,41 @@ it's missing.</p>
 <p>Membership of the <code>docker</code> group is equivalent to full administrator rights on
 that computer. Rootless Podman gives you the same tools without that risk.</p>
 </div>
+<p><strong>NVIDIA GPUs.</strong> For the GPU to work in containers, IT installs the
+<a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA Container Toolkit</a>
+and describes the GPUs for Podman:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>nvidia-ctk<span class="w"> </span>cdi<span class="w"> </span>generate<span class="w"> </span>--output<span class="o">=</span>/etc/cdi/nvidia.yaml
+</code></pre></div>
+<p>Run this again after every NVIDIA driver update (and reboot first), or containers
+can't find the driver's files.</p>
+<div class="admonition note">
+<p class="admonition-title">Ubuntu 24.04 (Podman 4.9): two extra steps for the GPU</p>
+<ul>
+<li>
+<p><strong>Use runc instead of crun.</strong> biolaunch starts tools with a read-only system
+  disk. The crun 1.14 that comes with Ubuntu 24.04 makes it read-only <em>before</em>
+  NVIDIA's set-up steps run, and those steps need to add a few files, so GPU
+  launches fail with <code>error executing hook /usr/bin/nvidia-cdi-hook</code>. runc runs
+  them first, and the system disk stays read-only afterwards:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>runc
+</code></pre></div>
+<p>Then set it as Podman's runtime, for everyone in
+<code>/etc/containers/containers.conf</code> or for one person in
+<code>~/.config/containers/containers.conf</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[engine]</span>
+<span class="n">runtime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"runc"</span>
+</code></pre></div>
+</li>
+<li>
+<p><strong>Podman 4.9 can't read the newest GPU description.</strong> Recent NVIDIA Container
+  Toolkit versions (1.20, for example) write <code>cdiVersion: 0.7.0</code> with an
+  <code>additionalGids</code> field, which Podman 4.9 rejects (<em>unresolvable CDI devices</em>). After
+  generating it, change <code>cdiVersion</code> to <code>0.6.0</code> and delete the <code>additionalGids</code>
+  lines in <code>/etc/cdi/nvidia.yaml</code>. Also stop the toolkit's
+  <code>nvidia-cdi-refresh</code> service from writing the 0.7 version back.</p>
+</li>
+</ul>
+</div>
 <p><strong>No administrator rights at all?</strong> Use Apptainer instead, which you can install into
 your own account. See <a href="../getting-started/#linux-desktop-or-workstation">Installation → Linux</a>.</p>
 <h2 id="check-that-podman-works">Check that Podman works<a class="headerlink" href="#check-that-podman-works" title="Permanent link">&para;</a></h2>

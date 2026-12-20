@@ -2188,6 +2188,15 @@ Symptoms: <em>TLS handshake timeout</em>, <em>x509 certificate</em>, <em>proxyco
 <li><strong>"NVIDIA GPU found, but containers can't use it"</strong>: IT needs to install the
   <strong>NVIDIA Container Toolkit</strong> (and run <code>nvidia-ctk cdi generate</code> for Podman). Until
   then, set GPU to <em>Don't use the GPU</em>.</li>
+<li><strong><code>error executing hook /usr/bin/nvidia-cdi-hook</code></strong> when starting a tool with the
+  GPU, on Linux with Podman: Podman's runtime (crun 1.14 on Ubuntu 24.04) makes the
+  tool's system disk read-only before NVIDIA's set-up steps can add their files. IT
+  can switch Podman to runc: see
+  <a href="../install-podman/#linux">Installing Podman → Linux</a>. Until then, set GPU to
+  <em>Don't use the GPU</em>.</li>
+<li><strong><code>create device inode /dev/dri/card1: … permission denied</code></strong> when starting a tool
+  with the GPU in <em>Windows on this screen</em> mode: update biolaunch (fixed in the next
+  release). Until then, choose <em>In a web browser</em> or <em>Xpra windows</em>.</li>
 <li><strong>HPC</strong>: request a GPU in your job (<code>--gres=gpu:1</code>). biolaunch gives the container
   only the GPUs your job was given.</li>
 <li>Browser and Xpra modes draw 3D views on the processor. That's fine for most data,
