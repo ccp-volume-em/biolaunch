@@ -9,6 +9,19 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- **Show log updates live.** It now opens a window that follows everything the tool
+  prints, such as model downloads and Nextflow progress, while it's open. Progress bars
+  and colour codes show as plain text. You can keep it open beside the tool
+  ([#58](https://github.com/ccp-volume-em/biolaunch/pull/58)).
+
+### Fixed
+
+- **Show log works straight after a launch, even a failed one.** The new session is
+  selected in the Running tab, so its buttons work without clicking it first
+  ([#58](https://github.com/ccp-volume-em/biolaunch/pull/58)).
+
 ## [0.6.2] - 2026-12-20
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
