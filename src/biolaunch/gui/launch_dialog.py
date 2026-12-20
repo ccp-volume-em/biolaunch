@@ -5,7 +5,7 @@ from __future__ import annotations
 import contextlib
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -42,6 +42,9 @@ from ..records import LaunchConfig
 from .common import STATUS_ICONS, coloured, error_box, heading
 
 FOLDER_ROWS_SHOWN = 4  # the folder table always has room for at least this many
+# Room left for the title bar and borders the window manager adds. Their real size
+# is only known once the window is on screen, when keep_on_screen corrects it.
+FRAME_ALLOWANCE = QSize(16, 48)
 
 MODE_NAMES = {
     "x11": "Windows on this screen",
@@ -55,6 +58,20 @@ ACCESS_HELP = {
     "ro": "The tool can read these files but can't change or delete them (recommended for data).",
     "rw": "The tool can create, change and delete files here.",
 }
+
+
+def keep_on_screen(frame: QRect, inner: QSize, available: QRect) -> tuple[QSize, QPoint]:
+    """Where a window fits inside ``available``, title bar and borders included.
+
+    ``frame`` is the window with its decorations, ``inner`` its contents. Returns
+    the contents' new size and the frame's new top-left corner.
+    """
+    extra = frame.size() - inner
+    size = inner.boundedTo(available.size() - extra)
+    w, h = size.width() + extra.width(), size.height() + extra.height()
+    x = max(available.left(), min(frame.left(), available.left() + available.width() - w))
+    y = max(available.top(), min(frame.top(), available.top() + available.height() - h))
+    return size, QPoint(x, y)
 
 
 class LaunchDialog(QDialog):
@@ -283,8 +300,22 @@ class LaunchDialog(QDialog):
             + m.bottom(),
         ).expandedTo(QSize(900, 720))
         if screen := self.screen():
-            size = size.boundedTo(screen.availableGeometry().size())
+            size = size.boundedTo(screen.availableGeometry().size() - FRAME_ALLOWANCE)
         self.resize(size)
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        # On X11 the window manager adds its frame after the window is shown.
+        QTimer.singleShot(0, self._keep_on_screen)
+
+    def _keep_on_screen(self) -> None:
+        if not (screen := self.screen()):
+            return
+        size, corner = keep_on_screen(self.frameGeometry(), self.size(), screen.availableGeometry())
+        if size != self.size():
+            self.resize(size)
+        if corner != self.frameGeometry().topLeft():
+            self.move(corner)
 
     # ------------------------------------------------------------------
     def _initial_tool(self) -> Tool:
