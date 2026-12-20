@@ -67,13 +67,7 @@ def _prepare_environment(tmp: Path) -> Path:
     os.environ["TZ"] = "UTC"
     if hasattr(time, "tzset"):
         time.tzset()
-    # The launch window shrinks to fit its screen, and the offscreen platform's
-    # default screen is smaller than the pictures.
-    screens = tmp / "screens.json"
-    screens.write_text(
-        json.dumps({"screens": [{"name": "docs", "width": 1920, "height": 1200, "logicalDpi": 96}]})
-    )
-    os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={screens}"
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
     return home
 
 
@@ -293,6 +287,10 @@ def _save(widget, path: Path, aliases: dict[str, str], size: tuple[int, int]) ->
     _relabel(widget, aliases)
     for _ in range(3):
         QApplication.processEvents()
+    # The launch window shrinks to fit its screen once shown, and the offscreen
+    # screen is smaller than the pictures.
+    widget.resize(*size)
+    QApplication.processEvents()
     if not widget.grab().save(str(path)):
         raise SystemExit(f"Couldn't save {path}")
 
