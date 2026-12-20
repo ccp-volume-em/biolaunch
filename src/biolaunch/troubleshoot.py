@@ -35,6 +35,22 @@ KNOWN_PROBLEMS: list[tuple[str, str]] = [
         "One of the folders you chose doesn't exist any more (or a drive was disconnected). "
         "Check the folders in the launch window.",
     ),
+    # Before the general "permission denied": these say it too, but they're about the
+    # GPU, not about folders, and the folder advice sent people the wrong way.
+    (
+        r"error executing hook.*nvidia-cdi-hook",
+        "The GPU couldn't be set up in the container: NVIDIA's set-up steps need to add "
+        "files, but the container's system disk was already read-only. On Ubuntu 24.04 "
+        "this is Podman's crun; ask IT to switch Podman to runc (Troubleshooting → GPU). "
+        "Until then, launch with GPU set to 'off'.",
+    ),
+    (
+        r"error creating device nodes|create device inode",
+        "The container couldn't be given one of this computer's devices (the GPU or the "
+        "graphics card). With the GPU in 'Windows on this screen' mode, update biolaunch "
+        "to 0.6.2 or later, or choose another display mode. Otherwise launch with GPU set "
+        "to 'off', and send the log to your administrator.",
+    ),
     (
         r"permission denied",
         "Permission denied: the tool couldn't read or write a folder. Data "

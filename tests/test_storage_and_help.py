@@ -54,5 +54,34 @@ def test_common_errors_are_explained(error, expected):
     assert expected in explain_failure(error)
 
 
+# Real messages from a workstation (Ubuntu 24.04, Podman 4.9). Both contain
+# "permission denied" or run on GPU set-up, and must not get the folder advice.
+DEV_DRI = (
+    "Error: runc: runc create failed: unable to start container process: error during "
+    "container init: error creating device nodes: create device inode /dev/dri/card1: "
+    "openat card1: permission denied: OCI permission denied"
+)
+CDI_HOOK = (
+    'Error: OCI runtime error: crun: {"msg":"error executing hook `/usr/bin/nvidia-cdi-hook`'
+    ' (exit code: 1)","level":"error","time":"2026-12-19T21:26:58.287453Z"}'
+)
+
+
+def test_a_device_error_is_not_explained_as_a_folder_problem():
+    advice = explain_failure(DEV_DRI)
+    assert "device" in advice and "0.6.2" in advice
+    assert "folder" not in advice
+
+
+def test_the_gpu_hook_error_points_to_runc():
+    advice = explain_failure(CDI_HOOK)
+    assert "runc" in advice and "GPU" in advice
+
+
+def test_a_real_folder_permission_problem_still_gets_the_folder_advice():
+    advice = explain_failure("touch: cannot touch '/data/em/out.tif': Permission denied")
+    assert "/work" in advice
+
+
 def test_unknown_errors_get_no_made_up_explanation():
     assert explain_failure("something entirely new") == ""
