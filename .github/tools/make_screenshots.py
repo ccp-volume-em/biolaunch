@@ -67,7 +67,13 @@ def _prepare_environment(tmp: Path) -> Path:
     os.environ["TZ"] = "UTC"
     if hasattr(time, "tzset"):
         time.tzset()
-    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    # The launch window shrinks to fit its screen, and the offscreen platform's
+    # default screen is smaller than the pictures.
+    screens = tmp / "screens.json"
+    screens.write_text(
+        json.dumps({"screens": [{"name": "docs", "width": 1920, "height": 1200, "logicalDpi": 96}]})
+    )
+    os.environ["QT_QPA_PLATFORM"] = f"offscreen:configfile={screens}"
     return home
 
 
