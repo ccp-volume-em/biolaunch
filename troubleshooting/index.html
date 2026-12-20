@@ -2241,6 +2241,10 @@ explains what that means and how to get the best from it. If something fails:</p
 </ul>
 <h2 id="a-session-is-stuck-or-shows-lost">A session is stuck, or shows "lost"<a class="headerlink" href="#a-session-is-stuck-or-shows-lost" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Check Show log first.</strong> A tool that looks frozen is often still working: a plugin
+  downloading a model, setting up its environment or running a pipeline prints its
+  progress there, not in the tool's window. See
+  <a href="../usage/#following-what-the-tool-prints">Following what the tool prints</a>.</li>
 <li><strong>Stop</strong> first. If nothing happens after about 20 seconds, use <strong>Force stop</strong>.</li>
 <li><strong>Lost</strong> means biolaunch lost contact (e.g. after a restart). <strong>Force stop</strong>
   removes what's left.</li>
@@ -2272,7 +2276,7 @@ in the project's tracker. You need a free <a href="https://github.com/signup">Gi
   <code>biolaunch --version</code>;</li>
 <li>your <strong>set-up</strong>: run <code>biolaunch doctor --offline</code> in a terminal and copy the
   output, or take a screenshot of <strong>Setup check</strong>;</li>
-<li>the <strong>log</strong>: <strong>Running</strong> → select the session → <strong>Show log</strong>;</li>
+<li>the <strong>log</strong>: <strong>Running</strong> → select the session → <strong>Show log</strong> → <strong>Copy</strong>;</li>
 <li>the <strong>launch record</strong>: <strong>Running</strong> → <strong>Launch record</strong>, or the newest file in
   <code>biolaunch-records/</code> in your results folder.</li>
 </ul>

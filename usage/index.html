@@ -803,6 +803,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="While it runs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#following-what-the-tool-prints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Following what the tool prints
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1812,6 +1829,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="While it runs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#following-what-the-tool-prints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Following what the tool prints
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2034,13 +2068,35 @@ your IT team. <strong>★ Add to Quick Access…</strong> saves the whole set-up
   removed. Use this normally.</li>
 <li><strong>Force stop</strong> ends it immediately. Unsaved work <em>in the tool</em> is lost. Files it has
   already written to your folders are kept. Use it when a tool hangs.</li>
-<li><strong>Show log</strong> shows everything the tool prints: model downloads, pipeline progress
-  (e.g. Nextflow), warnings and errors. It updates live while the window is open, so
-  you can keep it beside the tool. It's also what to send when asking for help.
-  Prefer a terminal? <code>tail -f</code> the session's file in the logs folder (see <em>Settings</em>
-  in <strong>Setup check</strong> for where it is).</li>
+<li><strong>Show log</strong> shows everything the tool prints, live (see below). It's also what to
+  send when asking for help.</li>
 <li><strong>Launch record</strong> shows exactly what ran.</li>
 </ul>
+<h3 id="following-what-the-tool-prints">Following what the tool prints<a class="headerlink" href="#following-what-the-tool-prints" title="Permanent link">&para;</a></h3>
+<p>Tools started from biolaunch have no terminal of their own, but much of what they
+report goes to one: anything the tool, or a plugin inside it, writes to the terminal
+(its standard output and error). biolaunch saves all of it, and <strong>Show log</strong> shows it in
+a window that keeps updating while it's open (biolaunch 0.7.0 and later). Keep it beside
+the tool to follow, for example:</p>
+<ul>
+<li><strong>napari plugins</strong> that print progress or results, use progress bars, or log
+  messages, such as segmentation, registration or training plugins;</li>
+<li><strong>model and data downloads</strong> on first use (deep-learning weights, for example);</li>
+<li><strong>pipelines</strong> a plugin runs in the background, such as Nextflow or Snakemake, with
+  their progress tables;</li>
+<li><strong>warnings and errors</strong>, often with the full error report (traceback) that a plugin
+  prints when it fails. When a button in a plugin seems to do nothing, look here first.</li>
+</ul>
+<p>Progress bars show their latest state, and colour codes are removed. If you've scrolled
+up to read something, the window stays there; scroll to the bottom to follow new lines
+again. <strong>Copy</strong> copies the text, for example into a bug report.</p>
+<p>Messages a tool shows only in its own windows stay there, such as those in Fiji's <em>Log</em>
+window.</p>
+<p>Prefer a terminal? Each session's log is a plain text file: the <code>logs</code> folder inside
+the folder listed under <em>Settings</em> in <strong>Setup check</strong>, named after the session. To follow
+it, <code>tail -f</code> that file. On Linux:</p>
+<div class="highlight"><pre><span></span><code>tail<span class="w"> </span>-f<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>ls<span class="w"> </span>-t<span class="w"> </span>~/.local/state/biolaunch/logs/*.log<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1<span class="k">)</span><span class="s2">"</span><span class="w">   </span><span class="c1"># the newest session</span>
+</code></pre></div>
 <p>Closing the biolaunch window <strong>doesn't stop your tools</strong>. biolaunch keeps running
 in the system tray (the icon by the clock), from where you can open or stop them.
 <strong>File → Quit</strong> asks whether to stop running tools or leave them running. If
