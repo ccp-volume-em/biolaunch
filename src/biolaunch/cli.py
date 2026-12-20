@@ -297,7 +297,7 @@ def cmd_favourites(args, catalog, settings):
 
 def cmd_storage(args, catalog, settings):
     engines = [e for e in ("docker", "podman") if shutil.which(e)]
-    rep = storage.report(settings, engines)
+    rep = storage.report(settings, engines, storage.local_storage_roots(detect()))
     for label, (free, total) in rep.free.items():
         print(f"{label:<20} {paths.human_bytes(free)} free of {paths.human_bytes(total)}")
     print()

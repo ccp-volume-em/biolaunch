@@ -2,6 +2,7 @@
 
 import os
 import time
+from pathlib import Path
 
 import pytest
 
@@ -85,3 +86,55 @@ def test_a_real_folder_permission_problem_still_gets_the_folder_advice():
 
 def test_unknown_errors_get_no_made_up_explanation():
     assert explain_failure("something entirely new") == ""
+
+
+# Free space per disk. A workstation like the one this was found on: the home folder
+# and biolaunch's data on the system disk, the tool home folders and Podman's images
+# moved to a big data disk. Devices and free space are faked, so the expected labels
+# and numbers can be worked out by hand.
+@pytest.fixture
+def two_disks(tmp_path, monkeypatch):
+    home, data, homes, podman = (tmp_path / n for n in ("home", "data", "homes", "podman"))
+    for d in (home, data, homes, podman):
+        d.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))  # Windows reads this one
+    monkeypatch.setenv("BIOLAUNCH_DATA_DIR", str(data))
+    device = {home: 1, data: 1, homes: 2, podman: 2}
+    monkeypatch.setattr(storage, "_device", lambda p: device[Path(p)])
+    space = {1: (100 * 10**9, 1000 * 10**9), 2: (15 * 10**12, 19 * 10**12)}
+    monkeypatch.setattr(storage, "free_space", lambda p: space[device[Path(p)]])
+    settings = Settings(homes_dir=str(homes), min_free_gb=10)
+    return settings, {"Podman images": str(podman)}, space
+
+
+def test_free_space_is_measured_once_per_disk_including_podman_images(two_disks):
+    settings, roots, space = two_disks
+    rep = storage.report(settings, storage_roots=roots)
+    assert rep.free == {
+        "Your home folder and biolaunch data": space[1],
+        "Tool home folders and Podman images": space[2],
+    }
+    assert rep.warnings == []  # 100 GB and 15 TB are both above the 10 GB margin
+
+
+def test_a_full_image_disk_is_named_in_the_warning(two_disks):
+    settings, roots, space = two_disks
+    space[2] = (1 * 10**9, 19 * 10**12)  # 1 GB: under a quarter of the 10 GB margin
+    rep = storage.report(settings, storage_roots=roots)
+    assert [w.level for w in rep.warnings] == ["critical"]
+    assert rep.warnings[0].message.startswith("Tool home folders and Podman images: only")
+
+
+def test_only_engine_storage_on_this_computer_is_measured():
+    from helpers import host, rt
+
+    facts = host(
+        runtimes={
+            "podman": rt("podman", rootless=True, storage_root="/mnt/big/podman-storage"),
+            "docker": rt("docker", desktop_vm=True, storage_root="/var/lib/docker"),
+        }
+    )
+    # Docker Desktop's storage is inside its virtual machine, not on this disk.
+    assert storage.local_storage_roots(facts) == {"Podman images": "/mnt/big/podman-storage"}
+    assert storage.local_storage_roots(None) == {}
