@@ -144,6 +144,21 @@ def test_gpu_used_only_when_engine_supports_it(tmp_path):
     assert any("Container Toolkit" in w for w in plan.warnings)
 
 
+def test_podman_gpu_does_not_add_dev_dri_twice(tmp_path):
+    # NVIDIA's CDI spec already gives the container the card's /dev/dri nodes. Adding
+    # /dev/dri as well made runc fail with "create device inode /dev/dri/card1".
+    gpu_host = dict(LAPTOP_LINUX, dri=True, nvidia_gpu=True)
+    from helpers import rt
+
+    gpu_host["runtimes"] = {"podman": rt("podman", rootless=True, gpu_runtime=True)}
+    _, text, _, _ = make(gpu_host, "x11", tmp_path, gpu="on")
+    assert "--device nvidia.com/gpu=all" in text
+    assert "--device /dev/dri" not in text
+    _, text, _, _ = make(gpu_host, "x11", tmp_path, gpu="off")
+    assert "nvidia.com/gpu" not in text
+    assert "--device /dev/dri" in text
+
+
 def test_display_failure_stops_the_wait_and_shows_the_display_log(tmp_path):
     # The display sidecar writes ctl/display.failed when it gives up. The launcher must
     # stop waiting straight away (not after the 60 s timeout) and show what Xpra said,

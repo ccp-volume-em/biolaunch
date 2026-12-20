@@ -122,6 +122,45 @@ it's missing.
     Membership of the `docker` group is equivalent to full administrator rights on
     that computer. Rootless Podman gives you the same tools without that risk.
 
+**NVIDIA GPUs.** For the GPU to work in containers, IT installs the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+and describes the GPUs for Podman:
+
+```bash
+sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
+```
+
+Run this again after every NVIDIA driver update (and reboot first), or containers
+can't find the driver's files.
+
+!!! note "Ubuntu 24.04 (Podman 4.9): two extra steps for the GPU"
+
+    - **Use runc instead of crun.** biolaunch starts tools with a read-only system
+      disk. The crun 1.14 that comes with Ubuntu 24.04 makes it read-only *before*
+      NVIDIA's set-up steps run, and those steps need to add a few files, so GPU
+      launches fail with `error executing hook /usr/bin/nvidia-cdi-hook`. runc runs
+      them first, and the system disk stays read-only afterwards:
+
+        ```bash
+        sudo apt install runc
+        ```
+
+        Then set it as Podman's runtime, for everyone in
+        `/etc/containers/containers.conf` or for one person in
+        `~/.config/containers/containers.conf`:
+
+        ```toml
+        [engine]
+        runtime = "runc"
+        ```
+
+    - **Podman 4.9 can't read the newest GPU description.** Recent NVIDIA Container
+      Toolkit versions (1.20, for example) write `cdiVersion: 0.7.0` with an
+      `additionalGids` field, which Podman 4.9 rejects (*unresolvable CDI devices*). After
+      generating it, change `cdiVersion` to `0.6.0` and delete the `additionalGids`
+      lines in `/etc/cdi/nvidia.yaml`. Also stop the toolkit's
+      `nvidia-cdi-refresh` service from writing the 0.7 version back.
+
 **No administrator rights at all?** Use Apptainer instead, which you can install into
 your own account. See [Installation → Linux](getting-started.md#linux-desktop-or-workstation).
 
