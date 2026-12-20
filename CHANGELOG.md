@@ -21,7 +21,8 @@ Development (tests, CI and developer docs).
 - **GPU start-up errors get the right advice.** For `create device inode
   /dev/dri/card1: … permission denied`, biolaunch said a data folder was read-only;
   `error executing hook /usr/bin/nvidia-cdi-hook` got no explanation. Both now say the
-  GPU or graphics card couldn't be given to the container, and what to do.
+  GPU or graphics card couldn't be given to the container, and what to do
+  ([#59](https://github.com/ccp-volume-em/biolaunch/pull/59)).
 - **Show log works straight after a launch, even a failed one.** The new session is
   selected in the Running tab, so its buttons work without clicking it first
   ([#58](https://github.com/ccp-volume-em/biolaunch/pull/58)).
