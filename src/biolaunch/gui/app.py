@@ -878,7 +878,7 @@ class MainWindow(QMainWindow):
             self.tabs_storage_loaded = True
 
         run_async(
-            lambda: storage.report(self.settings, engines),
+            lambda: storage.report(self.settings, engines, storage.local_storage_roots(self.facts)),
             show,
             lambda e: self.space_warn.setText(f"Couldn't measure: {e}"),
         )

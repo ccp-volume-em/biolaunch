@@ -129,6 +129,11 @@ shows what is using disk space and lets you remove what you don't need.
 
 ![Storage](images/storage.png)
 
+The bars at the top show the free space on each disk biolaunch uses, named after
+what's on it: your home folder, biolaunch's data, the tool home folders (settings,
+downloaded models) and, on Linux, the container engine's images. Places on the same
+disk share one bar. **Setup check** reports the same disks.
+
 1. Click **Measure**. It can take a moment.
 2. Tick the items you don't need.
 3. Click **Clean up ticked items…**. biolaunch lists what it will remove and asks

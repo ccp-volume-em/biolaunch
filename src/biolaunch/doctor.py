@@ -329,7 +329,7 @@ def run_checks(
                 )
 
     # 6. disk ---------------------------------------------------------------
-    rep = storage.report(settings)
+    rep = storage.report(settings, storage_roots=storage.local_storage_roots(facts))
     for w in rep.warnings:
         add(
             Check(
@@ -339,9 +339,11 @@ def run_checks(
                 "Open the Storage tab, or run `biolaunch storage --clean`.",
             )
         )
-    if not rep.warnings:
-        free = rep.free.get("biolaunch data", (0, 0))[0]
-        add(Check("Disk space", "ok", f"{paths.human_bytes(free)} free for containers and data."))
+    if not rep.warnings and rep.free:
+        where = "; ".join(
+            f"{label}: {paths.human_bytes(free)} free" for label, (free, _total) in rep.free.items()
+        )
+        add(Check("Disk space", "ok", f"{where}."))
 
     # 7. network -------------------------------------------------------------
     if network:

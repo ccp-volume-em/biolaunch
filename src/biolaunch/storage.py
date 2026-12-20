@@ -63,6 +63,47 @@ def free_space(path: Path) -> tuple[int, int]:
     return u.free, u.total
 
 
+def _device(path: Path) -> int:
+    """The disk (device) holding ``path`` or its nearest existing parent."""
+    p = Path(path)
+    while not p.exists() and p != p.parent:
+        p = p.parent
+    return p.stat().st_dev
+
+
+def local_storage_roots(facts) -> dict[str, str]:
+    """Where each container engine keeps its images, if that's on this computer.
+
+    Engines in a virtual machine (Docker Desktop, a Podman machine) keep images on
+    the machine's own disk, which the free-space check can't see, so they're left out.
+
+    Parameters
+    ----------
+    facts : HostFacts or None
+        What ``detect()`` found.
+
+    Returns
+    -------
+    dict
+        A label such as ``"Podman images"``, mapped to the engine's storage folder.
+    """
+    roots = {}
+    for name, rt in (getattr(facts, "runtimes", None) or {}).items():
+        if rt.usable and rt.storage_root and not rt.desktop_vm:
+            roots[f"{name.capitalize()} images"] = rt.storage_root
+    return roots
+
+
+# How each place reads at the start of a label, and later in one.
+_MID_SENTENCE = {"Your home folder": "your home folder", "Tool home folders": "tool home folders"}
+
+
+def _join(labels: list[str]) -> str:
+    """``["Your home folder", "biolaunch data"]`` → ``"Your home folder and biolaunch data"``."""
+    labels = [labels[0], *(_MID_SENTENCE.get(lab, lab) for lab in labels[1:])]
+    return labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " and " + labels[-1]
+
+
 def require_space(path: Path, min_free_gb: float, doing: str) -> None:
     """Stop with a clear message before filling a disk completely."""
     free, _ = free_space(path)
@@ -103,8 +144,18 @@ def _engine_df(exe: str) -> list[StorageItem]:
     return items
 
 
-def report(settings: Settings, engines: list[str] | None = None) -> StorageReport:
-    """Measure everything biolaunch knows about. Can take a few seconds."""
+def report(
+    settings: Settings,
+    engines: list[str] | None = None,
+    storage_roots: dict[str, str] | None = None,
+) -> StorageReport:
+    """Measure everything biolaunch knows about. Can take a few seconds.
+
+    Free space is measured once per disk, for the home folder, biolaunch's data, the
+    tool home folders and each engine's image storage (``storage_roots``, from
+    :func:`local_storage_roots`). Places on the same disk share one entry, named after
+    all of them.
+    """
     rep = StorageReport()
     data = paths.data_dir()
     places = [
@@ -161,9 +212,19 @@ def report(settings: Settings, engines: list[str] | None = None) -> StorageRepor
             with contextlib.suppress(subprocess.SubprocessError, OSError):
                 rep.items += _engine_df(exe)
 
-    for label, p in (("Your home folder", Path.home()), ("biolaunch data", data)):
+    places_to_check = [
+        ("Your home folder", Path.home()),
+        ("biolaunch data", data),
+        ("Tool home folders", Path(settings.homes_dir)),
+        *((label, Path(root)) for label, root in (storage_roots or {}).items()),
+    ]
+    disks: dict[int, tuple[list[str], Path]] = {}  # device -> (labels, a path on it)
+    for label, p in places_to_check:
         with contextlib.suppress(OSError):
-            rep.free[label] = free_space(p)
+            disks.setdefault(_device(p), ([], p))[0].append(label)
+    for labels, p in disks.values():
+        with contextlib.suppress(OSError):
+            rep.free[_join(labels)] = free_space(p)
     margin = settings.min_free_gb * 1e9
     for label, (free, total) in rep.free.items():
         if free < margin / 4:
