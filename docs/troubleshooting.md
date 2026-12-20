@@ -127,6 +127,9 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
   can switch Podman to runc: see
   [Installing Podman → Linux](install-podman.md#linux). Until then, set GPU to
   *Don't use the GPU*.
+- **`create device inode /dev/dri/card1: … permission denied`** when starting a tool
+  with the GPU in *Windows on this screen* mode: update biolaunch (fixed in the next
+  release). Until then, choose *In a web browser* or *Xpra windows*.
 - **HPC**: request a GPU in your job (`--gres=gpu:1`). biolaunch gives the container
   only the GPUs your job was given.
 - Browser and Xpra modes draw 3D views on the processor. That's fine for most data,

@@ -419,3 +419,24 @@ their own words, and record who decided.*
   maintainers for an image without Xpra (the `muvis-align` build target exists but
   isn't pushed). That would save a little download, but isn't needed.
 - **Effect on results:** none. The same muvis-align code runs either way.
+
+### Podman GPU launches don't add `/dev/dri` separately
+
+- **Decision:** when a tool gets the NVIDIA GPU through Podman (the CDI device
+  `nvidia.com/gpu=all`), biolaunch no longer adds `--device /dev/dri` for the
+  *Windows on this screen* mode. Without the GPU, and with Docker or Apptainer,
+  nothing changes. Claude proposed this; to be confirmed by the maintainer.
+- **Why:** NVIDIA's CDI spec already gives the container the card's `/dev/dri` nodes
+  (`card1`, `renderD128`, …). Asking for the whole folder as well requests the same
+  device twice, and runc then fails to start the container with
+  `create device inode /dev/dri/card1: … permission denied`. This was found on a
+  workstation running Ubuntu 24.04, where Podman has to use runc for GPU launches
+  (see [Installing Podman → Linux](install-podman.md#linux)).
+- **Alternatives considered:** adding only the `/dev/dri` nodes the CDI spec leaves
+  out (biolaunch would have to read and follow NVIDIA's spec, which changes between
+  toolkit versions); turning the GPU off in this mode (loses CUDA for segmentation).
+- **Trade-off:** on a computer with a second, non-NVIDIA graphics chip (e.g. Intel
+  graphics driving the screen), that chip's `/dev/dri` node isn't added when the GPU
+  is on, so OpenGL drawing in direct windows may fall back to the processor. NVIDIA
+  drawing and CUDA are unaffected.
+- **Effect on results:** none. Only how the windows are drawn can change.

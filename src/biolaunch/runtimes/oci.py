@@ -77,13 +77,16 @@ class OCIRenderer:
             a += ["--network=none"]
         for p in s.ports:
             a += ["-p", f"{p.host_ip}:{p.host_port}:{p.container_port}"]
+        cdi_gpu = s.gpu and self.info.name == "podman"
         if s.gpu:
-            if self.info.name == "podman":
+            if cdi_gpu:
                 a += ["--device", "nvidia.com/gpu=all"]  # CDI: `nvidia-ctk cdi generate`
             else:
                 a += ["--gpus", "all"]
             a += ["-e", "NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics"]
-        if s.dri and self.facts.dri:
+        # The NVIDIA CDI spec already adds the card's /dev/dri nodes. Adding the folder
+        # again makes runc fail to create the same node twice (docs/decisions.md).
+        if s.dri and self.facts.dri and not cdi_gpu:
             a += ["--device", "/dev/dri"]
         if s.home:
             a += self._mount(Mount(s.home, CONTAINER_HOME)) + ["-e", f"HOME={CONTAINER_HOME}"]

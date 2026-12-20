@@ -9,6 +9,13 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Fixed
+
+- **GPU tools start in *Windows on this screen* mode with Podman and runc.** They
+  failed with `create device inode /dev/dri/card1: … permission denied`, because the
+  graphics devices were requested twice. biolaunch now leaves them to NVIDIA's GPU
+  set-up ([#56](https://github.com/ccp-volume-em/biolaunch/pull/56)).
+
 ### Changed
 
 - **GPU set-up for Podman on Linux is documented**, with two extra steps for Ubuntu 24.04:
