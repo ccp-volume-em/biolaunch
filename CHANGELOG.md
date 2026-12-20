@@ -22,7 +22,8 @@ Development (tests, CI and developer docs).
   folder and biolaunch's data folder, so after moving Podman's images or the tool home
   folders to another disk it reported (and warned about) the wrong one. **Setup check**, the
   **Storage** tab and `biolaunch storage` now show free space for every disk in use,
-  including the container engine's images on Linux.
+  including the container engine's images on Linux
+  ([#63](https://github.com/ccp-volume-em/biolaunch/pull/63)).
 - The launch window no longer runs off the bottom of the screen on Linux, where the
   window manager's title bar was added on top of a window already as tall as the
   screen (seen over Windows App remote desktop), hiding the **Launch** button
