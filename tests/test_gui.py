@@ -234,6 +234,41 @@ def test_long_warnings_never_squeeze_the_folder_table(qapp, tmp_path):
         qapp.setFont(old)
 
 
+@pytest.mark.parametrize(
+    "frame, inner, available, size, corner",
+    [
+        # The bug: a 1218-pixel-high window under a 37-pixel title bar, on a screen
+        # whose free area is 1218 high below a 37-pixel panel. The buttons hung off
+        # the bottom; 1218 - 37 = 1181 leaves room for the title bar.
+        ((388, 37, 1200, 1255), (1196, 1218), (0, 37, 2000, 1218), (1196, 1181), (388, 37)),
+        # Already fits: nothing changes.
+        ((100, 100, 906, 757), (900, 720), (0, 0, 1920, 1080), (900, 720), (100, 100)),
+        # Small enough but hanging off the bottom right: slide it back, keep its size.
+        # 1000 - 506 = 494 and 800 - 437 = 363.
+        ((500, 400, 506, 437), (500, 400), (0, 0, 1000, 800), (500, 400), (494, 363)),
+        # Above and left of the free area (e.g. under a top panel): move it in.
+        ((-50, 10, 506, 437), (500, 400), (0, 30, 1000, 800), (500, 400), (0, 30)),
+    ],
+)
+def test_launch_window_fits_on_screen_with_its_title_bar(
+    qapp, frame, inner, available, size, corner
+):
+    from PySide6.QtCore import QPoint, QRect, QSize
+
+    from biolaunch.gui.launch_dialog import keep_on_screen
+
+    got = keep_on_screen(QRect(*frame), QSize(*inner), QRect(*available))
+    assert got == (QSize(*size), QPoint(*corner))
+
+
+def test_launch_window_opens_inside_the_screen(qapp, dialog_for):
+    d, _ = dialog_for([])
+    d.show()
+    qapp.processEvents()
+    assert d.screen().availableGeometry().contains(d.frameGeometry())
+    d.close()
+
+
 def test_the_default_results_folder_is_made_so_the_first_launch_works(qapp, tmp_path, monkeypatch):
     # Opened from the Finder or Start menu, the app starts in the home folder, so it
     # offers ~/biolaunch-work. A brand-new user doesn't have it yet.
