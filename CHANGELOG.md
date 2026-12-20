@@ -16,6 +16,13 @@ Development (tests, CI and developer docs).
   other pipelines), in *Using biolaunch*, the tool pages, napari-clemreg's segmentation
   tips and Troubleshooting ([#62](https://github.com/ccp-volume-em/biolaunch/pull/62)).
 
+### Fixed
+
+- The launch window no longer runs off the bottom of the screen on Linux, where the
+  window manager's title bar was added on top of a window already as tall as the
+  screen (seen over Windows App remote desktop), hiding the **Launch** button
+  ([#61](https://github.com/ccp-volume-em/biolaunch/pull/61)).
+
 ## [0.7.0] - 2026-12-20
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude

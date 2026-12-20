@@ -287,6 +287,10 @@ def _save(widget, path: Path, aliases: dict[str, str], size: tuple[int, int]) ->
     _relabel(widget, aliases)
     for _ in range(3):
         QApplication.processEvents()
+    # The launch window shrinks to fit its screen once shown, and the offscreen
+    # screen is smaller than the pictures.
+    widget.resize(*size)
+    QApplication.processEvents()
     if not widget.grab().save(str(path)):
         raise SystemExit(f"Couldn't save {path}")
 
