@@ -9,6 +9,13 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- **The docs explain following a tool's terminal output** with **Show log**: what
+  appears there (napari plugins' progress and errors, model downloads, Nextflow and
+  other pipelines), in *Using biolaunch*, the tool pages, napari-clemreg's segmentation
+  tips and Troubleshooting ([#62](https://github.com/ccp-volume-em/biolaunch/pull/62)).
+
 ### Fixed
 
 - The launch window no longer runs off the bottom of the screen on Linux, where the

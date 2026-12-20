@@ -64,6 +64,12 @@ picks the version that record used.
   training, and CLEM-Reg's segmentation step, are many times faster on a GPU. Viewing
   and annotating work fine without one, so you can do those on a laptop and run the
   heavy steps on a workstation or the cluster.
+- **Follow the segmentation in Show log.** CLEM-Reg's segmentation runs MitoNet through
+  a Nextflow pipeline (Segment-Flow), which reports only to the terminal: setting up
+  its Python environment and downloading the model (first run only, which takes several
+  minutes), then its progress table (`runModel … 2 of 4`) and any errors. Open
+  **Running** → **Show log** before you start, and keep it open while it runs. See
+  [Following what the tool prints](../usage.md#following-what-the-tool-prints).
 - **Empanada models** are downloaded once and kept in the tool's own settings folder,
   so later sessions start straight away. **Storage → Tool settings & caches** shows
   how much space they use.

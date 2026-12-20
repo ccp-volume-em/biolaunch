@@ -175,6 +175,10 @@ explains what that means and how to get the best from it. If something fails:
 
 ## A session is stuck, or shows "lost"
 
+- **Check Show log first.** A tool that looks frozen is often still working: a plugin
+  downloading a model, setting up its environment or running a pipeline prints its
+  progress there, not in the tool's window. See
+  [Following what the tool prints](usage.md#following-what-the-tool-prints).
 - **Stop** first. If nothing happens after about 20 seconds, use **Force stop**.
 - **Lost** means biolaunch lost contact (e.g. after a restart). **Force stop**
   removes what's left.
@@ -209,7 +213,7 @@ in the project's tracker. You need a free [GitHub](https://github.com/signup) ac
       `biolaunch --version`;
     - your **set-up**: run `biolaunch doctor --offline` in a terminal and copy the
       output, or take a screenshot of **Setup check**;
-    - the **log**: **Running** → select the session → **Show log**;
+    - the **log**: **Running** → select the session → **Show log** → **Copy**;
     - the **launch record**: **Running** → **Launch record**, or the newest file in
       `biolaunch-records/` in your results folder.
 3. **Open a new issue**:

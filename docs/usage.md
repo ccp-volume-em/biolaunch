@@ -93,12 +93,40 @@ your IT team. **★ Add to Quick Access…** saves the whole set-up under a name
   removed. Use this normally.
 - **Force stop** ends it immediately. Unsaved work *in the tool* is lost. Files it has
   already written to your folders are kept. Use it when a tool hangs.
-- **Show log** shows everything the tool prints: model downloads, pipeline progress
-  (e.g. Nextflow), warnings and errors. It updates live while the window is open, so
-  you can keep it beside the tool. It's also what to send when asking for help.
-  Prefer a terminal? `tail -f` the session's file in the logs folder (see *Settings*
-  in **Setup check** for where it is).
+- **Show log** shows everything the tool prints, live (see below). It's also what to
+  send when asking for help.
 - **Launch record** shows exactly what ran.
+
+### Following what the tool prints
+
+Tools started from biolaunch have no terminal of their own, but much of what they
+report goes to one: anything the tool, or a plugin inside it, writes to the terminal
+(its standard output and error). biolaunch saves all of it, and **Show log** shows it in
+a window that keeps updating while it's open (biolaunch 0.7.0 and later). Keep it beside
+the tool to follow, for example:
+
+- **napari plugins** that print progress or results, use progress bars, or log
+  messages, such as segmentation, registration or training plugins;
+- **model and data downloads** on first use (deep-learning weights, for example);
+- **pipelines** a plugin runs in the background, such as Nextflow or Snakemake, with
+  their progress tables;
+- **warnings and errors**, often with the full error report (traceback) that a plugin
+  prints when it fails. When a button in a plugin seems to do nothing, look here first.
+
+Progress bars show their latest state, and colour codes are removed. If you've scrolled
+up to read something, the window stays there; scroll to the bottom to follow new lines
+again. **Copy** copies the text, for example into a bug report.
+
+Messages a tool shows only in its own windows stay there, such as those in Fiji's *Log*
+window.
+
+Prefer a terminal? Each session's log is a plain text file: the `logs` folder inside
+the folder listed under *Settings* in **Setup check**, named after the session. To follow
+it, `tail -f` that file. On Linux:
+
+```bash
+tail -f "$(ls -t ~/.local/state/biolaunch/logs/*.log | head -1)"   # the newest session
+```
 
 Closing the biolaunch window **doesn't stop your tools**. biolaunch keeps running
 in the system tray (the icon by the clock), from where you can open or stop them.
