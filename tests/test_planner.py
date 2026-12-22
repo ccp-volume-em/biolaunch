@@ -230,6 +230,30 @@ def test_java_tools_keep_settings_in_the_shared_home(facts, mode, tmp_path):
     assert "JAVA_TOOL_OPTIONS" not in _app_run(text)
 
 
+@pytest.mark.parametrize(
+    "mode,user_value,expected",
+    [
+        ("x11", None, False),
+        ("x11", "1", True),
+        ("xpra-html5", None, False),
+        ("xpra-html5", "1", False),
+    ],
+)
+def test_java_expects_window_frames_unless_the_user_says_otherwise(
+    mode, user_value, expected, tmp_path, monkeypatch
+):
+    # Set on a desktop that frames its windows, this Java option puts menus and the
+    # mouse pointer out of step (seen with etomo on Xfce). Only the user's own desktop
+    # can need it, never Xpra's display inside the container.
+    name = "_JAVA_AWT_WM_NONREPARENTING"
+    monkeypatch.delenv(name, raising=False)
+    if user_value:
+        monkeypatch.setenv(name, user_value)
+    java = Tool(name="javatool", title="Java tool", image="registry.example/java:1", gui="java")
+    _, text, _, _ = make(LAPTOP_LINUX, mode, tmp_path, tool=java)
+    assert (f"{name}=1" in _app_run(text)) is expected
+
+
 def test_java_tools_may_use_three_quarters_of_the_container_memory(tmp_path):
     # Java's own default is a quarter: Fiji in a 32 GB container would get 8 GB.
     java = Tool(name="javatool", title="Java tool", image="registry.example/java:1", gui="java")

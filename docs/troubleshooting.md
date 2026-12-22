@@ -116,6 +116,10 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
 - Linux app doesn't start with *could not load the Qt platform plugin "xcb"*: IT
   needs to install `libxcb-cursor0` (Debian/Ubuntu) or `xcb-util-cursor`
   (Fedora/RHEL). The AppImage includes it.
+- **A Java tool (Fiji, etomo) opens as an empty grey window** on a Linux desktop that
+  draws no frames around windows (some tiling window managers, such as dwm or xmonad):
+  run `export _JAVA_AWT_WM_NONREPARENTING=1` in a terminal, then start biolaunch from
+  that terminal. Don't set it on other desktops: menus can then open in the wrong place.
 - **Windows on this screen** over `ssh -X` is deliberately disabled: it is too slow
   for napari's 3D graphics, and it exposes your desktop. Browser mode works better.
 
