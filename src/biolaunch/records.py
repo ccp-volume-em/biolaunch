@@ -17,7 +17,9 @@ from __future__ import annotations
 import platform
 import re
 import time
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 import yaml
@@ -198,6 +200,27 @@ def last_config(tool: str | None = None) -> LaunchConfig | None:
     """The most recent configuration (for ``tool``, if given)."""
     h = history(1, tool)
     return h[0][1] if h else None
+
+
+def last_used(tools: Iterable[str]) -> dict[str, datetime]:
+    """When each tool was last launched; tools never launched are left out.
+
+    Reads only the newest record of each tool, found by file name, so a long history
+    doesn't slow the app down.
+    """
+    wanted = {_slug(t): t for t in tools}
+    out: dict[str, datetime] = {}
+    for f in sorted(_history_dir().glob("*.yaml"), reverse=True):
+        tool = wanted.get(f.stem.partition("_")[2].rpartition("_")[0])
+        if tool is None or tool in out:
+            continue
+        try:
+            cfg = LaunchConfig.load(f)
+            if cfg.tool == tool:
+                out[tool] = datetime.strptime(cfg.created, "%Y-%m-%dT%H:%M:%S%z")
+        except (OSError, ValueError, TypeError, yaml.YAMLError):
+            continue
+    return out
 
 
 # --------------------------------------------------------------------------

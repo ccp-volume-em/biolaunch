@@ -115,12 +115,10 @@ Small fixes, one pull request per numbered group.
 
 ## Everyday use
 
-- [ ] **Tools page that scales**, in three pull requests (M–L):
-  1. A searchable list, sorted A–Z or by last used, with no groups. A details panel,
-     information on mouseover, and tags from [biii.eu](https://biii.eu)'s ontology
-     (EDAM-bioimaging).
-  2. **Add a tool**: a form for any container image, for the person's own catalogue.
-  3. If an added tool isn't in biii.eu, suggest adding it there, for people who feel
+- [ ] **Tools page that scales** (M–L). The searchable list is done; two pull requests
+      are left:
+  1. **Add a tool**: a form for any container image, for the person's own catalogue.
+  2. If an added tool isn't in biii.eu, suggest adding it there, for people who feel
      confident. **Show me how** opens [biii.eu's
      instructions](https://biii.eu/howtocurate) and suggests tags.
 - [ ] First-analysis tutorial without a terminal: segment mitochondria in a small public

@@ -41,20 +41,37 @@ The same checks run from a terminal with `biolaunch doctor`.
 ## Tools
 
 The **Tools** tab lists the [standard tools](tools/index.md), plus any you add
-yourself. Each card shows:
+yourself.
 
-- the tool's name and a short description;
-- **badges**: whether it *has a window* or runs with *no window*, how much it needs a
-  GPU (*no GPU*, *GPU optional*, *GPU recommended*, *needs a GPU*), and *version not
-  pinned* if the catalogue entry doesn't fix an exact container version, and how many
-  *versions* you can choose from, if more than one;
-- **Open…**, which shows the launch window;
-- **Same as last time**, once you've used the tool, which relaunches it with the same
-  folders and options without asking.
+- **Search** by typing part of a tool's name or what you want to do, such as
+  *segmentation* or *CLEM*. The search looks at names, descriptions and tags.
+- **Sort by** *A–Z*, or *Last used* to put the tools you opened most recently first.
+- **Hover** over a tool for a short summary, or **click** it to see its details on the
+  right. **Double-click** it to open it.
+
+The details show:
+
+- what the tool is for;
+- whether it *has a window* or runs with *no window*, how much it needs a GPU (*no
+  GPU*, *GPU optional*, *GPU recommended*, *needs a GPU*), how many *versions* you can
+  choose from, if more than one, and *version not pinned* if the catalogue entry
+  doesn't fix an exact container version;
+- **tags** saying what it does and which kinds of microscopy it's for. Click one to find
+  similar tools. The standard tools' tags use the same words as
+  [biii.eu](https://biii.eu), an index of bioimage analysis tools (from the
+  [EDAM-bioimaging](https://github.com/edamontology/edam-bioimaging) ontology);
+- the memory it needs, its versions, when you last used it, and a link to its
+  documentation, if there is one.
+
+Under the details are two buttons:
+
+- **Open…** shows the launch window;
+- **Same as last time**, once you've used the tool, relaunches it with the same folders
+  and options without asking.
 
 **Add from BioContainers…** (top right) adds one of thousands of command-line tools
-from [BioContainers](https://biocontainers.pro), such as `samtools`. They appear as
-new cards.
+from [BioContainers](https://biocontainers.pro), such as `samtools`. They appear in
+the same list.
 
 ## The launch window
 

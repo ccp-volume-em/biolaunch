@@ -11,6 +11,11 @@
 #
 # Every tool gets network access (to open remote OME-Zarr, download model weights)
 # unless its entry says `network: false`.
+#
+# `tags` are names from the EDAM-bioimaging ontology, which biii.eu uses
+# (https://github.com/edamontology/edam-bioimaging, CC BY-SA 4.0): what the tool does
+# first, then its topics. The first two show in the tool list. `keywords` are other
+# words people may search for, such as abbreviations.
 
 tools:
   napari-clemreg-empanada:
@@ -43,7 +48,8 @@ tools:
     shm_size: 4g
     min_memory_gb: 16
     docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/napari
-    tags: [napari, em, clem, segmentation]
+    tags: [Image segmentation, Image registration, Correlative light and electron microscopy, Electron microscopy, Deep learning]
+    keywords: [clem, em, aiod]
 
   fiji-mobie:
     title: "Fiji + MoBIE"
@@ -55,7 +61,8 @@ tools:
     jupyter: "no"
     min_memory_gb: 8
     docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/
-    tags: [fiji, imagej, mobie]
+    tags: [Image visualisation, Correlative light and electron microscopy, Electron microscopy, Light microscopy, Multimodal imaging]
+    keywords: [imagej, clem, em, ome-zarr]
 
   imod-etomo:
     title: "IMOD etomo: tomogram reconstruction"
@@ -68,7 +75,8 @@ tools:
     gpu: recommended
     jupyter: "no"
     docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/imod/
-    tags: [tomography, cryo-et]
+    tags: [Tomographic reconstruction, Electron tomography, Electron microscopy]
+    keywords: [cryo-et, em]
 
   imod:
     title: "IMOD 3dmod viewer"
@@ -79,10 +87,14 @@ tools:
     gpu: recommended
     jupyter: "no"
     docs: https://rosalindfranklininstitute.github.io/volume-em-container-documentation/software/imod/
-    tags: [tomography, cryo-et]
+    tags: [Image visualisation, Image annotation, Electron tomography, Electron microscopy]
+    keywords: [cryo-et, em]
 
   mib2:
     title: "Microscopy Image Browser 2"
+    description: >
+      Segment, annotate and analyse large 2D and 3D microscopy images, with manual
+      tools, semi-automatic methods and deep learning.
     image: quay.io/rosalindfranklininstitute/mib-container:latest
     gui: x11
     gpu: recommended
@@ -92,7 +104,8 @@ tools:
       name: MATLAB Runtime licence
       url: https://mib.helsinki.fi/Matlab_MCR_license.txt
       agree_env: AGREE_TO_MATLAB_RUNTIME_LICENSE
-    tags: [segmentation]
+    tags: [Image segmentation, Image annotation, Electron microscopy]
+    keywords: [mib, em, matlab]
 
   muvis-align:
     title: "muvis-align: registration and stitching"
@@ -114,7 +127,8 @@ tools:
     jupyter: "no"
     min_memory_gb: 16
     docs: https://ccp-volume-em.github.io/muvis-align/
-    tags: [napari, em, lm, registration, stitching, ome-zarr]
+    tags: [Image stitching, Image registration, Electron microscopy, Light microscopy]
+    keywords: [em, lm]
 
   volume-segmantics:
     title: "Volume Segmantics"
@@ -125,12 +139,16 @@ tools:
     jupyter: addon
     shm_size: 16g            # replaces the upstream '--ipc=host' recommendation
     min_memory_gb: 16
-    tags: [deep-learning, segmentation]
+    tags: [Image segmentation, Deep learning]
+    keywords: [u-net, unet]
 
   ilastik:
     title: "ilastik 1.4.2"
+    description: >
+      Interactive machine learning: paint a few example pixels or objects, and ilastik
+      learns to segment and classify the rest.
     image: quay.io/ccp-volume-em/ilastik:1.4.2-gpu
     gui: qt
     gpu: recommended
     jupyter: "no"
-    tags: [pixel-classification]
+    tags: [Pixel classification, Image segmentation, Object classification, Machine learning]

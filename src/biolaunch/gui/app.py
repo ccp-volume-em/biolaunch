@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QDialogButtonBox,
-    QFrame,
     QGridLayout,
     QHBoxLayout,
     QHeaderView,
@@ -32,7 +31,6 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
-    QScrollArea,
     QSplitter,
     QSystemTrayIcon,
     QTableWidget,
@@ -79,6 +77,7 @@ from .common import (
 )
 from .launch_dialog import MODE_NAMES, LaunchDialog
 from .log_window import LogWindow
+from .tools_page import ToolsPage
 
 REFRESH_MS = 3000
 
@@ -219,6 +218,7 @@ class MainWindow(QMainWindow):
             )
             it.setData(Qt.UserRole, ("recent", cfg, f))
             self.recent.addItem(it)
+        self.refresh_tools()  # a launch changes "last used"
         self._rebuild_tray_menu()
 
     def _quick_activated(self, item: QListWidgetItem) -> None:
@@ -275,67 +275,16 @@ class MainWindow(QMainWindow):
     # Tools tab
     # ==================================================================
     def _build_tools_tab(self) -> QWidget:
-        page = QWidget()
-        pv = QVBoxLayout(page)
-        top = QHBoxLayout()
-        top.addWidget(QLabel("Curated tools, plus any you add."))
-        top.addStretch()
-        add_bc = QPushButton("Add from BioContainers…")
-        add_bc.setToolTip(
-            "Add one of thousands of bioinformatics command-line tools "
-            "(biocontainers.pro), e.g. samtools or cellpose"
-        )
-        add_bc.clicked.connect(self.add_biocontainer)
-        top.addWidget(add_bc)
-        pv.addLayout(top)
-        outer = QScrollArea()
-        outer.setWidgetResizable(True)
-        pv.addWidget(outer, 1)
-        inner = QWidget()
-        grid = QGridLayout(inner)
-        grid.setSpacing(12)
-        for i, tool in enumerate(self.catalog.values()):
-            card = QFrame()
-            card.setFrameShape(QFrame.StyledPanel)
-            card.setStyleSheet("QFrame { border-radius: 8px; }")
-            cv = QVBoxLayout(card)
-            cv.addWidget(heading(tool.title, 12))
-            desc = QLabel(tool.description or " ")
-            desc.setWordWrap(True)
-            cv.addWidget(desc)
-            badges = [
-                {"none": "no window", "web": "web app"}.get(tool.gui, "has a window"),
-                {
-                    "none": "no GPU",
-                    "optional": "GPU optional",
-                    "recommended": "GPU recommended",
-                    "required": "needs a GPU",
-                }[tool.gpu],
-            ]
-            if len(tool.versions) > 1:
-                badges.append(f"{len(tool.versions)} versions")
-            if tool.source == "biocontainers":
-                badges.append("BioContainers")
-            if not tool.pinned:
-                badges.append("version not pinned")
-            b = QLabel(" · ".join(badges))
-            b.setStyleSheet("color:#5d6d7e")
-            cv.addWidget(b)
-            row = QHBoxLayout()
-            open_btn = QPushButton("Open…")
-            open_btn.clicked.connect(lambda _=False, n=tool.name: self.open_launch_dialog(n))
-            row.addWidget(open_btn)
-            if records.last_config(tool.name):
-                again = QPushButton("Same as last time")
-                again.setToolTip("Launch with the same folders and options as your last launch")
-                again.clicked.connect(lambda _=False, n=tool.name: self._same_as_last(n))
-                row.addWidget(again)
-            row.addStretch()
-            cv.addLayout(row)
-            grid.addWidget(card, i // 2, i % 2)
-        grid.setRowStretch(len(self.catalog) // 2 + 1, 1)
-        outer.setWidget(inner)
-        return page
+        self.tools_page = ToolsPage()
+        self.tools_page.open_requested.connect(self.open_launch_dialog)
+        self.tools_page.repeat_requested.connect(self._same_as_last)
+        self.tools_page.add_requested.connect(self.add_biocontainer)
+        self.refresh_tools()
+        return self.tools_page
+
+    def refresh_tools(self) -> None:
+        """Show the current catalogue, and when each tool was last used."""
+        self.tools_page.set_tools(self.catalog, records.last_used(self.catalog))
 
     def add_biocontainer(self) -> None:
         from .. import biocontainers as bc
@@ -361,10 +310,10 @@ class MainWindow(QMainWindow):
                 != QMessageBox.Yes
             ):
                 return
-            bc.add_to_catalog(c)
+            name = bc.add_to_catalog(c)
             self.catalog = load_catalog()
-            self.tabs.removeTab(0)
-            self.tabs.insertTab(0, self._build_tools_tab(), "Tools")
+            self.refresh_tools()
+            self.tools_page.select(name)
             self.tabs.setCurrentIndex(0)
 
         run_async(
