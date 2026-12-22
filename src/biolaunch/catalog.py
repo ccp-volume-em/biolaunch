@@ -97,7 +97,8 @@ class Tool:
     min_memory_gb: float = 4
     platforms: list[str] = field(default_factory=lambda: ["linux/amd64"])
     docs: str = ""
-    tags: list[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)  # EDAM-bioimaging names, as on biii.eu
+    keywords: list[str] = field(default_factory=list)  # other words the search should find
     cosign_key: str | None = None
     source: str = "curated"  # curated | biocontainers | site | user
     sif_url: str | None = None  # ready-made SIF (https:// or oras://): no conversion on HPC
