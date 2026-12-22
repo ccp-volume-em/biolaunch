@@ -125,6 +125,9 @@ with `biolaunch sessions` / `biolaunch stop`.
   `$USER` in the path): [Apptainer's cache can't be
   shared](https://apptainer.org/docs/user/main/build_env.html#cache-folders). The SIF
   store is what a group shares.
+- **Temporary files**: each tool's `/tmp` is a private folder in `$TMPDIR` (or `/tmp`) on
+  the node, deleted when the tool closes. Apptainer's own `/tmp` holds only 64 MB by
+  default. Tools can write volumes there, so point `$TMPDIR` at a big local disk.
 - **Jupyter add-ons** (`addons_dir`): pre-install once per image digest so compute
   nodes without internet access work. The layout is
   `<addons_dir>/<tool>_<digest16>/jupyter/` (see `ensure_jupyter_addon` in the API

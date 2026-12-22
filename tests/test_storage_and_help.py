@@ -138,3 +138,8 @@ def test_only_engine_storage_on_this_computer_is_measured():
     # Docker Desktop's storage is inside its virtual machine, not on this disk.
     assert storage.local_storage_roots(facts) == {"Podman images": "/mnt/big/podman-storage"}
     assert storage.local_storage_roots(None) == {}
+
+
+def test_a_tool_that_runs_out_of_temporary_space_gets_the_disk_advice():
+    # The words tifffile uses, from a real CLEM-Reg run.
+    assert "temporary folder" in explain_failure("Not enough free space to write 275282000 bytes")

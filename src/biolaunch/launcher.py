@@ -175,7 +175,7 @@ def execute(
         for st in reversed(cleanups):
             if st.argv:
                 subprocess.run(st.argv, capture_output=True, **hidden_window())
-        shutil.rmtree(sess.dir, ignore_errors=True)  # secrets, sockets, cookies
+        sess.remove_files()
         registry.unregister(sess, registry_dir)
 
     def on_signal(signum, _frame):
@@ -345,7 +345,7 @@ def force_stop(sess: Session, renderer=None) -> None:
                 for child in proc.children(recursive=True):
                     child.kill()
                 proc.kill()
-    shutil.rmtree(sess.dir, ignore_errors=True)
+    sess.remove_files()
     registry.unregister(sess, None)
     sess.save(status="killed", message="Force-stopped")
     sess.stop_request.unlink(missing_ok=True)

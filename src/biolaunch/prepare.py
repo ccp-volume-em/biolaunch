@@ -6,7 +6,6 @@ decisions and show the same warnings.
 
 from __future__ import annotations
 
-import shutil
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -55,7 +54,7 @@ class Prepared:
 
     def discard(self) -> None:
         """Forget a prepared session that won't be run (e.g. after a preview)."""
-        shutil.rmtree(self.session.dir, ignore_errors=True)
+        self.session.remove_files()
 
 
 def find_tool(name: str, catalog: dict[str, Tool]) -> Tool:
@@ -183,7 +182,7 @@ def prepare(
     try:
         plan = Planner(tool, facts, settings, sess, cfg, flags).build()
     except Exception:
-        shutil.rmtree(sess.dir, ignore_errors=True)
+        sess.remove_files()
         raise
     cfg.image_platform, cfg.emulated = plan.platform, plan.emulated
     return Prepared(

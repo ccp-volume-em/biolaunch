@@ -3,7 +3,8 @@
 A session's *status file* (in the state folder, no secrets) is how the GUI,
 the CLI and administrators see what is running. Its *private folder* (in the
 runtime folder, mode 0700) holds sockets, X11 cookies and passwords, and is
-deleted when the session ends.
+deleted when the session ends. With Apptainer, a second private folder holds the
+tool's temporary files, which can be large, and is deleted with it.
 """
 
 from __future__ import annotations
@@ -13,7 +14,9 @@ import json
 import os
 import re
 import secrets
+import shutil
 import socket
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -90,6 +93,7 @@ class Session:
     log: str = ""
     detached: bool = False
     download: dict = field(default_factory=dict)  # done/total bytes while an image downloads
+    tmp: str = ""  # apptainer: the tool's temporary files, on disk
 
     @classmethod
     def create(
@@ -132,6 +136,23 @@ class Session:
         value = secrets.token_urlsafe(nbytes)
         paths.write_private(p, value)
         return value
+
+    def make_tmp(self) -> str:
+        """Create (once) and return a private folder on disk for the tool's temporary files.
+
+        It goes in this computer's usual temporary folder (``$TMPDIR`` if set, else
+        ``/tmp``), not beside the sockets: that folder is often kept in memory.
+        """
+        if not self.tmp:
+            d = Path(tempfile.gettempdir()) / f"{paths.APP}-tmp-{self.id}"
+            self.tmp = str(paths.secure_dir(d))
+        return self.tmp
+
+    def remove_files(self) -> None:
+        """Delete the private folder (secrets, sockets, cookies) and temporary files."""
+        shutil.rmtree(self.dir, ignore_errors=True)
+        if self.tmp:
+            shutil.rmtree(self.tmp, ignore_errors=True)
 
     def set_open_url(self, url: str) -> None:
         """The URL the 'Open' button uses. It contains a password, so it's private."""

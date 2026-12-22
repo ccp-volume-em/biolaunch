@@ -43,6 +43,11 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- **Tools have room for temporary files with Apptainer.** They were limited to 64 MB, so
+  steps such as CLEM-Reg's segmentation failed with *Not enough free space*, however
+  empty the disk was. Each tool now uses the computer's own temporary folder (`$TMPDIR`),
+  and its files are deleted when it closes
+  ([#71](https://github.com/ccp-volume-em/biolaunch/pull/71)).
 - **Setup check gives the right advice about the shared display image (Apptainer).** It
   says when the image hasn't been built yet or was built by a different version of
   biolaunch, and how to fix it. Before, it said the image wasn't set up, or showed a ✓ for

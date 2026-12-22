@@ -27,6 +27,9 @@ class ApptainerRenderer:
     def _common(self, s: ContainerSpec) -> list[str]:
         a = ["--containall", "--cleanenv"]
         a += ["--home", f"{s.home}:{CONTAINER_HOME}"] if s.home else ["--no-home"]
+        if s.tmp:
+            # Otherwise /tmp is kept in memory and holds only 64 MB (`sessiondir max size`).
+            a += ["--workdir", s.tmp]
         if not s.readonly_rootfs:
             a += ["--writable-tmpfs"]
         if s.gpu:
