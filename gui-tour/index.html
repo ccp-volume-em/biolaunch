@@ -2023,20 +2023,37 @@ memory, the GPU, and your processor type.</p>
 <p>The same checks run from a terminal with <code>biolaunch doctor</code>.</p>
 <h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
 <p>The <strong>Tools</strong> tab lists the <a href="../tools/">standard tools</a>, plus any you add
-yourself. Each card shows:</p>
+yourself.</p>
 <ul>
-<li>the tool's name and a short description;</li>
-<li><strong>badges</strong>: whether it <em>has a window</em> or runs with <em>no window</em>, how much it needs a
-  GPU (<em>no GPU</em>, <em>GPU optional</em>, <em>GPU recommended</em>, <em>needs a GPU</em>), and <em>version not
-  pinned</em> if the catalogue entry doesn't fix an exact container version, and how many
-  <em>versions</em> you can choose from, if more than one;</li>
-<li><strong>Open…</strong>, which shows the launch window;</li>
-<li><strong>Same as last time</strong>, once you've used the tool, which relaunches it with the same
-  folders and options without asking.</li>
+<li><strong>Search</strong> by typing part of a tool's name or what you want to do, such as
+  <em>segmentation</em> or <em>CLEM</em>. The search looks at names, descriptions and tags.</li>
+<li><strong>Sort by</strong> <em>A–Z</em>, or <em>Last used</em> to put the tools you opened most recently first.</li>
+<li><strong>Hover</strong> over a tool for a short summary, or <strong>click</strong> it to see its details on the
+  right. <strong>Double-click</strong> it to open it.</li>
+</ul>
+<p>The details show:</p>
+<ul>
+<li>what the tool is for;</li>
+<li>whether it <em>has a window</em> or runs with <em>no window</em>, how much it needs a GPU (<em>no
+  GPU</em>, <em>GPU optional</em>, <em>GPU recommended</em>, <em>needs a GPU</em>), how many <em>versions</em> you can
+  choose from, if more than one, and <em>version not pinned</em> if the catalogue entry
+  doesn't fix an exact container version;</li>
+<li><strong>tags</strong> saying what it does and which kinds of microscopy it's for. Click one to find
+  similar tools. The standard tools' tags use the same words as
+  <a href="https://biii.eu">biii.eu</a>, an index of bioimage analysis tools (from the
+  <a href="https://github.com/edamontology/edam-bioimaging">EDAM-bioimaging</a> ontology);</li>
+<li>the memory it needs, its versions, when you last used it, and a link to its
+  documentation, if there is one.</li>
+</ul>
+<p>Under the details are two buttons:</p>
+<ul>
+<li><strong>Open…</strong> shows the launch window;</li>
+<li><strong>Same as last time</strong>, once you've used the tool, relaunches it with the same folders
+  and options without asking.</li>
 </ul>
 <p><strong>Add from BioContainers…</strong> (top right) adds one of thousands of command-line tools
-from <a href="https://biocontainers.pro">BioContainers</a>, such as <code>samtools</code>. They appear as
-new cards.</p>
+from <a href="https://biocontainers.pro">BioContainers</a>, such as <code>samtools</code>. They appear in
+the same list.</p>
 <h2 id="the-launch-window">The launch window<a class="headerlink" href="#the-launch-window" title="Permanent link">&para;</a></h2>
 <p>Clicking <strong>Open…</strong> shows the launch window. You choose how the tool is shown, which
 folders it can see, and how much of the computer it may use.</p>

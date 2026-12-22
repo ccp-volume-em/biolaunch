@@ -1777,6 +1777,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#biolaunch.records.last_used" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        last_used
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#biolaunch.records.recent" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2888,6 +2899,17 @@
     <span class="md-ellipsis">
       
         last_config
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.records.last_used" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        last_used
       
     </span>
   </a>
@@ -4394,6 +4416,26 @@ favourite, which appears in the Quick Access menu.</p>
     <div class="doc doc-contents ">
 
         <p>The most recent configuration (for <code>tool</code>, if given).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.records.last_used" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">last_used</span><span class="p">(</span><span class="n">tools</span><span class="p">)</span></code>
+
+<a href="#biolaunch.records.last_used" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>When each tool was last launched; tools never launched are left out.</p>
+<p>Reads only the newest record of each tool, found by file name, so a long history
+doesn't slow the app down.</p>
 
 
     </div>
