@@ -14,6 +14,7 @@ Examples
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import shutil
 import subprocess
@@ -21,7 +22,18 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from . import __version__, admin, display, engine, launcher, paths, records, resources, storage
+from . import (
+    __version__,
+    admin,
+    display,
+    engine,
+    fetch,
+    launcher,
+    paths,
+    records,
+    resources,
+    storage,
+)
 from .binds import parse_bind
 from .catalog import load_catalog, load_settings
 from .decide import DESCRIPTIONS, MODES, Option, choose_runtime, rank_modes
@@ -377,7 +389,8 @@ def cmd_build_display(args, catalog, settings):
             "The display image recipe isn't included in this installation; "
             "use a published display image (setting display_image)."
         )
-    argv, choice = build_display_command(detect(), settings, ctx, args.platform, args.sif)
+    sif = str(Path(args.sif).resolve()) if args.sif else None
+    argv, choice = build_display_command(detect(), settings, ctx, args.platform, sif)
     for m in choice.messages:
         print(f"» {m}", file=sys.stderr)
     for w in choice.warnings:
@@ -386,7 +399,35 @@ def cmd_build_display(args, catalog, settings):
         if not _confirm("\nBuild for another processor type anyway?"):
             return 2
     print("+ " + " ".join(argv), file=sys.stderr)
-    return subprocess.call(argv)
+    # The Apptainer recipe names its files relative to its own folder.
+    return subprocess.call(argv, cwd=ctx if args.sif else None)
+
+
+def cmd_fetch(args, catalog, settings):
+    unknown = [n for n in args.tools if n not in catalog]
+    if unknown:
+        raise SystemExit(f"Unknown tool '{unknown[0]}'. See `biolaunch list`.")
+    store = fetch.store_dir(settings)
+    everything = fetch.wanted(catalog.values(), store)
+    items = fetch.wanted([catalog[n] for n in args.tools], store) if args.tools else everything
+    # Flushed, so messages stay in order with Apptainer's own output in a log file.
+    say = functools.partial(print, flush=True)
+    say(f"Store: {store}")
+    if args.dry_run:
+        for i in items:
+            print(f"{'✓ there  ' if i.present else '· missing'} {i.title}: {i.dest.name}")
+        return 0
+    facts = detect()
+    try:
+        ok = args.tools or fetch.fetch_display(facts, settings, say)
+        failed = fetch.fetch(items, facts, settings, args.refresh, say)
+    except fetch.FetchError as e:
+        raise SystemExit(str(e)) from None
+    if old := fetch.leftovers(everything, store, settings.display_sif):
+        print("\nNot used by the current tools. Delete them once nobody has them open:")
+        for f in old:
+            print(f"  {f}  ({paths.human_bytes(f.stat().st_size)})")
+    return 1 if failed or not ok else 0
 
 
 def cmd_admin(args, catalog, settings):
@@ -590,6 +631,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     b.add_argument("--yes", action="store_true", help="don't ask before a cross-platform build")
 
+    ft = sub.add_parser("fetch", help="download tools ahead of time, e.g. for a group (Apptainer)")
+    ft.add_argument("tools", nargs="*", help="tools to download (default: all, and the display)")
+    ft.add_argument("--refresh", action="store_true", help="download again what's already there")
+    ft.add_argument("--dry-run", action="store_true", help="show what's missing; download nothing")
+
     bcp = sub.add_parser("biocontainers", help="find and add BioContainers tools")
     bcp.add_argument("action", choices=["search", "info", "add"])
     bcp.add_argument("term", help="search text, or TOOL[:VERSION--BUILD] for info/add")
@@ -639,6 +685,7 @@ def main(argv: list[str] | None = None) -> int:
         "engine": cmd_engine,
         "pin": cmd_pin,
         "build-display": cmd_build_display,
+        "fetch": cmd_fetch,
         "admin": cmd_admin,
         "biocontainers": cmd_biocontainers,
         "export": cmd_export,

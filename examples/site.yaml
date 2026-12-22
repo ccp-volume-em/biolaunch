@@ -5,7 +5,7 @@ allowed_modes: [xpra-html5, xpra-seamless, jupyter, headless]  # no direct X11 o
 display_sif: /apps/biolaunch/sif/biolaunch-display_6.sif
 sif_store: /apps/biolaunch/sif          # read-only for users: one converted copy per image
 addons_dir: /apps/biolaunch/addons      # pre-built Jupyter add-ons per image
-apptainer_cachedir: /scratch/apptainer-cache
+apptainer_cachedir: /scratch/$USER/apptainer-cache  # one each: Apptainer can't share it
 registry_dir: /run/biolaunch/sessions   # node-local session registry (mode 1733)
 ssh_jump_host: login.cluster.example.org
 require_pinned: true                    # only exact, digest-pinned images
