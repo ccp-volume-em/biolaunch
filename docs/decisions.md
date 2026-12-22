@@ -37,7 +37,7 @@ to it. The background is the assistant's, for the maintainer to confirm or chang
 - **Alternatives considered:** setting the variable for everyone in the catalogue, rejected
   because it would accept a licence on people's behalf without telling them.
 - **Effect on results:** none; MIB couldn't start before.
-- **Decided by:** Martin Jones.
+- **Decided by:** Martin Jones. **Links:** [#75](https://github.com/ccp-volume-em/biolaunch/pull/75).
 
 ## 2026-12-22: Apptainer with one shared store for groups on a workstation
 
