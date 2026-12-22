@@ -538,6 +538,9 @@ class MainWindow(QMainWindow):
         self.btn_record = QPushButton("Launch record")
         self.btn_fav = QPushButton("★ Add to Quick Access")
         self.btn_clear = QPushButton("Clear finished")
+        self.btn_clear.setToolTip(
+            "Remove finished tools from this list. Lost ones stay, as they may still be running."
+        )
         for b, fn in (
             (self.btn_open, self.open_session),
             (self.btn_stop, self.stop_session),
@@ -574,7 +577,8 @@ class MainWindow(QMainWindow):
                     s.status = "lost"
                     s.message = (
                         "biolaunch lost contact with this session (the computer may "
-                        "have restarted). Use Force stop to clean up."
+                        "have restarted). The tool may still be running: use Force stop "
+                        "to close it and clean up."
                     )
                 out.append(s)
         return sorted(out, key=lambda s: (not s.alive, -s.created))
@@ -810,7 +814,8 @@ class MainWindow(QMainWindow):
 
     def clear_finished(self) -> None:
         for s in self.current_sessions:
-            if not s.alive:
+            # A lost session's tool may still be running; forgetting it would hide that.
+            if not s.alive and s.status != "lost":
                 s.forget()
         self.refresh_sessions()
 

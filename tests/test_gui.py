@@ -473,3 +473,18 @@ def test_a_tool_that_ends_while_being_asked_about_stays_finished(running_tab, mo
     w.stop_session()
     assert Session.load("s1").status == "stopped"
     assert not s.stop_request.exists()
+
+
+def test_clear_finished_keeps_lost_tools(running_tab):
+    from biolaunch.session import Session
+
+    w, add = running_tab
+    now = time.time()
+    no_such_process = 2**31 - 1
+    add("lost", now - 60, supervisor=no_such_process)
+    add("done", now - 60, status="stopped")
+    add("broken", now - 60, status="failed")
+    w.refresh_sessions()
+    w.clear_finished()
+    assert [(s.id, s.status) for s in w.current_sessions] == [("lost", "lost")]
+    assert Session.load("done") is None

@@ -110,7 +110,7 @@ The **Running** tab shows the tools that are open now, and what they're using.
 | **Show log** | Everything the tool prints (downloads, pipeline progress, errors), updating live while the window is open. Include it when you [report a problem](troubleshooting.md#reporting-a-problem) |
 | **Launch record** | Exactly what ran: tool version, folders, options |
 | **★ Add to Quick Access** | Saves this session's set-up for next time |
-| **Clear finished** | Removes stopped sessions from the list |
+| **Clear finished** | Removes finished tools from the list. [Lost](troubleshooting.md#a-session-is-stuck-or-shows-lost) ones stay, because they may still be running |
 
 The **first launch of a tool** (or of a new version) downloads its container image,
 often several GB. While it downloads, a bar under the table shows how far it has got,

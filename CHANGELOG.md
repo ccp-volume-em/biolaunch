@@ -20,6 +20,7 @@ Development (tests, CI and developer docs).
   tool started or finished, the highlight could move to a different one.
 - **A tool that runs out of memory is no longer shown as finished.** It's marked as
   failed, with what most likely happened and what to try.
+- **Clear finished** keeps *lost* tools in the list, because they may still be running.
 
 ## [0.7.1] - 2026-12-20
 
