@@ -35,6 +35,10 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- **Tools open in Xpra windows and the browser with Apptainer.** The shared display
+  stopped as it started, because it tried to use a home folder that doesn't exist inside
+  it. Run `biolaunch fetch` or `biolaunch build-display --sif FILE` again to rebuild it
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - `biolaunch build-display --sif` finds its own files, whichever folder it's run from
   ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - The example cluster settings gave everyone one Apptainer cache, which Apptainer doesn't
