@@ -30,7 +30,7 @@ def register(sess: Session, registry_dir: str | None = None) -> None:
     d = _dir(registry_dir)
     if d is None:
         return
-    entry = {k: v for k, v in asdict(sess).items() if k not in ("dir", "log")}
+    entry = {k: v for k, v in asdict(sess).items() if k not in ("dir", "log", "tmp")}
     entry["uid"] = os.getuid() if hasattr(os, "getuid") else None
     f = d / f"{sess.id}.json"
     with contextlib.suppress(OSError):

@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -36,4 +37,6 @@ def isolated_dirs(tmp_path, monkeypatch):
         monkeypatch.setenv(var, str(tmp_path / sub))
     monkeypatch.setenv("BIOLAUNCH_SITE_DIR", str(tmp_path / "site"))
     monkeypatch.setenv("BIOLAUNCH_REGISTRY", str(tmp_path / "no-registry"))
+    # Tools' temporary folders go here, not in this computer's own /tmp.
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     return tmp_path

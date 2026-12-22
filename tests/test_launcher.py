@@ -56,6 +56,20 @@ def test_normal_run_records_and_cleans_up(tmp_path):
     assert list((work / "biolaunch-records").glob("*.yaml"))
 
 
+@pytest.mark.parametrize("how", ["finished", "force-stopped"])
+def test_temporary_files_are_deleted_when_a_tool_ends(tmp_path, how):
+    s = make_session(tmp_path)
+    leftover = Path(s.make_tmp()) / "tmp" / "volume.tif"
+    leftover.parent.mkdir()
+    leftover.write_text("large")
+    if how == "finished":
+        launcher.execute(plan_running(0.1), s, LaunchConfig("demo"), FakeRenderer())
+    else:
+        s.save(status="running")
+        launcher.force_stop(Session.load(s.id))  # as another biolaunch window would
+    assert not Path(s.tmp).exists()
+
+
 def test_stop_button_stops_gracefully(tmp_path):
     s = make_session(tmp_path)
     t = threading.Thread(

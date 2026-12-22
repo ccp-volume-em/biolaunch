@@ -7,10 +7,11 @@ import re
 # (pattern in the error/log text, explanation with what to do). First match wins.
 KNOWN_PROBLEMS: list[tuple[str, str]] = [
     (
-        r"no space left on device|disk quota exceeded|not enough space",
+        r"no space left on device|disk quota exceeded|not enough (free )?space",
         "The disk (or the container engine's virtual disk) is full. Open the Storage tab and "
         "clean up unused containers, or run `biolaunch storage --clean`. On Docker Desktop you can "
-        "also raise the disk limit: Settings → Resources → Advanced.",
+        "also raise the disk limit: Settings → Resources → Advanced. If the disk has space, the "
+        "tool's temporary folder may be full: see Troubleshooting → The disk is full.",
     ),
     (
         r"cannot connect to the docker daemon|is the docker daemon running|"

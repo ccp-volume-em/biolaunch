@@ -1,6 +1,8 @@
 """Security properties every generated command must have, for every mode and engine."""
 
 import shlex
+import stat
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -94,6 +96,27 @@ def test_apptainer_on_hpc(tmp_path):
     assert "BL_DISPLAY=auto" in text  # no display clashes between users on one node
     assert "BL_TCP=127.0.0.1:" in text
     assert any("ssh -N -L" in m for m in plan.messages)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Apptainer runs on Linux only")
+@pytest.mark.parametrize("mode", ["headless", "xpra-html5", "jupyter"])
+def test_apptainer_keeps_temporary_files_in_a_private_folder_on_disk(mode, tmp_path):
+    """Apptainer's own /tmp holds only 64 MB, too small for one image volume."""
+    cfg = {"command": ["true"]} if mode == "headless" else {}
+    plan, text, sess, _ = make(HPC_JOB, mode, tmp_path, **cfg)
+    app = next(s for s in plan.steps if s.kind == "app")
+    argv = app.argv_fn()
+    folder = Path(argv[argv.index("--workdir") + 1])
+    assert stat.S_IMODE(folder.stat().st_mode) == 0o700  # nobody else can look inside
+    assert Path(sess.dir) not in folder.parents  # that folder is often kept in memory
+    sess.remove_files()
+    assert not folder.exists() and not Path(sess.dir).exists()
+
+
+def test_other_engines_dont_get_a_temporary_folder(tmp_path):
+    _, text, sess, _ = make(LAPTOP_LINUX, "x11", tmp_path)
+    assert "--tmpfs /tmp:" in _app_run(text)  # they have their own, of 4 GB
+    assert sess.tmp == "" and "--workdir" not in text
 
 
 def test_jupyter_on_shared_node_uses_a_private_socket(tmp_path):

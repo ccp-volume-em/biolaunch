@@ -43,6 +43,10 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- **Tools have room for temporary files with Apptainer.** They were limited to 64 MB, so
+  steps such as CLEM-Reg's segmentation failed with *Not enough free space*, however
+  empty the disk was. Each tool now uses the computer's own temporary folder (`$TMPDIR`),
+  and its files are deleted when it closes.
 - **Tools open in Xpra windows and the browser with Apptainer.** The shared display
   stopped as it started, because it tried to use a home folder that doesn't exist inside
   it. Run `biolaunch fetch` or `biolaunch build-display --sif FILE` again to rebuild it

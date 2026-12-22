@@ -312,6 +312,7 @@ class Planner:
             cpus=self.cfg.cpus,
             workdir=WORK_TARGET,
             home=self.tool_home(),
+            tmp=self.sess.make_tmp() if self.apptainer else None,
             detach=self.o.detach,
             labels=dict(self.labels),
             env={
@@ -819,6 +820,7 @@ class Planner:
             mounts=[Mount(str(d), ADDON_MOUNT)],
             network=True,
             env={"HOME": "/tmp", "PIP_NO_INPUT": "1"},
+            tmp=self.sess.make_tmp() if self.apptainer else None,
         )
 
         def install():

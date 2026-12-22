@@ -54,6 +54,7 @@ class ContainerSpec:
     workdir: str | None = None
     detach: bool = False
     home: str | None = None
+    tmp: str | None = None  # Apptainer: folder on this computer that holds the tool's /tmp
     labels: dict[str, str] = field(default_factory=dict)
 
 
