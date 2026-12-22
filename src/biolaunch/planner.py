@@ -341,14 +341,23 @@ class Planner:
         whole number for this setting and then refuses to start. Java 8 builds older
         than 8u191 don't know the setting at all; ``IgnoreUnrecognizedVMOptions``
         lets them start with their default instead.
+
+        ``_JAVA_AWT_WM_NONREPARENTING`` is for desktops that draw no frame around
+        windows (some tiling window managers). On any other desktop it makes Java
+        lose track of where its window is, so menus and the mouse pointer are out of
+        step. It is therefore passed on only when the user has set it, and only when
+        the tool's windows open directly on the user's own desktop (X11).
         """
-        return {
-            "_JAVA_AWT_WM_NONREPARENTING": "1",
+        env = {
             "JAVA_TOOL_OPTIONS": (
                 f"-Duser.home={CONTAINER_HOME}"
                 " -XX:+IgnoreUnrecognizedVMOptions -XX:MaxRAMPercentage=75.0"
             ),
         }
+        no_frames = os.environ.get("_JAVA_AWT_WM_NONREPARENTING")
+        if self.sess.mode == "x11" and no_frames:
+            env["_JAVA_AWT_WM_NONREPARENTING"] = no_frames
+        return env
 
     def memory_warnings(self) -> list[str]:
         """Warn when the tool will get less memory than the catalogue says it needs.

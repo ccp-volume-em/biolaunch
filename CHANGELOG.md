@@ -71,6 +71,10 @@ Development (tests, CI and developer docs).
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 - **Clear finished** keeps *lost* tools in the list, because they may still be running
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
+- **Menus and drop-down lists in etomo open where you click.** On Linux desktops, etomo
+  could lose track of where its window was, so long menus opened away from the pointer and
+  some lists didn't appear. Other tools that use a recent Java could be affected too
+  ([#72](https://github.com/ccp-volume-em/biolaunch/pull/72)).
 - **The installed Mac app no longer says it can't reach quay.io when it can.** This also
   stopped its BioContainers search and download sizes from working
   ([#67](https://github.com/ccp-volume-em/biolaunch/pull/67)).
