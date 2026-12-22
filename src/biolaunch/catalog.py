@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 from . import paths
+from .licences import Licence
 
 PKG_DIR = Path(__file__).parent
 SITE_DIR = Path(os.environ.get("BIOLAUNCH_SITE_DIR", "/etc/biolaunch"))
@@ -102,10 +103,20 @@ class Tool:
     source: str = "curated"  # curated | biocontainers | site | user
     sif_url: str | None = None  # ready-made SIF (https:// or oras://): no conversion on HPC
     cvmfs_path: str | None = None  # SIF on CVMFS, used in place when mounted
+    licence: Licence | None = None  # one the person must accept before the tool can run
     versions: list[Version] = field(default_factory=list)
     # The catalogue entry before any version was applied, so choosing another version
     # starts from it and doesn't inherit the recommended version's settings.
     spec: dict = field(default_factory=dict, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if isinstance(self.licence, dict):  # as written in a catalogue file
+            try:
+                self.licence = Licence(**self.licence)
+            except TypeError:
+                raise ValueError(
+                    f"{self.name}: licence needs exactly: name, url and agree_env"
+                ) from None
 
     @property
     def repository(self) -> str:

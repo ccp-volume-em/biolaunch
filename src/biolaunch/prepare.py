@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import engine
+from . import engine, licences
 from .binds import BindReport, check_binds
 from .catalog import Settings, Tool, load_catalog, load_settings, split_image
 from .decide import Option, choose_mode, choose_runtime, rank_modes
@@ -27,6 +27,19 @@ class LaunchBlocked(RuntimeError):
     def __init__(self, message: str, report: BindReport | None = None):
         super().__init__(message)
         self.report = report
+
+
+class LicenceNeeded(LaunchBlocked):
+    """The person hasn't accepted the tool's licence yet. Ask, then prepare again."""
+
+    def __init__(self, tool: Tool):
+        self.licence = tool.licence
+        super().__init__(
+            f"{tool.title} can only run once you accept the {self.licence.name}:\n"
+            f"  {self.licence.url}\n"
+            "Open the tool from the biolaunch app, or with `biolaunch run "
+            f"{tool.name}` in a terminal, to be asked. You are asked only once."
+        )
 
 
 @dataclass
@@ -107,6 +120,7 @@ def prepare(
     start_engine: bool = False,
     progress: Callable[[str], None] = print,
     confirmed: bool = False,
+    preview: bool = False,
 ) -> Prepared:
     """Decide engine and mode, check folders, and build the plan.
 
@@ -118,9 +132,13 @@ def prepare(
         Start the container engine if it isn't running (not for previews).
     confirmed : bool
         The person has agreed to the folder risks that need confirmation.
+    preview : bool
+        Only show the commands, so no licence needs accepting.
 
     Raises
     ------
+    LicenceNeeded
+        The person must accept the tool's licence first.
     LaunchBlocked
         A folder is not allowed, needs confirmation, or nothing can run here.
     """
@@ -129,6 +147,8 @@ def prepare(
     flags = flags or RunFlags()
     notes: list[str] = []
     tool = select_version(find_tool(cfg.tool, catalog), cfg, notes)
+    if tool.licence and not preview and not licences.is_accepted(tool.licence):
+        raise LicenceNeeded(tool)
     facts = facts or detect()
     try:
         runtime = choose_runtime(facts, settings, cfg.runtime)

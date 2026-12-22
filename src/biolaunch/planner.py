@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import catalog, display, download, paths, resources
+from . import catalog, display, download, licences, paths, resources
 from .arch import AMD64, PlatformChoice, choose_platform
 from .binds import WORK_TARGET, Bind
 from .catalog import Settings, Tool
@@ -322,8 +322,14 @@ class Planner:
                 "XDG_RUNTIME_DIR": "/tmp/xdg-runtime",
                 "BIOLAUNCH_SESSION": self.sess.id,
                 **(self.java_env() if self.t.gui == "java" else {}),
+                **self.licence_env(),
             },
         )
+
+    def licence_env(self) -> dict[str, str]:
+        """Tell the container the person accepted its licence, only if they really did."""
+        lic = self.t.licence
+        return {lic.agree_env: "yes"} if lic and licences.is_accepted(lic) else {}
 
     def java_env(self) -> dict[str, str]:
         """Environment that Java GUI tools need to run in the hardened container.

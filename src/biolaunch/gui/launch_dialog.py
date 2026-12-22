@@ -628,7 +628,11 @@ class LaunchDialog(QDialog):
         cfg = self.current_config()
         try:
             prep = prepare(
-                cfg, facts=self.facts, settings=self.settings, confirmed=self.agree.isChecked()
+                cfg,
+                facts=self.facts,
+                settings=self.settings,
+                confirmed=self.agree.isChecked(),
+                preview=True,
             )
         except (LaunchBlocked, Exception) as e:  # noqa: BLE001 - shown to the person
             error_box(self, "Can't preview", str(e))
