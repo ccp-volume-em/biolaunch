@@ -43,6 +43,10 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- **Menus and drop-down lists in etomo open where you click.** On Linux desktops, etomo
+  could lose track of where its window was, so long menus opened away from the pointer and
+  some lists didn't appear. Other tools that use a recent Java could be affected too
+  ([#72](https://github.com/ccp-volume-em/biolaunch/pull/72)).
 - **Tools open in Xpra windows and the browser with Apptainer.** The shared display
   stopped as it started, because it tried to use a home folder that doesn't exist inside
   it. Run `biolaunch fetch` or `biolaunch build-display --sif FILE` again to rebuild it
