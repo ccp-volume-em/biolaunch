@@ -85,6 +85,33 @@ def is_current(labels_json: str, ctx: Path) -> bool:
     return isinstance(labels, dict) and labels.get(RECIPE_LABEL) == recipe_fingerprint(ctx)
 
 
+def sif_note(sif: Path) -> Path:
+    """The small file beside an Apptainer display image that holds its recipe's fingerprint."""
+    return sif.with_suffix(".recipe")
+
+
+def write_sif_note(sif: Path, ctx: Path) -> Path:
+    """Record that ``sif`` was built from the recipe in ``ctx``; return the file written."""
+    note = sif_note(sif)
+    note.write_text(recipe_fingerprint(ctx) + "\n")
+    return note
+
+
+def sif_is_current(sif: Path, ctx: Path) -> bool | None:
+    """Whether an Apptainer display image was built from the recipe in ``ctx``.
+
+    Returns
+    -------
+    bool or None
+        None if there's no way to tell: nothing readable was recorded beside the image,
+        e.g. because it was built with ``apptainer build``.
+    """
+    try:
+        return sif_note(sif).read_text().strip() == recipe_fingerprint(ctx)
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
 def build_command(facts, settings, ctx: Path, platforms=None, sif: str | None = None, exe=None):
     """The command that builds the display image, and the processor-type advice for it.
 

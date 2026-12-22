@@ -48,6 +48,12 @@ Development (tests, CI and developer docs).
   empty the disk was. Each tool now uses the computer's own temporary folder (`$TMPDIR`),
   and its files are deleted when it closes
   ([#71](https://github.com/ccp-volume-em/biolaunch/pull/71)).
+- **Setup check gives the right advice about the shared display image (Apptainer).** It
+  says when the image hasn't been built yet or was built by a different version of
+  biolaunch, and how to fix it. Before, it said the image wasn't set up, or showed a ✓ for
+  one that couldn't start
+  ([#70](https://github.com/ccp-volume-em/biolaunch/pull/70),
+  [#69](https://github.com/ccp-volume-em/biolaunch/issues/69)).
 - **Tools open in Xpra windows and the browser with Apptainer.** The shared display
   stopped as it started, because it tried to use a home folder that doesn't exist inside
   it. Run `biolaunch fetch` or `biolaunch build-display --sif FILE` again to rebuild it
