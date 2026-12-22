@@ -12,15 +12,19 @@ Development (tests, CI and developer docs).
 ### Changed
 
 - **Stop** now asks first, naming the tool and when it was started, and reminds you to
-  save your work.
+  save your work
+  ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 
 ### Fixed
 
 - **Stop and the other Running tab buttons act on the tool you selected.** When another
-  tool started or finished, the highlight could move to a different one.
+  tool started or finished, the highlight could move to a different one
+  ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 - **A tool that runs out of memory is no longer shown as finished.** It's marked as
-  failed, with what most likely happened and what to try.
-- **Clear finished** keeps *lost* tools in the list, because they may still be running.
+  failed, with what most likely happened and what to try
+  ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
+- **Clear finished** keeps *lost* tools in the list, because they may still be running
+  ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 
 ## [0.7.1] - 2026-12-20
 
