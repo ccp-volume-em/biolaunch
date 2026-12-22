@@ -939,6 +939,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-tool-closed-suddenly-most-likely-because-it-ran-out-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A tool closed suddenly: "most likely because it ran out of memory"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#starting-over" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1975,6 +1986,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-tool-closed-suddenly-most-likely-because-it-ran-out-of-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A tool closed suddenly: "most likely because it ran out of memory"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#starting-over" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2246,12 +2268,25 @@ explains what that means and how to get the best from it. If something fails:</p
   progress there, not in the tool's window. See
   <a href="../usage/#following-what-the-tool-prints">Following what the tool prints</a>.</li>
 <li><strong>Stop</strong> first. If nothing happens after about 20 seconds, use <strong>Force stop</strong>.</li>
-<li><strong>Lost</strong> means biolaunch lost contact (e.g. after a restart). <strong>Force stop</strong>
-  removes what's left.</li>
+<li><strong>Lost</strong> means biolaunch lost contact (e.g. after a restart). The tool may still be
+  running, so it stays in the list until you use <strong>Force stop</strong>, which closes the tool
+  and removes what's left.</li>
 <li>Terminal: <code>biolaunch sessions --all</code>, then <code>biolaunch stop SESSION --force</code>.</li>
 <li>Still stuck on a shared computer? Ask an administrator: they can stop any user's
   session (admin guide).</li>
 </ul>
+<h2 id="a-tool-closed-suddenly-most-likely-because-it-ran-out-of-memory">A tool closed suddenly: "most likely because it ran out of memory"<a class="headerlink" href="#a-tool-closed-suddenly-most-likely-because-it-ran-out-of-memory" title="Permanent link">&para;</a></h2>
+<p>The tool needed more memory than it was allowed, so the system ended it. Files already
+saved are kept, but unsaved work is lost.</p>
+<ul>
+<li><strong>Try a smaller part of your data</strong> first, and close other programs.</li>
+<li><strong>If you set a memory limit</strong> under <strong>More options</strong>, raise it.</li>
+<li><strong>On Windows or a Mac</strong>, the container engine has its own share of the memory: see
+  <a href="../tips/#memory-and-processors">Tips</a> for how much to give it.</li>
+<li><strong>On a cluster</strong>, ask for more memory for your job (e.g. <code>--mem=32G</code>).</li>
+</ul>
+<p>You'll see the same message if someone ended the container another way, such as in
+Podman Desktop: the engine only says that it was ended, not why.</p>
 <h2 id="starting-over">Starting over<a class="headerlink" href="#starting-over" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Settings, favourites: the settings folder (shown in Setup check). Delete
