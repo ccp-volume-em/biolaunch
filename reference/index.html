@@ -4752,6 +4752,11 @@ that passes <code>-Xmx</code> still wins: the command line overrides this variab
 whole number for this setting and then refuses to start. Java 8 builds older
 than 8u191 don't know the setting at all; <code>IgnoreUnrecognizedVMOptions</code>
 lets them start with their default instead.</p>
+<p><code>_JAVA_AWT_WM_NONREPARENTING</code> is for desktops that draw no frame around
+windows (some tiling window managers). On any other desktop it makes Java
+lose track of where its window is, so menus and the mouse pointer are out of
+step. It is therefore passed on only when the user has set it, and only when
+the tool's windows open directly on the user's own desktop (X11).</p>
 
 
     </div>
