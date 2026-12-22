@@ -146,6 +146,13 @@ or installing asks for an administrator password you don't have.
 If the app doesn't start and says *could not load the Qt platform plugin "xcb"*, ask
 IT to install `libxcb-cursor0` (see [Troubleshooting](troubleshooting.md)).
 
+## A shared workstation or a group's cluster space
+
+Someone may have installed biolaunch for your group already. Ask before installing your
+own copy: a shared one opens tools without downloading them again. To set one up, see
+[a workstation for a group](shared-workstation.md) or [a group's space on a
+cluster](hpc-group.md).
+
 ## HPC cluster
 
 Clusters usually have Apptainer already. Install the command line into your

@@ -3,6 +3,11 @@
 For IT teams, HPC support staff and facility managers who install biolaunch for
 others, set policy, or need to stop other people's sessions.
 
+**Setting up one copy for a group?** Follow the step-by-step guide for
+[a Linux workstation](shared-workstation.md) (you're the system administrator) or
+[a group's space on a cluster](hpc-group.md) (no administrator rights needed). This
+page is the reference for everything they use.
+
 ## What runs, and with which rights
 
 - biolaunch runs as the **user**. Containers run as that user (`--user uid:gid`, or
@@ -40,6 +45,10 @@ others, set policy, or need to stop other people's sessions.
   `examples/catalog-extra.yaml`. `biolaunch pin TOOL --tag TAG` looks up a new tag's
   digest. An entry with the same name in your catalogue replaces the built-in one
   whole, so list every version you want to offer.
+- To offer only some of the built-in tools, list their names in the same file:
+  `builtin_tools: [fiji-mobie, ilastik]`. People can still add tools for themselves.
+- Folder settings can contain `~` and `$USER`, so one site file gives each person their
+  own place, e.g. `homes_dir: /scratch/$USER/biolaunch/homes`.
 - Set `BIOLAUNCH_SITE_DIR` to use a folder other than `/etc/biolaunch` (e.g. a
   shared software area on a cluster).
 
@@ -95,9 +104,11 @@ with `biolaunch sessions` / `biolaunch stop`.
     apptainer build /apps/biolaunch/sif/biolaunch-display_6.sif images/display/display.def
     ```
 
-- **Shared SIF store** (`sif_store`): convert each pinned tool image once, so users
-  don't each download and convert 10 GB. Name each file `<tool>_<first 16 hex of the
-  digest>.sif`. Users then read it in place. Per-user conversions are lock-protected
+- **Shared SIF store** (`sif_store`): convert each tool image once, so users don't
+  each download and convert 10 GB. `biolaunch fetch` fills it with every tool in the
+  catalogue, and builds the display image if `display_sif` is set. Files are named
+  `<tool>_<first 16 hex of the digest>.sif` (`<tool>_<tag>.sif` if not pinned). Users
+  then read them in place. Per-user conversions are lock-protected
   and written atomically, so parallel jobs don't collide.
 - **ARM nodes** (e.g. Grace, Graviton, Ampere): biolaunch pulls the ARM build when a
   tool has one, and otherwise the Intel/AMD build with `apptainer pull --arch amd64`,
@@ -107,7 +118,10 @@ with `biolaunch sessions` / `biolaunch stop`.
   CVMFS) are Intel/AMD builds and are used on ARM only under emulation. Build the
   display SIF on a node of each type you support.
 - **Apptainer cache**: set `apptainer_cachedir` to scratch space. The default
-  (`~/.apptainer/cache`) easily fills home quotas.
+  (`~/.apptainer/cache`) easily fills home quotas. Give each person their own (put
+  `$USER` in the path): [Apptainer's cache can't be
+  shared](https://apptainer.org/docs/user/main/build_env.html#cache-folders). The SIF
+  store is what a group shares.
 - **Jupyter add-ons** (`addons_dir`): pre-install once per image digest so compute
   nodes without internet access work. The layout is
   `<addons_dir>/<tool>_<digest16>/jupyter/` (see `ensure_jupyter_addon` in the API

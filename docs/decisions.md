@@ -25,6 +25,29 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-22: Apptainer with one shared store for groups on a workstation (proposed, to be confirmed)
+
+*Drafted by an AI assistant (Claude Opus 5.6). The maintainer asked for guides to shared
+installations, but hasn't yet chosen the engine or given reasons in their own words.*
+
+- **Decision:** the guide for a shared Linux workstation uses Apptainer, with each tool
+  stored once as a file the group can read. Rootless Podman is still preferred for one
+  person's own Linux computer.
+- **Why:** with rootless Podman everyone downloads and keeps their own copy of each tool
+  (12 GB for the largest), and needs a range of user IDs. An Apptainer image is an
+  ordinary file, so group permissions control it. It also makes the workstation and
+  cluster set-ups the same.
+- **Alternatives considered:** a read-only Podman image store shared by everyone
+  (`additionalimagestores`). In a quick test, an ordinary user could list its images only
+  after the store's permissions were loosened, and couldn't start one. The test ran inside
+  Podman's Mac virtual machine, so it doesn't rule this out on a real workstation. Also
+  the `docker` group, rejected because it's equivalent to root.
+- **What is given up:** biolaunch's `memory:` and `cpus:` settings and a tool's
+  `network: false` don't apply to Apptainer. The guide limits memory for each user with
+  systemd instead, and says that tools have network access.
+- **Effect on results:** none; the same container images run.
+- **Decided by:** Martin Jones, to be confirmed.
+
 ## 2026-12-19: New Podman machines on Apple Silicon use `applehv`, for Rosetta (proposed, to be confirmed)
 
 *Drafted by an AI assistant (Claude Opus 5.5) from what it found on the maintainer's
