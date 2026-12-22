@@ -195,7 +195,7 @@ def _patches(home: Path) -> list:
         mock.patch.object(
             resources, "host_usage", lambda: HostUsage(17, 8, int(9.6 * GB), int(32 * GB))
         ),
-        mock.patch.object(doctor, "_registry_reachable", lambda *a: True),
+        mock.patch.object(doctor, "_registry_status", lambda *a: "ok"),
         mock.patch.object(doctor.webbrowser, "get", lambda *a: object()),
         mock.patch.object(subprocess, "run", fake_run),
         mock.patch.object(doctor.display, "is_current", lambda *a: True),

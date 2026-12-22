@@ -46,6 +46,7 @@ flowchart TB
 | `records.py` | Launch records, history, "same as last time", Quick Access favourites |
 | `resources.py` / `storage.py` | CPU, memory and GPU per session, and for the whole computer; disk use and safe clean-up |
 | `admin.py` / `registry.py` | Administrator mode: every user's sessions, from three independent sources |
+| `net.py` | HTTPS requests that use the computer's own certificate authorities, which the packaged app's Python doesn't have |
 | `doctor.py` / `troubleshoot.py` | Setup checks, the IT request, plain-language error explanations |
 
 ### Background supervisor

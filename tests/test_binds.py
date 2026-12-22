@@ -3,8 +3,9 @@
 from pathlib import Path
 
 import pytest
-from helpers import MAC, host
+from helpers import MAC, MAC_NO_XPRA, host
 
+from biolaunch import binds as binds_mod
 from biolaunch.binds import WORK_TARGET, Bind, check_binds, default_target, parse_bind
 
 
@@ -105,8 +106,6 @@ def test_missing_work_folder_warns(home):
 def test_docker_desktop_mac_outside_shared_folders_warns(home, tmp_path, monkeypatch):
     # Pretend Docker Desktop shares only the home folder, so the test doesn't depend on
     # where this machine's temporary folders live (on a Mac they are under /private).
-    import biolaunch.binds as binds_mod
-
     monkeypatch.setattr(binds_mod, "DOCKER_DESKTOP_MAC_SHARED", [str(home)])
     other = tmp_path / "elsewhere"
     other.mkdir()
@@ -115,6 +114,33 @@ def test_docker_desktop_mac_outside_shared_folders_warns(home, tmp_path, monkeyp
     assert any("File sharing" in x.fix for x in rep.findings)
     inside = check_binds([Bind(str(home / "data")), work(home)], f, f.runtimes["docker"])
     assert not any("File sharing" in x.fix for x in inside.findings)
+
+
+@pytest.mark.parametrize(
+    ("folder", "expected"),
+    [
+        # `podman machine init` shares /Users, /private and /var/folders. Checked on a
+        # real Mac: its virtual machine has no /Volumes at all.
+        ("/Volumes/EM drive/run1", "external drives"),
+        ("/opt/data", "outside your home folder"),
+        ("/Users/Shared/em", ""),
+        ("/private/tmp/em", ""),
+        ("/VolumesOfData", "outside your home folder"),
+    ],
+)
+def test_what_podman_on_a_mac_cant_see(folder, expected):
+    said = binds_mod._hidden_from_podman_on_mac(Path(folder), Path("/Users/ana"))
+    assert expected in said and bool(expected) == bool(said)
+
+
+def test_podman_mac_hidden_folder_warns(home, tmp_path, monkeypatch):
+    monkeypatch.setattr(binds_mod, "PODMAN_MAC_SHARED", [])
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    f = host(**MAC_NO_XPRA)
+    rep = check_binds([Bind(str(other)), work(home)], f, f.runtimes["podman"])
+    found = [x for x in rep.findings if "Podman on a Mac" in x.message]
+    assert [(x.level, x.bind.host) for x in found] == [("warn", str(other))]
 
 
 def test_unwritable_rw_folder_is_blocked(home):

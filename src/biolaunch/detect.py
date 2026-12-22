@@ -155,9 +155,23 @@ def _os_name() -> tuple[str, bool, bool]:
     return system, wsl, wslg
 
 
+def intel_app_on_apple_silicon(probe=run_probe) -> bool:
+    """Is this the Intel build of biolaunch, translated by Rosetta on an Apple Silicon Mac?
+
+    ``platform.machine()`` then says ``x86_64``, but the containers run on the real
+    processor. An Intel Mac doesn't have this setting at all.
+    """
+    return probe(["/usr/sbin/sysctl", "-n", "hw.optional.arm64"]) == "1"
+
+
 def _arch() -> str:
     m = platform.machine().lower()
-    return "arm64" if m in ("arm64", "aarch64") else "x86_64" if m in ("x86_64", "amd64") else m
+    if m in ("arm64", "aarch64"):
+        return "arm64"
+    if m in ("x86_64", "amd64"):
+        translated = sys.platform == "darwin" and intel_app_on_apple_silicon()
+        return "arm64" if translated else "x86_64"
+    return m
 
 
 def _binfmt() -> list[str]:

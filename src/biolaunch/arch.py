@@ -67,6 +67,11 @@ def host_platform(facts: HostFacts) -> str:
     return platform_of(facts.arch)
 
 
+def intel_mac(facts: HostFacts) -> bool:
+    """An Intel Mac, which Podman stopped supporting in version 6."""
+    return facts.os == "darwin" and host_arch(facts) == AMD64
+
+
 def describe(arch: str) -> str:
     """A processor type in plain words."""
     a = normalise(arch)
@@ -140,20 +145,21 @@ def emulation(facts: HostFacts, runtime: RuntimeInfo | None, target: str) -> Emu
     )
     if facts.os == "darwin" and target == AMD64:
         name = runtime.name if runtime else ""
-        where = {
+        advice = {
             # Podman adds Rosetta only to machines it creates, and only with applehv.
-            "podman": "Podman Desktop: Settings → Preferences → Rosetta, then delete the "
-            "Podman machine and create a new one with the Apple HyperVisor provider "
-            "(restarting it isn't enough; the tools you downloaded go with it)",
-            "docker": "Docker Desktop: Settings → General → 'Use Rosetta for x86_64/amd64 "
-            "emulation' (with the Apple Virtualization framework)",
-        }.get(name, "your container engine's settings")
+            "podman": "If tools are very slow or close as they start, the Podman machine may "
+            "have been created without Rosetta. Delete it in Podman Desktop (Settings → "
+            "Resources): biolaunch creates one with Rosetta the next time you open a tool. "
+            "The tools you downloaded go with it, and download again.",
+            "docker": "Turn on Rosetta in Docker Desktop: Settings → General → 'Use Rosetta "
+            "for x86_64/amd64 emulation' (with the Apple Virtualization framework).",
+        }.get(name, "Turn on Rosetta in your container engine's settings.")
         return Emulation(
             target,
             True,
             "rosetta-or-qemu",
             SLOWDOWN["rosetta-or-qemu"],
-            f"Turn on Rosetta in {where}.",
+            advice,
         )
     if runtime is not None and runtime.desktop_vm:
         # Docker Desktop (Windows on ARM, Linux) and the Podman machine bring QEMU

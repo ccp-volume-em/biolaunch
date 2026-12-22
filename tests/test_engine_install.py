@@ -3,8 +3,13 @@
 from pathlib import Path
 
 import pytest
+from helpers import host, rt
 
-from biolaunch import doctor
+from biolaunch import detect, doctor
+from biolaunch.catalog import Settings
+from biolaunch.decide import choose_runtime
+from biolaunch.detect import RuntimeInfo, intel_app_on_apple_silicon
+from biolaunch.engine import EngineAction
 
 
 def _which(*found):
@@ -72,3 +77,88 @@ def test_install_runs_in_a_terminal_window_the_person_can_see():
 
     with pytest.raises(ValueError):
         doctor.terminal_argv("linux", cmd)
+
+
+def test_intel_macs_are_offered_docker_desktop_and_told_about_the_licence():
+    inst = doctor.engine_install("darwin", which=_which("brew"), exists=_no_app, intel_mac=True)
+    assert inst.engine == "Docker Desktop"
+    assert inst.command == ["brew", "install", "--cask", "docker-desktop"]
+    assert inst.url == "https://docs.docker.com/desktop/setup/install/mac-install/"
+    assert "licence" in inst.why
+
+
+def test_an_installed_docker_desktop_is_not_installed_again():
+    inst = doctor.engine_install(
+        "darwin",
+        which=_which("brew"),
+        exists=lambda p: p == Path("/Applications/Docker.app"),
+        intel_mac=True,
+    )
+    assert inst.installed and inst.command == []
+
+
+@pytest.mark.parametrize("installed", [True, False])
+def test_mac_podman_steps_leave_the_machine_to_biolaunch(installed):
+    # A machine made by Podman Desktop may lack Rosetta, and then napari crashes.
+    inst = doctor.engine_install("darwin", which=_which(), exists=lambda p: installed)
+    assert "skip that" in inst.after and "biolaunch creates one" in inst.after
+    assert "skip creating a Podman machine" in doctor.install_hint("darwin")
+
+
+def _checks(monkeypatch, **kw):
+    monkeypatch.setattr(doctor.engine, "plan_start", lambda rt: EngineAction(True, "start it"))
+    return doctor.run_checks(host(os="darwin", **kw), Settings(), network=False)
+
+
+@pytest.mark.parametrize(("cpu", "engine"), [("x86_64", "Docker"), ("arm64", "Podman")])
+def test_setup_check_and_it_request_name_the_right_engine(monkeypatch, cpu, engine):
+    first = _checks(monkeypatch, arch=cpu)[0]
+    assert first.status == "fail"
+    assert first.fix.startswith(f"Install {engine} Desktop")
+    assert f"install {engine} Desktop" in first.it_request
+
+
+@pytest.mark.parametrize(
+    ("cpu", "version", "status"),
+    [
+        ("x86_64", "6.0.0", "fail"),  # the first version without Intel Mac support
+        ("x86_64", "5.8.1", "info"),  # still works: biolaunch starts it
+        ("arm64", "6.2.0", "info"),
+    ],
+)
+def test_podman_6_on_an_intel_mac_is_reported(monkeypatch, cpu, version, status):
+    podman = RuntimeInfo("podman", "podman", version, usable=False, desktop_vm=True)
+    checks = _checks(monkeypatch, arch=cpu, runtimes={"podman": podman})
+    assert next(c for c in checks if c.name == "Podman engine").status == status
+
+
+@pytest.mark.parametrize(
+    ("cpu", "podman_running", "chosen"),
+    [
+        ("x86_64", False, "docker"),
+        ("x86_64", True, "podman"),  # a running engine always comes first
+        ("arm64", False, "podman"),
+    ],
+)
+def test_intel_macs_start_docker_rather_than_podman(cpu, podman_running, chosen):
+    facts = host(
+        os="darwin",
+        arch=cpu,
+        runtimes={
+            "podman": rt("podman", desktop_vm=True, usable=podman_running),
+            "docker": rt("docker", desktop_vm=True, usable=False),
+        },
+    )
+    assert choose_runtime(facts, Settings()) == chosen
+
+
+@pytest.mark.parametrize(
+    ("sysctl", "cpu"),
+    [("1", "arm64"), (None, "x86_64")],  # an Intel Mac has no such setting
+)
+def test_the_intel_app_on_apple_silicon_knows_the_real_processor(monkeypatch, sysctl, cpu):
+    monkeypatch.setattr(detect.sys, "platform", "darwin")
+    monkeypatch.setattr(detect.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(detect, "intel_app_on_apple_silicon", lambda: sysctl == "1")
+    assert detect._arch() == cpu
+    assert intel_app_on_apple_silicon(probe=lambda _: sysctl) is (sysctl == "1")

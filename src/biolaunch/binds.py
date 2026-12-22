@@ -240,7 +240,19 @@ NETWORK_FS = {
     "davfs",
 }
 
+# What `podman machine init` shares on a Mac unless told otherwise. /tmp is a link into
+# /private. /Volumes (external drives, lab servers) isn't among them.
+PODMAN_MAC_SHARED = ["/Users", "/private", "/tmp", "/var/folders"]
 DOCKER_DESKTOP_MAC_SHARED = ["/Users", "/Volumes", "/private", "/tmp", "/var/folders"]
+
+
+def _hidden_from_podman_on_mac(p: Path, home: Path) -> str:
+    """What to say if Podman's virtual machine on a Mac can't see ``p``, or ``""``."""
+    if _is_within(p, home) or any(_is_within(p, Path(d)) for d in PODMAN_MAC_SHARED):
+        return ""
+    if _is_within(p, Path("/Volumes")):
+        return "Podman on a Mac can't see external drives or lab servers (/Volumes)"
+    return "Podman on a Mac can't see folders outside your home folder"
 
 
 def _is_within(child: Path, parent: Path) -> bool:
@@ -512,17 +524,13 @@ def check_binds(
             if (
                 facts.os == "darwin"
                 and runtime.name == "podman"
-                and not (
-                    _is_within(p, home)
-                    or _is_within(p, Path("/Volumes"))
-                    or _is_within(p, Path("/private"))
-                    or _is_within(p, Path("/tmp"))
-                )
+                and (hidden := _hidden_from_podman_on_mac(p, home))
             ):
                 add(
                     "warn",
-                    "Podman's virtual machine only sees your home folder and /Volumes by default",
-                    "move the data under your home folder",
+                    hidden + " unless its virtual machine was set up to share them, so the tool "
+                    "probably won't start",
+                    "copy the data into your home folder and choose the copy",
                     b,
                 )
         if facts and facts.selinux and b.role != "work":

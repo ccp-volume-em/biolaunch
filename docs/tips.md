@@ -53,12 +53,10 @@ the command line. Leave it on *Automatic* otherwise.
 
 ### Getting the best from an Apple Silicon Mac
 
-1. **Turn on Rosetta** in your engine. Emulated tools run much faster with it (see
-   the table above).
-    - Podman: a machine biolaunch creates has Rosetta already. Otherwise, turn on
-      **Settings → Preferences → Rosetta** in Podman Desktop, then delete the machine
-      and create a new one with the **Apple HyperVisor** provider (restarting isn't
-      enough). See [Installing Podman](install-podman.md#macos-144-sonoma-or-newer).
+1. **Use Rosetta.** Emulated tools run much faster with it (see the table above).
+    - Podman: a machine biolaunch creates has Rosetta already. If yours was made another
+      way, see
+      [If you already have a Podman machine](install-podman.md#if-you-already-have-a-podman-machine).
     - Docker Desktop: **Settings → General → Use Rosetta for x86_64/amd64
       emulation** (with the *Apple Virtualization framework*).
 2. **Give the engine plenty of memory.** Emulation itself uses some. See
@@ -194,9 +192,9 @@ Two things to know:
 
 - **Results don't go into the virtual disk.** What a tool saves to `/work` is written
   directly to the folder you chose, so that folder's disk needs room for results. An
-  external drive works well for data and results. On a Mac with Podman, an external
-  drive (`/Volumes/…`) may not be shared with the Podman machine by default: biolaunch
-  warns you when a folder isn't shared (see *My data folder is empty* in
+  external drive works well for data and results on Windows and Linux, and on a Mac with
+  Docker Desktop. On a Mac with Podman, external drives (`/Volumes/…`) aren't shared with
+  the Podman machine by default, and biolaunch warns you (see *My data folder is empty* in
   [Troubleshooting](troubleshooting.md)).
 - **The virtual disk doesn't give space back** when you remove tools (see *The disk is
   full* in [Troubleshooting](troubleshooting.md)). So set its size to what you can

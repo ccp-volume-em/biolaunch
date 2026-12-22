@@ -32,7 +32,7 @@ memory, the GPU, and your processor type.
 | --- | --- |
 | **Run checks again** | Repeats the checks, e.g. after you've installed or started something |
 | **Start container engine** | Starts Podman's machine or Docker Desktop, if they're stopped |
-| **Install container engine…** | Offers to install Podman Desktop for you (Windows and macOS) |
+| **Install container engine…** | Offers to install Podman Desktop for you (Windows and Apple Silicon Macs), or Docker Desktop (Intel Macs) |
 | **Copy request for IT** | Copies an email to your IT team listing what needs administrator rights, and why |
 | **Open help** | Opens the [Troubleshooting](troubleshooting.md) page |
 

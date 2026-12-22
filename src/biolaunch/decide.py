@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from . import arch
 from .catalog import Settings, Tool
 from .detect import HostFacts
 
@@ -162,10 +163,14 @@ def choose_runtime(f: HostFacts, s: Settings, requested: str = "auto") -> str:
             if name in found and found[name].rootless:
                 return name
 
+    intel = arch.intel_mac(f)  # Podman no longer supports these, so Docker comes first
+
     def rank(name: str) -> tuple[int, int]:
         r = found[name]
-        if name == "podman" and (r.rootless or r.desktop_vm):
+        if name == "docker" and intel:
             score = 0
+        elif name == "podman" and (r.rootless or r.desktop_vm):
+            score = 1 if intel else 0
         elif name == "docker" and (r.rootless or r.desktop_vm):
             score = 1
         elif name == "podman":

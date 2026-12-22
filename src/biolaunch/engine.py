@@ -30,7 +30,13 @@ from pathlib import Path
 import psutil
 
 from . import paths
-from .detect import RuntimeInfo, detect_runtimes, hidden_window, run_probe
+from .detect import (
+    RuntimeInfo,
+    detect_runtimes,
+    hidden_window,
+    intel_app_on_apple_silicon,
+    run_probe,
+)
 
 Progress = Callable[[str], None]
 
@@ -59,7 +65,11 @@ def _os() -> str:
 
 
 def _apple_silicon() -> bool:
-    return _os() == "darwin" and platform.machine().lower() in ("arm64", "aarch64")
+    if _os() != "darwin":
+        return False
+    return platform.machine().lower() in ("arm64", "aarch64") or intel_app_on_apple_silicon(
+        run_probe
+    )
 
 
 def _docker_desktop_exe() -> str | None:

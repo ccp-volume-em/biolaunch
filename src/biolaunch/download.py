@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .detect import hidden_window
+from .net import urlopen
 from .paths import human_bytes
 
 FIRST_TIME_NOTE = (
@@ -89,7 +90,7 @@ def _registry_get(url: str, token: str | None, timeout: float) -> tuple[dict, di
     if token:
         headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(url, headers=headers)  # noqa: S310 - https only, below
-    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
+    with urlopen(req, timeout) as r:
         return json.loads(r.read()), dict(r.headers)
 
 
@@ -102,7 +103,7 @@ def _anonymous_token(challenge: str, timeout: float) -> str | None:
     if not realm.startswith("https://"):
         return None
     url = realm + "?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310 - https checked
+    with urlopen(url, timeout) as r:
         data = json.loads(r.read())
     return data.get("token") or data.get("access_token")
 
