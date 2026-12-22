@@ -2196,12 +2196,10 @@ options → Processor type</strong>, or <code>--platform linux/amd64</code> / <c
 the command line. Leave it on <em>Automatic</em> otherwise.</p>
 <h3 id="getting-the-best-from-an-apple-silicon-mac">Getting the best from an Apple Silicon Mac<a class="headerlink" href="#getting-the-best-from-an-apple-silicon-mac" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Turn on Rosetta</strong> in your engine. Emulated tools run much faster with it (see
-   the table above).<ul>
-<li>Podman: a machine biolaunch creates has Rosetta already. Otherwise, turn on
-  <strong>Settings → Preferences → Rosetta</strong> in Podman Desktop, then delete the machine
-  and create a new one with the <strong>Apple HyperVisor</strong> provider (restarting isn't
-  enough). See <a href="../install-podman/#macos-144-sonoma-or-newer">Installing Podman</a>.</li>
+<li><strong>Use Rosetta.</strong> Emulated tools run much faster with it (see the table above).<ul>
+<li>Podman: a machine biolaunch creates has Rosetta already. If yours was made another
+  way, see
+  <a href="../install-podman/#if-you-already-have-a-podman-machine">If you already have a Podman machine</a>.</li>
 <li>Docker Desktop: <strong>Settings → General → Use Rosetta for x86_64/amd64
   emulation</strong> (with the <em>Apple Virtualization framework</em>).</li>
 </ul>
@@ -2374,9 +2372,9 @@ need it free to open. The virtual disk starts small and grows as you download to
 <ul>
 <li><strong>Results don't go into the virtual disk.</strong> What a tool saves to <code>/work</code> is written
   directly to the folder you chose, so that folder's disk needs room for results. An
-  external drive works well for data and results. On a Mac with Podman, an external
-  drive (<code>/Volumes/…</code>) may not be shared with the Podman machine by default: biolaunch
-  warns you when a folder isn't shared (see <em>My data folder is empty</em> in
+  external drive works well for data and results on Windows and Linux, and on a Mac with
+  Docker Desktop. On a Mac with Podman, external drives (<code>/Volumes/…</code>) aren't shared with
+  the Podman machine by default, and biolaunch warns you (see <em>My data folder is empty</em> in
   <a href="../troubleshooting/">Troubleshooting</a>).</li>
 <li><strong>The virtual disk doesn't give space back</strong> when you remove tools (see <em>The disk is
   full</em> in <a href="../troubleshooting/">Troubleshooting</a>). So set its size to what you can

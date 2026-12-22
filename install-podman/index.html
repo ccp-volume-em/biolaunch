@@ -667,6 +667,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="macOS 14.4 (Sonoma) or newer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-let-biolaunch-create-the-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why let biolaunch create the machine?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#if-you-already-have-a-podman-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If you already have a Podman machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#intel-macs-docker-desktop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intel Macs: Docker Desktop
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1768,6 +1807,45 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="macOS 14.4 (Sonoma) or newer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-let-biolaunch-create-the-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why let biolaunch create the machine?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#if-you-already-have-a-podman-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        If you already have a Podman machine
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#intel-macs-docker-desktop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Intel Macs: Docker Desktop
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1841,7 +1919,8 @@
 
 <h1 id="installing-podman">Installing Podman<a class="headerlink" href="#installing-podman" title="Permanent link">&para;</a></h1>
 <p>biolaunch needs a <strong>container engine</strong>: the program that actually runs the tools. We
-recommend <strong>Podman</strong>. It is free for everyone, including large institutes, and on
+recommend <strong>Podman</strong>, except on <a href="#intel-macs-docker-desktop">Intel Macs</a>, which it no
+longer supports. It is free for everyone, including large institutes, and on
 Linux it runs entirely as you, without administrator rights day to day. Docker
 Desktop and Apptainer work too (see <a href="#which-engine">Which engine?</a> below).</p>
 <p>You install the engine <strong>once per computer</strong>. After that, biolaunch starts and stops
@@ -1893,31 +1972,69 @@ says virtualisation is disabled, ask IT.</p>
 <h2 id="macos-144-sonoma-or-newer">macOS 14.4 (Sonoma) or newer<a class="headerlink" href="#macos-144-sonoma-or-newer" title="Permanent link">&para;</a></h2>
 <p>Podman on a Mac also runs a small Linux virtual machine (the <em>Podman machine</em>),
 because containers are always Linux.</p>
+<p>These steps are for <strong>Apple Silicon</strong> (M1, M2, M3, M4…). To check, click the Apple menu →
+<strong>About This Mac</strong>: it says <strong>Chip: Apple M…</strong>. If it says <strong>Processor: … Intel</strong>, go to
+<a href="#intel-macs-docker-desktop">Intel Macs</a> instead.</p>
 <ol>
 <li><strong>Download Podman Desktop</strong> from
-   <a href="https://podman-desktop.io/downloads">podman-desktop.io/downloads</a> (choose the
-   build for Apple Silicon or Intel), or install it from your institute's <strong>Self
-   Service</strong> app if it's there. With <a href="https://brew.sh">Homebrew</a> you can instead run
-   <code>brew install --cask podman-desktop</code>.</li>
-<li><strong>Open Podman Desktop</strong> and click <strong>Set up</strong> to install Podman. It may ask for
-   your Mac password.</li>
-<li><strong>Apple Silicon (M1, M2, M3, M4…) only: turn on Rosetta before you create the
-   machine.</strong> In Podman Desktop go to <strong>Settings → Preferences</strong> and turn on
-   <strong>Rosetta</strong>. Most bioimage tools are built only for Intel/AMD processors. Rosetta
-   makes them run much faster on your Mac, and without it some (such as napari)
-   crash. See <a href="../tips/#arm-and-intelamd-processors">Tips: ARM and Intel/AMD</a>.</li>
-<li><strong>Create the Podman machine</strong>, and start it. On Apple Silicon, choose the
-   <strong>Apple HyperVisor</strong> provider if Podman Desktop asks: Rosetta works only with that
-   one, not with <em>LibKrun</em>. Or skip this step: when biolaunch finds no machine, it
-   creates one for you, with Rosetta on an Apple Silicon Mac.</li>
+   <a href="https://podman-desktop.io/downloads">podman-desktop.io/downloads</a> (the build for Apple
+   Silicon), or install it from your institute's <strong>Self Service</strong> app if it's there. With
+   <a href="https://brew.sh">Homebrew</a> you can instead run <code>brew install --cask podman-desktop</code>.</li>
+<li><strong>Open Podman Desktop</strong> and follow its set-up to install Podman. It may ask for your
+   Mac password.</li>
+<li><strong>If it offers to create a Podman machine, skip that</strong>, and close Podman Desktop.</li>
+<li><strong>Open biolaunch and launch a tool.</strong> biolaunch creates the Podman machine for you, the
+   first time only. It downloads about 1 GB, so allow a few minutes.</li>
 </ol>
-<p>Rosetta is set when a machine is created: turning it on later, or restarting the
-machine, doesn't add it. To give an existing machine Rosetta, delete it and create a
-new one (<strong>Settings → Resources</strong>). That deletes the tools you've downloaded; they
-download again the next time you open them.</p>
-<p><em>Or let biolaunch start it:</em> if biolaunch finds no container engine when it opens, it
-offers to install Podman Desktop for you (with Homebrew if you have it, otherwise by
-opening the download page). You still do steps 2 and 3.</p>
+<p><em>Or start with biolaunch:</em> if it finds no container engine when it opens, it offers to
+install Podman Desktop for you (with Homebrew if you have it, otherwise by opening the
+download page). You still do steps 2 to 4.</p>
+<h3 id="why-let-biolaunch-create-the-machine">Why let biolaunch create the machine?<a class="headerlink" href="#why-let-biolaunch-create-the-machine" title="Permanent link">&para;</a></h3>
+<p>Most bioimage tools are built only for Intel/AMD processors. Apple's <strong>Rosetta</strong> makes them
+run much faster on your Mac, and without it some (such as napari) crash. Rosetta is set
+when a machine is created, and only for the <strong>Apple HyperVisor</strong> kind of machine, not
+<em>LibKrun</em>. biolaunch chooses both, and gives the machine a sensible amount of memory. See
+<a href="../tips/#arm-and-intelamd-processors">Tips: ARM and Intel/AMD</a>.</p>
+<h3 id="if-you-already-have-a-podman-machine">If you already have a Podman machine<a class="headerlink" href="#if-you-already-have-a-podman-machine" title="Permanent link">&para;</a></h3>
+<p>It may not have Rosetta. If tools are very slow, or close as they start:</p>
+<ol>
+<li>In Podman Desktop, go to <strong>Settings → Resources</strong>. Stop the Podman machine, then delete
+   it. <strong>This deletes the tools you've downloaded</strong>, and any images you built yourself. It
+   doesn't touch your data or results.</li>
+<li>Launch a tool in biolaunch. It creates a new machine with Rosetta, and downloads the
+   tool again.</li>
+</ol>
+<p>Restarting the machine, or turning Rosetta on later, isn't enough.</p>
+<h2 id="intel-macs-docker-desktop">Intel Macs: Docker Desktop<a class="headerlink" href="#intel-macs-docker-desktop" title="Permanent link">&para;</a></h2>
+<p>Podman <a href="https://github.com/containers/podman/releases/tag/v6.0.0">no longer supports Intel Macs</a>
+from version 6, so use <strong>Docker Desktop</strong>. biolaunch works the same with it.</p>
+<div class="admonition warning">
+<p class="admonition-title">Ask IT about a licence first</p>
+<p>Docker Desktop is free for personal use, education, small businesses and
+non-commercial open-source projects. Other professional use needs a
+<a href="https://docs.docker.com/subscription/desktop-license/">paid subscription</a>. Your
+institute may already have one: ask IT which applies to you.</p>
+</div>
+<ol>
+<li><strong>Check your macOS version</strong>: Apple menu → <strong>About This Mac</strong>. Docker Desktop supports
+   only the current macOS and the two before it. On an older one, update macOS first
+   (<strong>System Settings → General → Software Update</strong>), or ask IT.</li>
+<li><strong>Download Docker Desktop</strong> from
+   <a href="https://docs.docker.com/desktop/setup/install/mac-install/">Docker's Mac page</a>: choose
+   <strong>Docker Desktop for Mac with Intel chip</strong>. Or install it from your institute's <strong>Self
+   Service</strong> app if it's there.</li>
+<li><strong>Open the downloaded <code>Docker.dmg</code></strong> and drag <strong>Docker</strong> into <strong>Applications</strong>.</li>
+<li><strong>Open Docker</strong> from Applications. Read its agreement, and accept it if it covers your
+   use. If it asks about settings, keep the recommended ones; it may ask for your Mac
+   password.</li>
+<li><strong>Skip signing in</strong>, if it asks: biolaunch doesn't need a Docker account.</li>
+<li><strong>Wait until Docker Desktop says the engine is running</strong>, then close its window.</li>
+<li><strong>Open biolaunch.</strong> On the <strong>Setup check</strong> tab, click <strong>Run checks again</strong>. <em>Docker
+   engine</em> should have a ✓. From now on, biolaunch starts Docker Desktop when you need it.</li>
+</ol>
+<p>For large volumes, give it more memory: Docker Desktop → <strong>Settings → Resources</strong>.</p>
+<p><em>Already using Podman 5 on an Intel Mac?</em> biolaunch still works with it, but it gets no
+more updates for Intel Macs, so plan to move to Docker Desktop.</p>
 <h2 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">&para;</a></h2>
 <p>On Linux, Podman runs directly, with no virtual machine. It runs <strong>rootless</strong>: as
 your own user, with no special rights once it's set up. Installing it needs
@@ -2060,12 +2177,12 @@ can use all of the computer's memory unless you set a limit in biolaunch.</p>
 <tbody>
 <tr>
 <td><strong>Podman</strong> (recommended)</td>
-<td>Laptops and workstations on any system</td>
+<td>Laptops and workstations, except Intel Macs</td>
 <td>Free for everyone. Rootless on Linux.</td>
 </tr>
 <tr>
 <td><strong>Docker Desktop</strong></td>
-<td>Windows and macOS, if your institute already has it</td>
+<td>Intel Macs. Also Windows and Apple Silicon, if your institute already has it</td>
 <td>Large organisations need a paid licence. Ask IT.</td>
 </tr>
 <tr>
@@ -2081,7 +2198,8 @@ can use all of the computer's memory unless you set a limit in biolaunch.</p>
 </tbody>
 </table>
 <p>biolaunch finds whichever of these is installed. If there are several, it prefers one
-that is already running, then Podman, then Docker. On a cluster it prefers Apptainer.
+that is already running, then Podman, then Docker (on an Intel Mac, Docker first). On a
+cluster it prefers Apptainer.
 To choose yourself, put <code>runtime: podman</code> (or <code>docker</code>, <code>apptainer</code>) in your
 <a href="../usage/#settings">settings</a>, or add <code>--runtime podman</code> on the command line. Your
 administrator can choose for everyone (see the <a href="../admin/">Administrator guide</a>).</p>

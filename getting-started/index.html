@@ -1881,7 +1881,7 @@ and stops it for you, so you never have to use it directly.</p>
 </tr>
 <tr>
 <td>macOS 14.4+</td>
-<td>Podman Desktop (free)</td>
+<td>Apple Silicon: Podman Desktop (free). Intel: Docker Desktop (your institute may need a licence)</td>
 <td><a href="https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-arm64.dmg"><code>biolaunch-macos-arm64.dmg</code></a> (Apple Silicon) or <a href="https://github.com/ccp-volume-em/biolaunch/releases/latest/download/biolaunch-macos-x86_64.dmg"><code>…-x86_64.dmg</code></a> (Intel)</td>
 </tr>
 <tr>
@@ -1899,7 +1899,7 @@ and stops it for you, so you never have to use it directly.</p>
 <p>The links download the newest release. Older versions, release notes and a
 <code>SHA256SUMS</code> file to check the downloads are on the project's
 <a href="https://github.com/ccp-volume-em/biolaunch/releases">Releases</a> page. Docker Desktop
-works too, if your institute has a Docker licence. The Installation guide walks
+also works on other computers, if your institute has a Docker licence. The Installation guide walks
 through each step with pictures. It covers institute-managed laptops, and the
 <strong>Setup check</strong> in the app tells you exactly what is missing, including a request
 you can send to IT.</p>
@@ -1928,7 +1928,7 @@ or installing asks for an administrator password you don't have.</p>
   exactly what to install and why, and that day-to-day use needs no special rights.</li>
 <li>Ask IT whether your institute has a <strong>Docker Desktop licence</strong>. Large organisations
   must pay for Docker Desktop, so the free <strong>Podman Desktop</strong> is the recommended
-  choice.</li>
+  choice, except on Intel Macs, which Podman no longer supports.</li>
 </ul>
 <h2 id="windows-10-or-11">Windows 10 or 11<a class="headerlink" href="#windows-10-or-11" title="Permanent link">&para;</a></h2>
 <ol>
@@ -1966,25 +1966,33 @@ Desktop → <strong>Settings → Resources</strong> → edit the machine. biolau
 shows the current limit.</p>
 </div>
 <h2 id="macos-144-sonoma-or-newer">macOS 14.4 (Sonoma) or newer<a class="headerlink" href="#macos-144-sonoma-or-newer" title="Permanent link">&para;</a></h2>
+<p><strong>First, check which Mac you have:</strong> click the Apple menu → <strong>About This Mac</strong>. If it
+says <strong>Chip: Apple M1</strong> (or M2, M3, …), you have <strong>Apple Silicon</strong>. If it says
+<strong>Processor: … Intel</strong>, you have an <strong>Intel Mac</strong>.</p>
 <ol>
 <li>
-<p><strong>Install Podman Desktop</strong> from
-   <a href="https://podman-desktop.io/downloads">podman-desktop.io/downloads</a>, or from your
-   institute's <strong>Self Service</strong> app if it's there. Open it once and accept the
-   offer to set up Podman.</p>
+<p><strong>Install the container engine.</strong></p>
+<ul>
+<li><strong>Apple Silicon:</strong> install Podman Desktop from
+  <a href="https://podman-desktop.io/downloads">podman-desktop.io/downloads</a>, or from your
+  institute's <strong>Self Service</strong> app if it's there. Open it once and let it install
+  Podman. If it also offers to <strong>create a Podman machine, skip that</strong>: biolaunch
+  creates one the first time you open a tool, set up to run every tool properly.
+  (<a href="../install-podman/#macos-144-sonoma-or-newer">Why, and what to do if you already have one</a>.)</li>
+<li><strong>Intel Mac:</strong> install <strong>Docker Desktop</strong>, because Podman no longer supports Intel
+  Macs. Follow <a href="../install-podman/#intel-macs-docker-desktop">the steps for Intel Macs</a>,
+  and ask IT about a licence first.</li>
+</ul>
 <p><em>Or start with biolaunch:</em> if it finds no container engine when it opens, it
-offers to install Podman Desktop for you (with Homebrew, if you have it,
+offers to install the right one for your Mac (with Homebrew, if you have it,
 otherwise by opening the download page).</p>
 </li>
 <li>
-<p><strong>Apple Silicon (M1, M2, …)?</strong> biolaunch detects this and uses ARM builds of tools
-   when they exist. All the standard tools are currently built only for Intel/AMD
-   processors (<a href="../tips/#arm-and-intelamd-processors">more</a>): those
-   run under emulation, and the launch window warns you with an estimate of how much
-   slower (about 1.5–2× with Rosetta). In Podman Desktop, turn on <strong>Rosetta</strong>
-   (Settings → Preferences) to keep that as small as possible. <strong>NVIDIA GPU features
-   are not available on any Mac</strong>. GPU-heavy steps, like Empanada training,
-   belong on a workstation or the cluster.</p>
+<p><strong>What to expect on Apple Silicon.</strong> All the standard tools are currently built only
+   for Intel/AMD processors (<a href="../tips/#arm-and-intelamd-processors">more</a>). They run under
+   emulation, about 1.5–2× slower with Apple's Rosetta, and the launch window tells you
+   so. <strong>NVIDIA GPU features are not available on any Mac</strong>. GPU-heavy steps, like
+   Empanada training, belong on a workstation or the cluster.</p>
 </li>
 <li>
 <p><strong>Install biolaunch.</strong> Open the <code>.dmg</code> for your Mac (<code>arm64</code> for Apple Silicon,

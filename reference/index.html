@@ -2453,6 +2453,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#biolaunch.doctor.install_hint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        install_hint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#biolaunch.doctor.it_request" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3542,6 +3553,17 @@
     <span class="md-ellipsis">
       
         engine_install
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#biolaunch.doctor.install_hint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        install_hint
       
     </span>
   </a>
@@ -6291,7 +6313,7 @@ It is empty when the only help is the download page.</p>
 
 
 <h3 id="biolaunch.doctor.engine_install" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">engine_install</span><span class="p">(</span><span class="n">osn</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">,</span> <span class="n">exists</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">())</span></code>
+            <code class="highlight language-python"><span class="n">engine_install</span><span class="p">(</span><span class="n">osn</span><span class="p">,</span> <span class="n">which</span><span class="o">=</span><span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">,</span> <span class="n">exists</span><span class="o">=</span><span class="k">lambda</span> <span class="n">p</span><span class="p">:</span> <span class="n">p</span><span class="o">.</span><span class="n">exists</span><span class="p">(),</span> <span class="n">intel_mac</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
 
 <a href="#biolaunch.doctor.engine_install" class="headerlink" title="Permanent link">&para;</a></h3>
 
@@ -6302,7 +6324,26 @@ It is empty when the only help is the download page.</p>
 <p>Podman Desktop on Windows (with winget) and macOS (with Homebrew), otherwise its
 download page. On Linux installing Podman needs administrator rights, so there
 is no one-click option: <code>INSTALL</code> says what to ask IT for. When Podman
-Desktop is already installed, <code>installed</code> is set and there's nothing to run.</p>
+Desktop is already installed, <code>installed</code> is set and there's nothing to run.
+An Intel Mac gets Docker Desktop, as Podman no longer supports those.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="biolaunch.doctor.install_hint" class="doc doc-heading">
+            <code class="highlight language-python"><span class="n">install_hint</span><span class="p">(</span><span class="n">osn</span><span class="p">,</span> <span class="n">intel_mac</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code>
+
+<a href="#biolaunch.doctor.install_hint" class="headerlink" title="Permanent link">&para;</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>How to get a container engine on this kind of computer, in plain words.</p>
 
 
     </div>

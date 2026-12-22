@@ -1459,6 +1459,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-22-recommend-docker-desktop-on-intel-macs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22: Recommend Docker Desktop on Intel Macs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-19-new-podman-machines-on-apple-silicon-use-applehv-for-rosetta-proposed-to-be-confirmed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1964,6 +1975,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-22-recommend-docker-desktop-on-intel-macs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22: Recommend Docker Desktop on Intel Macs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-19-new-podman-machines-on-apple-silicon-use-applehv-for-rosetta-proposed-to-be-confirmed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2292,6 +2314,26 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.</p>
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+<h2 id="2026-12-22-recommend-docker-desktop-on-intel-macs">2026-12-22: Recommend Docker Desktop on Intel Macs<a class="headerlink" href="#2026-12-22-recommend-docker-desktop-on-intel-macs" title="Permanent link">&para;</a></h2>
+<p><em>Drafted by an AI assistant (Claude Opus 5.6). The decision is the maintainer's; the
+background below is the assistant's, for the maintainer to confirm or change.</em></p>
+<ul>
+<li><strong>Decision:</strong> on an Intel Mac, biolaunch recommends and offers to install Docker
+  Desktop, and starts it rather than Podman when neither is running. This is an exception
+  to <em>Recommend Podman (rootless / Podman Desktop) over Docker</em> below, which still holds
+  for every other computer.</li>
+<li><strong>Background:</strong> Podman 6.0 removed support for Intel Macs. Docker Desktop still supports
+  them, on the current macOS and the two before it. It needs a paid subscription for
+  professional use in larger organisations, so the app and the docs tell people to ask IT
+  first.</li>
+<li><strong>How it behaves</strong> (assistant's design): an engine that is already running is always
+  used, so Podman 5 keeps working. Podman 6 on an Intel Mac is reported in the Setup check.
+  The Intel build of biolaunch running on an Apple Silicon Mac counts as Apple Silicon.</li>
+<li><strong>Alternatives considered:</strong> staying on Podman 5 (no more fixes); no longer supporting
+  Intel Macs.</li>
+<li><strong>Effect on results:</strong> none: the same images run.</li>
+<li><strong>Decided by:</strong> Martin Jones. <strong>Links:</strong> <a href="https://github.com/ccp-volume-em/biolaunch/pull/67">#67</a>.</li>
+</ul>
 <h2 id="2026-12-19-new-podman-machines-on-apple-silicon-use-applehv-for-rosetta-proposed-to-be-confirmed">2026-12-19: New Podman machines on Apple Silicon use <code>applehv</code>, for Rosetta (proposed, to be confirmed)<a class="headerlink" href="#2026-12-19-new-podman-machines-on-apple-silicon-use-applehv-for-rosetta-proposed-to-be-confirmed" title="Permanent link">&para;</a></h2>
 <p><em>Drafted by an AI assistant (Claude Opus 5.5) from what it found on the maintainer's
 Mac; the maintainer asked for it but hasn't yet given reasons in their own words.</em></p>
