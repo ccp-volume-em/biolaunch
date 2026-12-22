@@ -19,15 +19,7 @@ then the Tools page in *Everyday use*. Items that need a Windows computer wait i
 
 Small fixes, one pull request per numbered group.
 
-1. **The Running tab acts on the right tool and tells the truth**
-   - [ ] **Stop** can close the wrong tool: the selected row can move when another tool
-         finishes. Follow the session, not the row, and name the tool in the
-         question (S).
-   - [ ] A tool that runs out of memory is shown as *Finished*. Say what happened and
-         what to try (S).
-   - [ ] **Clear finished** also removes *lost* sessions, whose tool may still be
-         running. Keep them listed (S).
-2. **Setting up a Mac**
+1. **Setting up a Mac**
    - [ ] The Podman page and the app's instructions have people create the Podman
          machine before turning on Rosetta, so napari can crash. Tell them to let
          biolaunch create it (S).
@@ -46,12 +38,12 @@ Small fixes, one pull request per numbered group.
    - [ ] The packaged Mac app says it can't reach quay.io when it can (seen with 0.6.0).
          Use the computer's own certificates. May need a dependency (`truststore` or
          `certifi`), which needs the maintainer's agreement (S).
-3. **Launches leave nothing behind**
+2. **Launches leave nothing behind**
    - [ ] Review what launch logs contain and who can read them on a shared
          computer (S).
    - [ ] An error just after a tool starts can leave it running unseen. Stop it
          properly (S).
-4. **Mistakes are explained, not fatal**
+3. **Mistakes are explained, not fatal**
    - [ ] A mistake in a personal catalogue, settings or favourites file can stop the app
          opening. Name the file and the problem, and open without it (S).
    - [ ] Explain common failures that get no advice now: dropped connections, time-outs,
