@@ -538,6 +538,9 @@ class MainWindow(QMainWindow):
         self.btn_record = QPushButton("Launch record")
         self.btn_fav = QPushButton("★ Add to Quick Access")
         self.btn_clear = QPushButton("Clear finished")
+        self.btn_clear.setToolTip(
+            "Remove finished tools from this list. Lost ones stay, as they may still be running."
+        )
         for b, fn in (
             (self.btn_open, self.open_session),
             (self.btn_stop, self.stop_session),
@@ -574,7 +577,8 @@ class MainWindow(QMainWindow):
                     s.status = "lost"
                     s.message = (
                         "biolaunch lost contact with this session (the computer may "
-                        "have restarted). Use Force stop to clean up."
+                        "have restarted). The tool may still be running: use Force stop "
+                        "to close it and clean up."
                     )
                 out.append(s)
         return sorted(out, key=lambda s: (not s.alive, -s.created))
@@ -624,13 +628,13 @@ class MainWindow(QMainWindow):
 
     def _fill_sessions_table(self) -> None:
         t = self.sessions_table
-        selected = self._selected_session()
+        # Taken before the rows are rewritten, as they may now hold other sessions.
+        selected = self._selected_id()
         t.setRowCount(len(self.current_sessions))
         for r, s in enumerate(self.current_sessions):
             u = self.usage.get(s.id)
-            title = self.catalog[s.tool].title if s.tool in self.catalog else s.tool
             cells = [
-                title,
+                self._session_title(s),
                 s.status,
                 MODE_NAMES.get(s.mode, s.mode),
                 time.strftime("%d %b %H:%M", time.localtime(s.created)),
@@ -663,9 +667,8 @@ class MainWindow(QMainWindow):
                     )
                 t.setItem(r, c, item)
         if selected:
-            for r, s in enumerate(self.current_sessions):
-                if s.id == selected.id:
-                    t.selectRow(r)
+            t.clearSelection()  # if it's no longer listed, nothing is selected
+            self.select_session(selected)
         self._update_session_buttons()
 
     def select_session(self, sid: str) -> None:
@@ -675,12 +678,18 @@ class MainWindow(QMainWindow):
                 self.sessions_table.selectRow(r)
                 return
 
+    def _session_title(self, s: Session) -> str:
+        return self.catalog[s.tool].title if s.tool in self.catalog else s.tool
+
+    def _selected_id(self) -> str | None:
+        """The id stored in the selected row: what the person sees highlighted."""
+        ids = {i.data(Qt.UserRole) for i in self.sessions_table.selectedIndexes()}
+        return ids.pop() if len(ids) == 1 else None
+
     def _selected_session(self) -> Session | None:
-        rows = {i.row() for i in self.sessions_table.selectedIndexes()}
+        sid = self._selected_id()
         sessions = getattr(self, "current_sessions", [])
-        if len(rows) == 1 and next(iter(rows)) < len(sessions):
-            return sessions[next(iter(rows))]
-        return None
+        return next((s for s in sessions if s.id == sid), None)
 
     def _update_session_buttons(self) -> None:
         s = self._selected_session()
@@ -723,31 +732,58 @@ class MainWindow(QMainWindow):
         if s and (url := s.open_url()):
             webbrowser.open(url)
 
+    def _confirm_stop(self, s: Session, title: str, consequence: str) -> bool:
+        """Ask before stopping, naming the tool and when it was started."""
+        started = time.strftime("%d %b %H:%M", time.localtime(s.created))
+        answer = QMessageBox.warning(
+            self,
+            title,
+            f"Stop {self._session_title(s)}, started {started}?\n\n{consequence}",
+            QMessageBox.Yes | QMessageBox.Cancel,
+            QMessageBox.Cancel,
+        )
+        return answer == QMessageBox.Yes
+
+    def _still_running(self, s: Session) -> Session | None:
+        """The session's latest state, or None if it ended while the question was open."""
+        cur = Session.load(s.id)
+        return cur if cur and cur.alive else None
+
     def stop_session(self) -> None:
         s = self._selected_session()
         if not s:
             return
-        launcher.request_stop(s)
-        s.save(status="stopping", message="Stopping: the tool has a few seconds to save…")
+        if not self._confirm_stop(
+            s,
+            "Stop this tool?",
+            f"Save your work in the tool first: it gets {launcher.GRACE_SECONDS} seconds "
+            "to close, and anything not saved may be lost.",
+        ):
+            return
+        cur = self._still_running(s)
+        if cur:
+            # Saved before asking: afterwards it could overwrite the final status.
+            cur.save(status="stopping", message="Stopping: the tool has a few seconds to save…")
+            launcher.request_stop(cur)
         self.refresh_sessions()
 
     def kill_session(self) -> None:
         s = self._selected_session()
         if not s:
             return
-        if (
-            QMessageBox.warning(
-                self,
-                "Force stop?",
-                f"Stop {s.tool} immediately?\n\nAnything not saved in the tool "
-                "will be lost. Files already saved in your folders are kept.",
-                QMessageBox.Yes | QMessageBox.Cancel,
-            )
-            != QMessageBox.Yes
+        if not self._confirm_stop(
+            s,
+            "Force stop?",
+            "It ends immediately: anything not saved in the tool will be lost. "
+            "Files already saved in your folders are kept.",
         ):
             return
+        cur = self._still_running(s)
+        if not cur:
+            self.refresh_sessions()
+            return
         run_async(
-            lambda: launcher.force_stop(s),
+            lambda: launcher.force_stop(cur),
             lambda _: self.refresh_sessions(),
             lambda e: error_box(self, "Force stop failed", str(e)),
         )
@@ -778,7 +814,8 @@ class MainWindow(QMainWindow):
 
     def clear_finished(self) -> None:
         for s in self.current_sessions:
-            if not s.alive:
+            # A lost session's tool may still be running; forgetting it would hide that.
+            if not s.alive and s.status != "lost":
                 s.forget()
         self.refresh_sessions()
 

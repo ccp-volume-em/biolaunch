@@ -9,10 +9,13 @@ import threading
 import time
 from pathlib import Path
 
+import pytest
+
 from biolaunch import launcher, records
 from biolaunch.records import LaunchConfig
 from biolaunch.session import Session
 from biolaunch.spec import ContainerSpec, Plan
+from biolaunch.troubleshoot import out_of_memory_advice
 
 
 class FakeRenderer:
@@ -93,3 +96,57 @@ def test_failed_preparation_still_cleans_up(tmp_path):
     final = Session.load(s.id)
     assert final.status == "failed" and "isn't running" in final.message
     assert not Path(s.dir).exists()
+
+
+@pytest.mark.parametrize("code", [137, -9])  # 128 + 9 from an engine; -9 from Popen itself
+def test_running_out_of_memory_is_a_failure_not_a_finish(tmp_path, monkeypatch, code):
+    s = make_session(tmp_path)
+    if code < 0:
+        if sys.platform.startswith("win"):
+            pytest.skip("Windows has no signals")
+        plan = Plan()
+        plan.add(
+            "app",
+            "start demo",
+            argv=[sys.executable, "-c", "import os; os.kill(os.getpid(), 9)"],
+            spec=ContainerSpec("bl-demo-app", "app", "quay.io/x/demo:1"),
+        )
+    else:
+        plan = plan_running(0, code=code)
+    launcher.execute(plan, s, LaunchConfig("demo", memory="8g"), FakeRenderer())
+    final = Session.load(s.id)
+    assert final.status == "failed"
+    assert "ran out of memory" in final.message
+    assert "8g" in final.message  # the limit the person chose, so they can raise it
+
+
+def test_a_tool_killed_after_pressing_stop_is_not_called_out_of_memory(tmp_path, monkeypatch):
+    # A tool that ignores the request to close is killed, which also gives 137.
+    s = make_session(tmp_path)
+    s.save()
+    plan = plan_running(1, code=137)
+    monkeypatch.setattr(launcher, "_graceful_stop", lambda *a: None)
+    t = threading.Thread(
+        target=launcher.execute, args=(plan, s, LaunchConfig("demo"), FakeRenderer())
+    )
+    t.start()
+    for _ in range(100):
+        if Session.load(s.id).status == "running":
+            break
+        time.sleep(0.02)
+    launcher.request_stop(s)
+    t.join(30)
+    final = Session.load(s.id)
+    assert final.status == "stopped" and "you" in final.message
+
+
+@pytest.mark.parametrize(
+    ("kind", "limit", "expected"),
+    [
+        ("oci", None, "Podman Desktop"),
+        ("apptainer", None, "cluster"),
+        ("oci", "8g", "More options"),
+    ],
+)
+def test_memory_advice_fits_how_the_tool_was_run(kind, limit, expected):
+    assert expected in out_of_memory_advice(kind, limit)
