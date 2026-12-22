@@ -25,6 +25,20 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-22: Ask each person to accept a tool's licence
+
+*Drafted by an AI assistant (Claude Opus 5.6), which proposed this; the maintainer agreed
+to it. The background is the assistant's, for the maintainer to confirm or change.*
+
+- **Decision:** when a tool's container needs a licence accepted (MIB: the MATLAB Runtime
+  licence), biolaunch asks the person once, before downloading, and remembers a yes in
+  their settings folder. `--yes` and batch jobs never accept a licence.
+- **Background:** MIB's container stops unless `AGREE_TO_MATLAB_RUNTIME_LICENSE=yes`.
+- **Alternatives considered:** setting the variable for everyone in the catalogue, rejected
+  because it would accept a licence on people's behalf without telling them.
+- **Effect on results:** none; MIB couldn't start before.
+- **Decided by:** Martin Jones.
+
 ## 2026-12-22: Apptainer with one shared store for groups on a workstation
 
 *Drafted by an AI assistant (Claude Opus 5.6). The maintainer chose the engine and gave

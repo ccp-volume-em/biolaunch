@@ -222,9 +222,8 @@ checklist beforehand, so one session covers them all.
       which the RFI now says is MIB 3. Decide whether to rename the entry, or offer
       MIB 3 and MIB 2 (`mib2-29102-r2024a`) as two `versions:` of one entry, each
       pinned, as napari now does.
-- [ ] Check MIB starts in biolaunch. The RFI runs it with
-      `AGREE_TO_MATLAB_RUNTIME_LICENSE=yes`, and biolaunch doesn't set that (catalogue
-      entries can't set environment variables yet).
+- [ ] Check MIB opens and works in biolaunch once its MATLAB Runtime licence is accepted
+      (biolaunch now asks).
 - [ ] Try the first-download progress
       ([#49](https://github.com/ccp-volume-em/biolaunch/pull/49)) with a real
       multi-GB tool from the app, on Docker Desktop (Mac), Docker and Podman on Linux,

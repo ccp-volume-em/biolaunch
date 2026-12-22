@@ -30,11 +30,19 @@ semi-automatic methods and deep learning. Recent versions include Segment Anythi
 then **Launch**. MIB takes a little longer to start than other tools: the MATLAB
 Runtime unpacks itself first.
 
+The first time, biolaunch asks you to accept the
+[MATLAB Runtime licence](https://mib.helsinki.fi/Matlab_MCR_license.txt). MIB can't
+start without it. You don't need your own MATLAB licence. Your answer is remembered in
+`licences.yaml` in your settings folder.
+
 **From the command line:**
 
 ```bash
 biolaunch run mib2 --ro ~/em/HeLa-01 --work ~/results/mib
 ```
+
+The first time, run it in a terminal where you can answer the licence question. A batch
+job can't ask, so it stops and says so. `--yes` doesn't accept the licence for you.
 
 ## Working with your data
 
