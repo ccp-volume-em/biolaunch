@@ -2030,8 +2030,10 @@ with <code>biolaunch sessions</code> / <code>biolaunch stop</code>.</p>
 <ul>
 <li>
 <p><strong>Display image</strong>: build it once and set <code>display_sif</code>:</p>
-<div class="highlight"><pre><span></span><code>apptainer<span class="w"> </span>build<span class="w"> </span>/apps/biolaunch/sif/biolaunch-display_6.sif<span class="w"> </span>images/display/display.def
+<div class="highlight"><pre><span></span><code>biolaunch<span class="w"> </span>build-display<span class="w"> </span>--sif<span class="w"> </span>/apps/biolaunch/sif/biolaunch-display_6.sif
 </code></pre></div>
+<p>This also saves a small <code>.recipe</code> file beside it. Keep the two together: it's how
+<code>biolaunch doctor</code> can tell you when an update needs the image rebuilt.</p>
 </li>
 <li>
 <p><strong>Shared SIF store</strong> (<code>sif_store</code>): convert each tool image once, so users don't

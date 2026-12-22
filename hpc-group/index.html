@@ -2074,8 +2074,9 @@ because finished tools are skipped. Add <code>--dry-run</code> to see what's mis
   fetch again.</li>
 <li><strong>The display image can't be built:</strong> some clusters don't let people build images. On
   another Intel/AMD Linux computer with biolaunch and Apptainer, run
-  <code>biolaunch build-display --sif biolaunch-display.sif</code>. Copy that file into the group's
-  <code>sif/</code> folder, then run <code>chmod g+r</code> on it.</li>
+  <code>biolaunch build-display --sif biolaunch-display.sif</code>. Copy that file and
+  <code>biolaunch-display.recipe</code>, which says which version it is, into the group's <code>sif/</code>
+  folder. Then run <code>chmod g+r</code> on both.</li>
 </ul>
 <h2 id="5-make-it-easy-to-start">5. Make it easy to start<a class="headerlink" href="#5-make-it-easy-to-start" title="Permanent link">&para;</a></h2>
 <p>If your cluster uses environment modules (Lmod), save this as
