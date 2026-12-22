@@ -127,6 +127,11 @@ Small fixes, one pull request per numbered group.
       uninstalling (M).
 - [ ] Simpler launch window: folders, version and **Launch** first, everything else folded
       away (M).
+- [ ] Keep a tool's title bar and menus on the screen. In *Windows on this screen* mode, a
+      window taller than the screen can open with its top hidden: MIB's is 980 pixels high,
+      and opened 14 pixels above the top of a 949-pixel remote desktop. When a tool's main
+      window opens like that, fit it to the usable area, and never move windows that
+      already fit (M).
 - [ ] Notify people when a tool is ready or has failed, and keep failed sessions listed
       (they disappear after 2 hours) (S–M).
 - [ ] Storage by tool: size, last used and a **Remove** button. Clean up only what was

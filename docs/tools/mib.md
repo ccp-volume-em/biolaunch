@@ -55,6 +55,10 @@ job can't ask, so it stops and says so. `--yes` doesn't accept the licence for y
 
 ## Tips
 
+- **Can't see MIB's menus?** Its window is about 1000 pixels high, so on a smaller screen
+  or remote desktop the top can be hidden. Click in the MIB window and press **Alt+F10**
+  to maximise it (on some desktops, **Super+Up**; Super is the Windows key). With a
+  remote desktop, you can also connect with a taller screen, at least 1100 pixels.
 - **Save your work to `/work` often.** Anything saved inside the container itself is
   lost when the session ends.
 - **Deep learning** (training networks in MIB) needs an NVIDIA GPU to be practical.
