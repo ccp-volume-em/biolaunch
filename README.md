@@ -54,8 +54,8 @@ you can send to IT.
 
 <!-- --8<-- [start:quickstart] -->
 1. Open **biolaunch**. The **Setup check** tab shows whether your computer is ready.
-2. On the **Tools** tab, click **Open…** next to a tool, e.g. *napari + CLEM-Reg +
-   Empanada*.
+2. On the **Tools** tab, choose a tool, e.g. *napari + CLEM-Reg + Empanada*, and click
+   **Open…**.
 3. Under **Folders the tool can use**, click **Add data folder…** and choose your
    data. It is shared **read-only**, so the tool can't change your originals.
    Results go in the **results folder**, which the tool sees as `/work`.
