@@ -43,10 +43,12 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
-- **Menus and drop-down lists in etomo open where you click.** On Linux desktops, etomo
-  could lose track of where its window was, so long menus opened away from the pointer and
-  some lists didn't appear. Other tools that use a recent Java could be affected too
-  ([#72](https://github.com/ccp-volume-em/biolaunch/pull/72)).
+- **Setup check gives the right advice about the shared display image (Apptainer).** It
+  says when the image hasn't been built yet or was built by a different version of
+  biolaunch, and how to fix it. Before, it said the image wasn't set up, or showed a ✓ for
+  one that couldn't start
+  ([#70](https://github.com/ccp-volume-em/biolaunch/pull/70),
+  [#69](https://github.com/ccp-volume-em/biolaunch/issues/69)).
 - **Tools open in Xpra windows and the browser with Apptainer.** The shared display
   stopped as it started, because it tried to use a home folder that doesn't exist inside
   it. Run `biolaunch fetch` or `biolaunch build-display --sif FILE` again to rebuild it
@@ -64,6 +66,10 @@ Development (tests, CI and developer docs).
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 - **Clear finished** keeps *lost* tools in the list, because they may still be running
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
+- **Menus and drop-down lists in etomo open where you click.** On Linux desktops, etomo
+  could lose track of where its window was, so long menus opened away from the pointer and
+  some lists didn't appear. Other tools that use a recent Java could be affected too
+  ([#72](https://github.com/ccp-volume-em/biolaunch/pull/72)).
 - **The installed Mac app no longer says it can't reach quay.io when it can.** This also
   stopped its BioContainers search and download sizes from working
   ([#67](https://github.com/ccp-volume-em/biolaunch/pull/67)).

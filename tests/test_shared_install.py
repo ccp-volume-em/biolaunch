@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from helpers import host, rt
 
-from biolaunch import catalog, cli, display, fetch
+from biolaunch import catalog, cli, display, doctor, fetch
 from biolaunch.catalog import Settings, load_catalog, load_settings
 from biolaunch.planner import Planner
 
@@ -188,6 +188,70 @@ def test_the_display_is_rebuilt_only_when_its_recipe_changes(tmp_path, apptainer
     recipe[0] = "second"
     fetch.fetch_display(facts, settings, say=lambda m: None)
     assert len(calls()) == 2
+
+
+# ---- the setup check -------------------------------------------------------------
+
+
+@pytest.fixture
+def check(tmp_path, monkeypatch):
+    """What the setup check says about a display image at ``tmp_path/display.sif``."""
+    monkeypatch.setattr(display, "recipe_fingerprint", lambda _ctx: "this version")
+    return lambda sif=str(tmp_path / "display.sif"): doctor.display_sif_check(
+        Settings(display_sif=sif)
+    )
+
+
+def test_no_display_setting_names_the_settings_file_in_use(check, site):
+    c = check(sif=None)
+    assert c.status == "warn"
+    assert str(site / "site.yaml") in c.fix
+
+
+def test_a_display_that_isnt_built_yet_says_to_run_fetch(check, tmp_path):
+    c = check()
+    assert c.status == "warn"
+    assert "hasn't been built yet" in c.summary
+    assert "biolaunch fetch" in c.fix
+    assert "site.yaml" not in c.fix  # the setting is already right
+
+
+@pytest.mark.parametrize(
+    "recorded, status", [("this version", "ok"), ("another version", "warn"), (None, "info")]
+)
+def test_only_a_display_from_this_version_gets_a_tick(check, tmp_path, recorded, status):
+    (tmp_path / "display.sif").write_text("image")
+    if recorded:
+        (tmp_path / "display.recipe").write_text(recorded + "\n")
+    assert check().status == status
+
+
+def test_a_display_with_no_record_says_what_to_do_in_the_line_people_see(check, tmp_path):
+    (tmp_path / "display.sif").write_text("image")
+    # `biolaunch doctor` prints the separate advice only for warnings and failures.
+    assert "biolaunch fetch" in check().summary
+
+
+def test_a_fetched_display_gets_a_tick(tmp_path, apptainer):
+    settings = Settings(display_sif=str(tmp_path / "sif" / "display.sif"), min_free_gb=0)
+    assert fetch.fetch_display(apptainer[0], settings, say=lambda m: None)
+    assert doctor.display_sif_check(settings).status == "ok"
+
+
+@pytest.mark.parametrize("code, status", [(0, "ok"), (1, "info")])
+def test_build_display_records_the_version_only_if_it_worked(
+    tmp_path, apptainer, monkeypatch, code, status
+):
+    sif = tmp_path / "display.sif"
+    monkeypatch.setattr(cli, "detect", lambda: apptainer[0])
+
+    def build(argv, cwd=None):
+        sif.write_text("image")
+        return code
+
+    monkeypatch.setattr(cli.subprocess, "call", build)
+    assert cli.main(["build-display", "--sif", str(sif)]) == code
+    assert doctor.display_sif_check(Settings(display_sif=str(sif))).status == status
 
 
 def test_without_apptainer_the_command_says_what_to_do(monkeypatch, tmp_path):

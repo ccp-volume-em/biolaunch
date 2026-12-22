@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import display, download, paths, resources
+from . import catalog, display, download, paths, resources
 from .arch import AMD64, PlatformChoice, choose_platform
 from .binds import WORK_TARGET, Bind
 from .catalog import Settings, Tool
@@ -488,7 +488,7 @@ class Planner:
         if self.apptainer and not sif:
             raise PlanError(
                 "Apptainer needs the display SIF: your administrator sets "
-                "`display_sif:` in /etc/biolaunch/site.yaml (see the admin guide)."
+                f"`display_sif:` in {catalog.SITE_DIR / 'site.yaml'} (see the admin guide)."
             )
         if not self.apptainer:
             self.plan.add(

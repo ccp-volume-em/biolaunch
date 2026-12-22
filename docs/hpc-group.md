@@ -112,8 +112,9 @@ because finished tools are skipped. Add `--dry-run` to see what's missing.
   fetch again.
 - **The display image can't be built:** some clusters don't let people build images. On
   another Intel/AMD Linux computer with biolaunch and Apptainer, run
-  `biolaunch build-display --sif biolaunch-display.sif`. Copy that file into the group's
-  `sif/` folder, then run `chmod g+r` on it.
+  `biolaunch build-display --sif biolaunch-display.sif`. Copy that file and
+  `biolaunch-display.recipe`, which says which version it is, into the group's `sif/`
+  folder. Then run `chmod g+r` on both.
 
 ## 5. Make it easy to start
 

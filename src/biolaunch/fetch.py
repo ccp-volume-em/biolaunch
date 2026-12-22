@@ -156,9 +156,7 @@ def fetch_display(facts: HostFacts, settings: Settings, say: Callable[[str], Non
     if not settings.display_sif or ctx is None:
         return True
     dest = Path(settings.display_sif)
-    note = dest.with_suffix(".recipe")
-    recipe = display.recipe_fingerprint(ctx)
-    if dest.is_file() and note.is_file() and note.read_text().strip() == recipe:
+    if dest.is_file() and display.sif_is_current(dest, ctx):
         say("✓ Display image: up to date")
         return True
     say("» Display image: building")
@@ -169,10 +167,10 @@ def fetch_display(facts: HostFacts, settings: Settings, say: Callable[[str], Non
         say(f"✗ Display image: {_why(e)}")
         say(
             "  If this computer doesn't let you build images, build it on another Linux computer "
-            f"(`biolaunch build-display --sif FILE`) and copy it to {dest}"
+            f"(`biolaunch build-display --sif FILE`) and copy it to {dest}, with the .recipe "
+            "file made beside it"
         )
         return False
-    note.write_text(recipe + "\n")
-    note.chmod(SHARED_FILE_MODE)
+    display.write_sif_note(dest, ctx).chmod(SHARED_FILE_MODE)
     say("✓ Display image: ready")
     return True

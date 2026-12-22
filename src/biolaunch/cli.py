@@ -400,7 +400,11 @@ def cmd_build_display(args, catalog, settings):
             return 2
     print("+ " + " ".join(argv), file=sys.stderr)
     # The Apptainer recipe names its files relative to its own folder.
-    return subprocess.call(argv, cwd=ctx if args.sif else None)
+    code = subprocess.call(argv, cwd=ctx if sif else None)
+    if sif and code == 0:
+        note = display.write_sif_note(Path(sif), ctx)
+        print(f"» If you move the image, move {note.name} with it: it says which version it is.")
+    return code
 
 
 def cmd_fetch(args, catalog, settings):
