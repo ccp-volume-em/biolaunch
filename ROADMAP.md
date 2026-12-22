@@ -19,31 +19,12 @@ then the Tools page in *Everyday use*. Items that need a Windows computer wait i
 
 Small fixes, one pull request per numbered group.
 
-1. **Setting up a Mac**
-   - [ ] The Podman page and the app's instructions have people create the Podman
-         machine before turning on Rosetta, so napari can crash. Tell them to let
-         biolaunch create it (S).
-   - [ ] Recommend **Docker Desktop on Intel Macs** (maintainer's decision,
-         2026-12-22), because [Podman 6 no longer supports
-         them](https://github.com/containers/podman/releases/tag/v6.0.0): in the app,
-         the Podman page, *Getting started* and the README's table, with a walk-through.
-         Say that Docker Desktop is free only for some uses, so people should ask IT
-         whether their institute needs a [paid
-         subscription](https://docs.docker.com/subscription/desktop-license/), and that
-         it supports only the current macOS and the two before it. Record it in
-         `docs/decisions.md` as an exception to preferring Podman (S).
-   - [ ] biolaunch says Podman's machine can see `/Volumes` by default, but it can't.
-         Correct the message for external drives and lab servers (S). Sharing them is
-         under *Trustworthy launches*.
-   - [ ] The packaged Mac app says it can't reach quay.io when it can (seen with 0.6.0).
-         Use the computer's own certificates. May need a dependency (`truststore` or
-         `certifi`), which needs the maintainer's agreement (S).
-2. **Launches leave nothing behind**
+1. **Launches leave nothing behind**
    - [ ] Review what launch logs contain and who can read them on a shared
          computer (S).
    - [ ] An error just after a tool starts can leave it running unseen. Stop it
          properly (S).
-3. **Mistakes are explained, not fatal**
+2. **Mistakes are explained, not fatal**
    - [ ] A mistake in a personal catalogue, settings or favourites file can stop the app
          opening. Name the file and the problem, and open without it (S).
    - [ ] Explain common failures that get no advice now: dropped connections, time-outs,
@@ -75,10 +56,14 @@ Small fixes, one pull request per numbered group.
       inspect` reports `"Rosetta": false`, or the provider is `libkrun`) that
       Intel/AMD tools run under QEMU, and how to recreate the machine. The emulation
       note now says "Rosetta or QEMU" even when it could tell which.
-- [ ] Check what the Intel macOS app does on an Apple Silicon Mac: running under
-      Rosetta, it probably sees an `x86_64` processor, so it wouldn't create the
-      Podman machine with Rosetta
+- [ ] Try the Intel macOS app on an Apple Silicon Mac. It should now recognise the Mac's
+      real processor and create the Podman machine with Rosetta, but only the detection
+      has been checked, not the packaged app
       ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
+- [ ] Try the Docker Desktop steps for Intel Macs on a real one. They follow Docker's own
+      instructions, but nobody has run them with biolaunch yet.
+- [ ] Check the Mac steps in Podman Desktop itself: that its set-up lets people skip
+      creating a machine, and what the buttons are called.
 - [ ] Try the first-start offer to install Podman Desktop on a Mac without it. It hasn't
       been run yet.
 - [ ] Check the macOS app opens on macOS 14.4 and 15, not only on 26. The Qt

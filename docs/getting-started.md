@@ -29,7 +29,7 @@ or installing asks for an administrator password you don't have.
   exactly what to install and why, and that day-to-day use needs no special rights.
 - Ask IT whether your institute has a **Docker Desktop licence**. Large organisations
   must pay for Docker Desktop, so the free **Podman Desktop** is the recommended
-  choice.
+  choice, except on Intel Macs, which Podman no longer supports.
 
 ## Windows 10 or 11
 
@@ -64,23 +64,30 @@ or installing asks for an administrator password you don't have.
 
 ## macOS 14.4 (Sonoma) or newer
 
-1. **Install Podman Desktop** from
-   [podman-desktop.io/downloads](https://podman-desktop.io/downloads), or from your
-   institute's **Self Service** app if it's there. Open it once and accept the
-   offer to set up Podman.
+**First, check which Mac you have:** click the Apple menu → **About This Mac**. If it
+says **Chip: Apple M1** (or M2, M3, …), you have **Apple Silicon**. If it says
+**Processor: … Intel**, you have an **Intel Mac**.
+
+1. **Install the container engine.**
+    - **Apple Silicon:** install Podman Desktop from
+      [podman-desktop.io/downloads](https://podman-desktop.io/downloads), or from your
+      institute's **Self Service** app if it's there. Open it once and let it install
+      Podman. If it also offers to **create a Podman machine, skip that**: biolaunch
+      creates one the first time you open a tool, set up to run every tool properly.
+      ([Why, and what to do if you already have one](install-podman.md#macos-144-sonoma-or-newer).)
+    - **Intel Mac:** install **Docker Desktop**, because Podman no longer supports Intel
+      Macs. Follow [the steps for Intel Macs](install-podman.md#intel-macs-docker-desktop),
+      and ask IT about a licence first.
 
     *Or start with biolaunch:* if it finds no container engine when it opens, it
-    offers to install Podman Desktop for you (with Homebrew, if you have it,
+    offers to install the right one for your Mac (with Homebrew, if you have it,
     otherwise by opening the download page).
 
-2. **Apple Silicon (M1, M2, …)?** biolaunch detects this and uses ARM builds of tools
-   when they exist. All the standard tools are currently built only for Intel/AMD
-   processors ([more](tips.md#arm-and-intelamd-processors)): those
-   run under emulation, and the launch window warns you with an estimate of how much
-   slower (about 1.5–2× with Rosetta). In Podman Desktop, turn on **Rosetta**
-   (Settings → Preferences) to keep that as small as possible. **NVIDIA GPU features
-   are not available on any Mac**. GPU-heavy steps, like Empanada training,
-   belong on a workstation or the cluster.
+2. **What to expect on Apple Silicon.** All the standard tools are currently built only
+   for Intel/AMD processors ([more](tips.md#arm-and-intelamd-processors)). They run under
+   emulation, about 1.5–2× slower with Apple's Rosetta, and the launch window tells you
+   so. **NVIDIA GPU features are not available on any Mac**. GPU-heavy steps, like
+   Empanada training, belong on a workstation or the cluster.
 3. **Install biolaunch.** Open the `.dmg` for your Mac (`arm64` for Apple Silicon,
    `x86_64` for Intel) and drag **biolaunch** into **Applications**.
     - The first time you open it, macOS may say *"biolaunch" Not Opened* (or that
