@@ -107,7 +107,7 @@ def test_install_offer_runs_the_package_manager(qapp, monkeypatch):
     try:
         inst = doctor.EngineInstall("Podman Desktop", ["brew", "x"], "https://example", "Then…")
         started = []
-        monkeypatch.setattr(gui.doctor, "engine_install", lambda osn: inst)
+        monkeypatch.setattr(gui.doctor, "engine_install", lambda osn, **_: inst)
         monkeypatch.setattr(gui.doctor, "start_engine_install", lambda *a: started.append(a))
         w.facts = host(os="darwin")
         w.offer_engine_install()
@@ -129,7 +129,7 @@ def test_install_offer_without_a_package_manager_only_links_the_download(qapp, m
     w = gui.MainWindow()
     try:
         inst = doctor.EngineInstall("Podman Desktop", [], "https://example", "Then…")
-        monkeypatch.setattr(gui.doctor, "engine_install", lambda osn: inst)
+        monkeypatch.setattr(gui.doctor, "engine_install", lambda osn, **_: inst)
         w.facts = host(os="windows")
         w.offer_engine_install()
         texts = {b.text(): b.isVisibleTo(w.engine_box) for b in w.engine_box.buttons()}

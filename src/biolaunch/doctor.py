@@ -32,8 +32,16 @@ INSTALL = {
     ),
     "darwin": (
         "Install Podman Desktop (free) from https://podman-desktop.io/downloads (or via your "
-        "institute's Self Service app), open it once and follow its set-up. Docker Desktop also "
-        "works if your institute has a licence."
+        "institute's Self Service app). Open it once and let it install Podman, but skip creating "
+        "a Podman machine: biolaunch creates one that runs Intel/AMD tools properly. Docker "
+        "Desktop also works if your institute has a licence."
+    ),
+    "intel-mac": (
+        "Install Docker Desktop for Mac with Intel chip from "
+        "https://docs.docker.com/desktop/setup/install/mac-install/ (or via your institute's "
+        "Self Service app), open it once and accept its agreement. Podman no longer supports "
+        "Intel Macs. Docker Desktop is free only for some uses: ask IT whether your institute "
+        "needs, or already has, a licence."
     ),
     "linux": (
         "Ask IT to install Podman (package `podman`, plus `uidmap`) and to add your user to "
@@ -41,6 +49,11 @@ INSTALL = {
         'account: see the Installation guide ("No administrator rights at all: Apptainer").'
     ),
 }
+
+
+def _major(version: str) -> int:
+    first = version.split(".")[0]
+    return int(first) if first.isdigit() else 0
 
 
 @dataclass
@@ -122,6 +135,7 @@ def run_checks(
     add = out.append
     rts = facts.runtimes
     osn = facts.os
+    intel = arch.intel_mac(facts)
 
     # 1. engine --------------------------------------------------------------
     if not rts:
@@ -130,9 +144,12 @@ def run_checks(
                 "Container engine",
                 "fail",
                 "No container engine is installed.",
-                INSTALL.get(osn, INSTALL["linux"]),
+                install_hint(osn, intel),
                 needs_admin=True,
-                it_request={
+                it_request="install Docker Desktop for Mac with Intel chip "
+                "(docs.docker.com/desktop), and check whether we need a licence for it"
+                if intel
+                else {
                     "windows": "install Podman Desktop and enable WSL 2 "
                     "(`wsl --install --no-distribution`, then restart)",
                     "darwin": "install Podman Desktop (podman-desktop.io)",
@@ -142,7 +159,16 @@ def run_checks(
             )
         )
     for name, rt in rts.items():
-        if rt.usable:
+        if intel and name == "podman" and _major(rt.version) >= 6 and not rt.usable:
+            add(
+                Check(
+                    "Podman engine",
+                    "info" if "docker" in rts else "fail",
+                    f"Podman {rt.version} is installed, but Podman no longer supports Intel Macs.",
+                    "" if "docker" in rts else INSTALL["intel-mac"],
+                )
+            )
+        elif rt.usable:
             kind = (
                 "rootless"
                 if rt.rootless
@@ -413,8 +439,10 @@ def it_request(checks: list[Check], facts: HostFacts) -> str:
 
 
 PODMAN_DESKTOP_URL = "https://podman-desktop.io/downloads"
+DOCKER_DESKTOP_MAC_URL = "https://docs.docker.com/desktop/setup/install/mac-install/"
 WINGET_PODMAN_DESKTOP = ["winget", "install", "--id", "RedHat.Podman-Desktop", "--exact"]
 BREW_PODMAN_DESKTOP = ["brew", "install", "--cask", "podman-desktop"]
+BREW_DOCKER_DESKTOP = ["brew", "install", "--cask", "docker-desktop"]
 
 
 @dataclass
@@ -431,6 +459,7 @@ class EngineInstall:
     url: str
     after: str
     installed: bool = False  # the app is there, but its set-up hasn't been run
+    why: str = "it's free"  # completes "We recommend <engine>: …"
 
 
 def podman_desktop_app(osn: str) -> Path | None:
@@ -443,8 +472,43 @@ def podman_desktop_app(osn: str) -> Path | None:
     return None
 
 
+# Podman Desktop may create a machine without Rosetta, which makes some tools crash.
+MAC_PODMAN_SETUP = (
+    "follow its set-up to install Podman. If it also offers to create a Podman machine, skip that: "
+    "biolaunch creates one the first time you open a tool, set up to run Intel/AMD tools. "
+)
+
+
+def _docker_desktop_install(which, exists) -> EngineInstall:
+    """Docker Desktop, for an Intel Mac."""
+    first_run = (
+        "accept its agreement, and wait until it says the engine is running. You can skip "
+        "signing in. Then click Run checks again."
+    )
+    why = (
+        "Podman no longer supports Intel Macs. Docker Desktop is free only for some uses, so "
+        "ask IT whether your institute needs, or already has, a licence"
+    )
+    if exists(Path("/Applications/Docker.app")):
+        return EngineInstall(
+            "Docker Desktop",
+            [],
+            DOCKER_DESKTOP_MAC_URL,
+            f"Docker Desktop is installed but not set up yet. Open it, {first_run}",
+            installed=True,
+            why=why,
+        )
+    return EngineInstall(
+        "Docker Desktop",
+        BREW_DOCKER_DESKTOP if which("brew") else [],
+        DOCKER_DESKTOP_MAC_URL,
+        f"When it has finished, open Docker Desktop once, {first_run}",
+        why=why,
+    )
+
+
 def engine_install(
-    osn: str, which=shutil.which, exists=lambda p: p.exists()
+    osn: str, which=shutil.which, exists=lambda p: p.exists(), intel_mac: bool = False
 ) -> EngineInstall | None:
     """The recommended way to install a container engine here, or ``None``.
 
@@ -452,22 +516,30 @@ def engine_install(
     download page. On Linux installing Podman needs administrator rights, so there
     is no one-click option: ``INSTALL`` says what to ask IT for. When Podman
     Desktop is already installed, ``installed`` is set and there's nothing to run.
+    An Intel Mac gets Docker Desktop, as Podman no longer supports those.
     """
+    if intel_mac:
+        return _docker_desktop_install(which, exists)
     app = podman_desktop_app(osn)
     if app is not None and exists(app):
         return EngineInstall(
             "Podman Desktop",
             [],
             PODMAN_DESKTOP_URL,
-            "Podman Desktop is installed but not set up yet. Open it and follow its set-up: "
-            "it creates the Podman 'machine' that runs the tools. Then click Run checks again.",
+            "Podman Desktop is installed but not set up yet. Open it and "
+            + (
+                MAC_PODMAN_SETUP
+                if osn == "darwin"
+                else "follow its set-up: it creates the Podman 'machine' that runs the tools. "
+            )
+            + "Then click Run checks again.",
             installed=True,
         )
-    after = (
-        "When it has finished, open Podman Desktop once and follow its set-up: it creates "
-        "the Podman 'machine' that runs the tools. Then click Run checks again."
-    )
     if osn == "windows":
+        after = (
+            "When it has finished, open Podman Desktop once and follow its set-up: it creates "
+            "the Podman 'machine' that runs the tools. Then click Run checks again."
+        )
         cmd = WINGET_PODMAN_DESKTOP if which("winget") else []
         after += (
             " Podman needs Windows Subsystem for Linux (WSL 2), which needs administrator "
@@ -475,6 +547,10 @@ def engine_install(
         )
         return EngineInstall("Podman Desktop", cmd, PODMAN_DESKTOP_URL, after)
     if osn == "darwin":
+        after = (
+            f"When it has finished, open Podman Desktop once and {MAC_PODMAN_SETUP}"
+            "Then click Run checks again."
+        )
         cmd = BREW_PODMAN_DESKTOP if which("brew") else []
         return EngineInstall("Podman Desktop", cmd, PODMAN_DESKTOP_URL, after)
     return None
@@ -506,7 +582,10 @@ def start_engine_install(osn: str, inst: EngineInstall) -> None:
     subprocess.Popen(terminal_argv(osn, inst.command), **hidden_window())  # noqa: S603
 
 
-def install_hint(osn: str) -> str:
+def install_hint(osn: str, intel_mac: bool = False) -> str:
+    """How to get a container engine on this kind of computer, in plain words."""
+    if intel_mac:
+        return INSTALL["intel-mac"]
     return INSTALL.get(osn, INSTALL["linux"])
 
 

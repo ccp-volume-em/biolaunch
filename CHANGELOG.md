@@ -14,6 +14,12 @@ Development (tests, CI and developer docs).
 - **Stop** now asks first, naming the tool and when it was started, and reminds you to
   save your work
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
+- **Intel Macs: biolaunch recommends Docker Desktop**, because Podman 6 no longer supports
+  them. The app offers to install it, *Setup check* and the request for IT ask for it, and
+  there are step-by-step instructions. Your institute may need a licence. Podman 5 keeps
+  working.
+- **Simpler Podman set-up on Apple Silicon Macs:** let biolaunch create the Podman machine.
+  The old steps could create one without Rosetta, and napari then crashed.
 
 ### Fixed
 
@@ -25,6 +31,11 @@ Development (tests, CI and developer docs).
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 - **Clear finished** keeps *lost* tools in the list, because they may still be running
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
+- **The installed Mac app no longer says it can't reach quay.io when it can.** This also
+  stopped its BioContainers search and download sizes from working.
+- On a Mac with Podman, biolaunch warns that external drives and lab servers
+  (`/Volumes`) aren't shared with it, instead of saying that they are.
+- The Intel version of the app recognises when it's running on an Apple Silicon Mac.
 
 ### Development
 

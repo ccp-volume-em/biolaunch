@@ -47,6 +47,7 @@ from PySide6.QtWidgets import (
 from .. import (
     __version__,
     admin,
+    arch,
     doctor,
     download,
     engine,
@@ -1051,9 +1052,10 @@ class MainWindow(QMainWindow):
         self._show_text("Request for IT (copied to the clipboard)", text)
 
     def offer_engine_install(self) -> None:
-        """Offer to install Podman Desktop, or say what to ask IT for."""
+        """Offer to install the recommended engine, or say what to ask IT for."""
         osn = self.facts.os if self.facts else sys.platform
-        inst = doctor.engine_install(osn)
+        intel = bool(self.facts and arch.intel_mac(self.facts))
+        inst = doctor.engine_install(osn, intel_mac=intel)
         box = QMessageBox(self)
         box.setWindowTitle("Install a container engine")
         box.setIcon(QMessageBox.Information)
@@ -1077,17 +1079,19 @@ class MainWindow(QMainWindow):
             box.open()
             self.engine_box = box
             return
-        info = f"We recommend {inst.engine}: it's free. "
+        info = f"We recommend {inst.engine}: {inst.why}. "
         if inst.command:
             info += (
                 f"biolaunch can install it for you with <code>{' '.join(inst.command)}</code>. "
                 "A terminal window opens to show the progress, and may ask for your "
                 "password or to accept a licence. "
             )
-        info += (
-            f"{inst.after}<br><br>Already have Docker Desktop and a licence for it? "
-            "Open it, then click Run checks again."
-        )
+        info += inst.after
+        if not intel:
+            info += (
+                "<br><br>Already have Docker Desktop and a licence for it? "
+                "Open it, then click Run checks again."
+            )
         box.setInformativeText(info)
         install = box.addButton(f"Install {inst.engine}", QMessageBox.AcceptRole)
         install.setVisible(bool(inst.command))

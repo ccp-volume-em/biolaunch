@@ -124,8 +124,9 @@ with `biolaunch sessions` / `biolaunch stop`.
   deployed silently: `biolaunch-…-setup.exe /VERYSILENT /SUPPRESSMSGBOXES`. Podman
   Desktop and `wsl --install --no-distribution` need administrator rights. Deploy
   them through Intune or SCCM.
-- **macOS**: deploy Podman Desktop and the biolaunch `.dmg` through Jamf/Self
-  Service. Unsigned builds need an exception, or sign them (the Installers workflow
+- **macOS**: deploy Podman Desktop (Docker Desktop on Intel Macs, which Podman 6 and
+  later don't support) and the biolaunch `.dmg` through Jamf/Self Service. Don't create
+  Podman machines for people: biolaunch creates each person's own, with Rosetta. Unsigned builds need an exception, or sign them (the Installers workflow
   signs and notarises when `MACOS_SIGN_IDENTITY` and `MACOS_NOTARY_PROFILE` secrets
   exist).
 - **Download links**: every release has the installers both with the version in the

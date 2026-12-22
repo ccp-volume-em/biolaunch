@@ -25,6 +25,27 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-22: Recommend Docker Desktop on Intel Macs
+
+*Drafted by an AI assistant (Claude Opus 5.6). The decision is the maintainer's; the
+background below is the assistant's, for the maintainer to confirm or change.*
+
+- **Decision:** on an Intel Mac, biolaunch recommends and offers to install Docker
+  Desktop, and starts it rather than Podman when neither is running. This is an exception
+  to *Recommend Podman (rootless / Podman Desktop) over Docker* below, which still holds
+  for every other computer.
+- **Background:** Podman 6.0 removed support for Intel Macs. Docker Desktop still supports
+  them, on the current macOS and the two before it. It needs a paid subscription for
+  professional use in larger organisations, so the app and the docs tell people to ask IT
+  first.
+- **How it behaves** (assistant's design): an engine that is already running is always
+  used, so Podman 5 keeps working. Podman 6 on an Intel Mac is reported in the Setup check.
+  The Intel build of biolaunch running on an Apple Silicon Mac counts as Apple Silicon.
+- **Alternatives considered:** staying on Podman 5 (no more fixes); no longer supporting
+  Intel Macs.
+- **Effect on results:** none: the same images run.
+- **Decided by:** Martin Jones.
+
 ## 2026-12-19: New Podman machines on Apple Silicon use `applehv`, for Rosetta (proposed, to be confirmed)
 
 *Drafted by an AI assistant (Claude Opus 5.5) from what it found on the maintainer's

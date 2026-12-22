@@ -44,8 +44,10 @@ completely.
 - **Mac + Docker Desktop**: only `/Users`, `/Volumes`, `/private`, `/tmp` and
   `/var/folders` are shared by default. Add others in Docker Desktop → **Settings →
   Resources → File sharing**. biolaunch warns about this.
-- **Mac + Podman**: the Podman machine sees your home folder by default. Data on an
-  external drive (`/Volumes/…`) may need adding to the machine's volumes.
+- **Mac + Podman**: the Podman machine sees your home folder, but **not external drives
+  or lab servers** (`/Volumes/…`). biolaunch warns about this. The tool then usually
+  doesn't start, with an error such as *statfs /Volumes/…: no such file or directory*.
+  Copy the data into your home folder and choose the copy.
 - **Windows mapped network drives** (`Z:\`) are often invisible to the engine. Use
   the full `\\server\share\…` path, or copy the data locally.
 - **OneDrive/Dropbox "online-only" files** can't be read until downloaded:
@@ -89,6 +91,9 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
 
 - Ask IT for the proxy address. Set it in Podman Desktop / Docker Desktop (**Settings
   → Proxy**) and in the `HTTPS_PROXY` environment variable.
+- If **Setup check** says quay.io answered with a *security certificate that biolaunch
+  doesn't recognise*, your institute probably inspects secure traffic. If downloads fail,
+  send IT the request it writes for you.
 - Ask IT to allow `quay.io`, `ghcr.io` and `registry-1.docker.io` (where the tools
   are downloaded from).
 - Try once on another network (e.g. home or eduroam) to confirm it's the network.
@@ -152,14 +157,13 @@ for Intel/AMD run under emulation: slower, and without the GPU. All the standard
 are built only for Intel/AMD at the moment. [Tips: ARM and Intel/AMD](tips.md#arm-and-intelamd-processors)
 explains what that means and how to get the best from it. If something fails:
 
-- **Very slow on a Mac, or the tool closes as it starts**: turn on **Rosetta**. Without
-  it, Intel/AMD tools run under QEMU, which is slower and crashes some (napari
-  segfaults while loading). In Podman Desktop, turn on Settings → Preferences →
-  Rosetta, then delete the Podman machine and create a new one with the **Apple
-  HyperVisor** provider: restarting it isn't enough
-  ([details](install-podman.md#macos-144-sonoma-or-newer)). In Docker Desktop: Settings →
-  General ("Use Rosetta for x86_64/amd64 emulation", with the Apple Virtualization
-  framework).
+- **Very slow on a Mac, or the tool closes as it starts**: your engine may not be using
+  **Rosetta**. Without it, Intel/AMD tools run under QEMU, which is slower and crashes
+  some (napari segfaults while loading). With Podman, delete the Podman machine and let
+  biolaunch create a new one
+  ([steps](install-podman.md#if-you-already-have-a-podman-machine)). In Docker Desktop:
+  Settings → General ("Use Rosetta for x86_64/amd64 emulation", with the Apple
+  Virtualization framework).
 - **"exec format error"** on Linux: emulation isn't installed. It needs administrator
   rights once: ask IT to install `qemu-user-static` (with `binfmt-support` on
   Ubuntu/Debian). `biolaunch doctor` shows whether it's there.
