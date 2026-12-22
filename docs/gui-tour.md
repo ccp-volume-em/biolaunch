@@ -105,8 +105,8 @@ The **Running** tab shows the tools that are open now, and what they're using.
 | Button | What it does |
 | --- | --- |
 | **Open** | Brings the tool back, e.g. if you closed its browser tab |
-| **Stop** | Asks the tool to close. It gets 10 seconds to save. Use this normally |
-| **Force stop** | Ends it at once. Unsaved work in the tool is lost; files already saved are kept |
+| **Stop** | Asks you to confirm, naming the tool, then asks the tool to close. Save your work first: it gets 10 seconds. Use this normally |
+| **Force stop** | Asks you to confirm, then ends it at once. Unsaved work in the tool is lost; files already saved are kept |
 | **Show log** | Everything the tool prints (downloads, pipeline progress, errors), updating live while the window is open. Include it when you [report a problem](troubleshooting.md#reporting-a-problem) |
 | **Launch record** | Exactly what ran: tool version, folders, options |
 | **★ Add to Quick Access** | Saves this session's set-up for next time |

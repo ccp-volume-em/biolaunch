@@ -9,8 +9,15 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Changed
+
+- **Stop** now asks first, naming the tool and when it was started, and reminds you to
+  save your work.
+
 ### Fixed
 
+- **Stop and the other Running tab buttons act on the tool you selected.** When another
+  tool started or finished, the highlight could move to a different one.
 - **A tool that runs out of memory is no longer shown as finished.** It's marked as
   failed, with what most likely happened and what to try.
 

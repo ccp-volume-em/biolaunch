@@ -1,6 +1,7 @@
 """Desktop app smoke tests, run without a screen (Qt 'offscreen')."""
 
 import os
+import time
 
 import pytest
 
@@ -362,3 +363,113 @@ def test_a_new_launch_can_show_its_log_straight_away(qapp, monkeypatch, tmp_path
         w.quitting = True
         w.timer.stop()
         w.close()
+
+
+@pytest.fixture
+def running_tab(qapp, monkeypatch):
+    """A main window, and a function that saves a session with a living supervisor."""
+    from biolaunch.gui import app as gui
+    from biolaunch.session import Session
+
+    monkeypatch.setattr(gui, "_detect_host", lambda: host())
+
+    def add(sid, created, status="running", supervisor=None):
+        s = Session(sid, "imod", "x11", "podman", "ana", "ws1", "", status=status)
+        s.created = created
+        s.supervisor_pid = supervisor or os.getpid()
+        s.save()
+        return s
+
+    w = gui.MainWindow()
+    w.timer.stop()
+    yield w, add
+    w.quitting = True
+    w.close()
+
+
+def answer_stop(monkeypatch, answer, meanwhile=lambda: None):
+    """Answer the next questions with ``answer``; return the texts shown."""
+    from biolaunch.gui import app as gui
+
+    asked = []
+
+    def warning(_parent, _title, text, *_):
+        asked.append(text)
+        meanwhile()
+        return answer
+
+    monkeypatch.setattr(gui.QMessageBox, "warning", warning)
+    return asked
+
+
+def test_selection_follows_the_tool_when_the_list_changes(running_tab):
+    # The newest is listed first: "old" is row 1, then row 2, then row 0.
+    w, add = running_tab
+    now = time.time()
+    add("old", now - 300)
+    middle = add("middle", now - 200)
+    w.refresh_sessions()
+    w.select_session("old")
+    newest = add("newest", now - 100)
+    w.refresh_sessions()
+    assert w._selected_session().id == "old"
+    middle.save(status="stopped")
+    newest.save(status="stopped")
+    w.refresh_sessions()
+    assert w._selected_session().id == "old"
+
+
+def test_nothing_is_selected_once_the_selected_tool_leaves_the_list(running_tab):
+    w, add = running_tab
+    now = time.time()
+    add("other", now - 300)
+    gone = add("gone", now - 200)
+    w.refresh_sessions()
+    w.select_session("gone")
+    gone.forget()
+    w.refresh_sessions()
+    assert w._selected_session() is None
+    assert not w.btn_stop.isEnabled()
+
+
+def test_the_buttons_match_the_highlighted_row_before_the_table_is_redrawn(running_tab):
+    w, add = running_tab
+    now = time.time()
+    add("old", now - 300)
+    w.refresh_sessions()
+    w.select_session("old")
+    add("newest", now - 100)
+    w.current_sessions = w._sessions()  # read from disk, table not yet redrawn
+    assert w._selected_session().id == "old"
+
+
+def test_stop_asks_about_the_selected_tool_then_stops_it(running_tab, monkeypatch):
+    from biolaunch.session import Session
+
+    w, add = running_tab
+    now = time.time()
+    chosen, other = add("chosen", now - 300), add("other", now - 200)
+    w.refresh_sessions()
+    w.select_session("chosen")
+    asked = answer_stop(monkeypatch, QtWidgets.QMessageBox.Cancel)
+    w.stop_session()
+    assert w.catalog["imod"].title in asked[0]
+    assert not chosen.stop_request.exists()
+    answer_stop(monkeypatch, QtWidgets.QMessageBox.Yes)
+    w.stop_session()
+    assert chosen.stop_request.exists()
+    assert Session.load("chosen").status == "stopping"
+    assert not other.stop_request.exists()
+
+
+def test_a_tool_that_ends_while_being_asked_about_stays_finished(running_tab, monkeypatch):
+    from biolaunch.session import Session
+
+    w, add = running_tab
+    s = add("s1", time.time() - 60)
+    w.refresh_sessions()
+    w.select_session("s1")
+    answer_stop(monkeypatch, QtWidgets.QMessageBox.Yes, lambda: s.save(status="stopped"))
+    w.stop_session()
+    assert Session.load("s1").status == "stopped"
+    assert not s.stop_request.exists()
