@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import getpass
 import os
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -216,6 +217,38 @@ def _load_yaml(path: Path) -> dict:
         return yaml.safe_load(fh) or {}
 
 
+# Settings that name a folder or file, where `~` and `$USER` are filled in. That lets one
+# site file give each person their own place, e.g. `homes_dir: /scratch/$USER/biolaunch`.
+_PATH_SETTINGS = {
+    "display_sif",
+    "sif_store",
+    "user_sif_store",
+    "addons_dir",
+    "user_addons_dir",
+    "homes_dir",
+    "apptainer_cachedir",
+    "registry_dir",
+}
+
+
+def _expand(value: str) -> str:
+    """Fill in ``~`` and ``$VARIABLES`` in a folder setting.
+
+    Raises
+    ------
+    ValueError
+        A variable isn't set. Using the text as it stands would make everyone share
+        one folder that is really called ``$NAME``.
+    """
+    if "$USER" in value or "${USER}" in value:  # not always set, e.g. in some batch jobs
+        user = os.environ.get("USER") or getpass.getuser()
+        value = value.replace("${USER}", user).replace("$USER", user)
+    out = os.path.expanduser(os.path.expandvars(value))
+    if "$" in out:
+        raise ValueError(f"'{value}' uses a variable that isn't set on this computer")
+    return out
+
+
 def user_settings_file() -> Path:
     return paths.config_dir() / "config.yaml"
 
@@ -239,6 +272,13 @@ def load_settings() -> Settings:
         if k in ("blocked_paths",):  # users can add to, never remove from, the site list
             v = list(dict.fromkeys([*s.blocked_paths, *v]))
         setattr(s, k, v)
+    for k in _PATH_SETTINGS:
+        if isinstance(v := getattr(s, k), str):
+            try:
+                setattr(s, k, _expand(v))
+            except ValueError as e:
+                where = user_settings_file() if user.get(k) == v else SITE_DIR / "site.yaml"
+                raise SystemExit(f"The setting `{k}` in {where} can't be used: {e}.") from None
     return s
 
 
@@ -252,7 +292,12 @@ def save_user_setting(key: str, value) -> None:
 
 
 def load_catalog(extra: Path | None = None) -> dict[str, Tool]:
-    """Load the built-in catalogue, then site and user additions (later ones win)."""
+    """Load the built-in catalogue, then site and user additions (later ones win).
+
+    A site's catalogue can list the built-in tools to offer, under ``builtin_tools:``.
+    Names that no longer exist are ignored, so an update can't stop the app opening.
+    """
+    offered = _load_yaml(SITE_DIR / "catalog.yaml").get("builtin_tools")
     sources = [
         PKG_DIR / "catalog.yaml",
         SITE_DIR / "catalog.yaml",
@@ -265,6 +310,8 @@ def load_catalog(extra: Path | None = None) -> dict[str, Tool]:
     tools: dict[str, Tool] = {}
     for src in sources:
         for name, spec in (_load_yaml(src).get("tools") or {}).items():
+            if src == PKG_DIR / "catalog.yaml" and offered is not None and name not in offered:
+                continue
             spec = dict(spec)
             spec.setdefault("title", name)
             raw_versions = spec.pop("versions", None) or []

@@ -35,6 +35,8 @@ nav:
       - Make your own image with plugins: tutorials/custom-images.md
   - Administrators:
       - Administrator guide: admin.md
+      - A workstation for a group: shared-workstation.md
+      - A group's space on a cluster: hpc-group.md
   - Background:
       - Design: design.md
       - Interoperability: interoperability.md
@@ -85,6 +87,7 @@ plugins:
 
 markdown_extensions:
   - admonition
+  - pymdownx.details
   # Cards on the home page (<div class="grid cards" markdown>).
   - attr_list
   - md_in_html

@@ -24,6 +24,9 @@ set -eu
 export XAUTHORITY HOME XDG_RUNTIME_DIR USER LOGNAME
 XDIR=/tmp/.X11-unix
 umask 077
+# Apptainer ignores the HOME the launcher asks for and keeps the person's own home folder,
+# which doesn't exist in here and can't be made.
+mkdir -p "$HOME" 2>/dev/null || HOME=/tmp/xpra-home
 mkdir -p "$HOME" "$XDG_RUNTIME_DIR" "$BL_STATE"
 rm -f "$BL_STATE/display" "$BL_STATE/display.failed"
 STARTLOG="$BL_STATE/display-start.log"

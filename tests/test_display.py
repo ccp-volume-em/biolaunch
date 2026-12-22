@@ -3,6 +3,8 @@
 import hashlib
 import json
 import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -180,3 +182,27 @@ def test_administrators_own_local_image_is_never_rebuilt(ensure):
 def test_published_image_is_pulled_not_built(ensure):
     engine = ensure(Engine(inspect_rc=1), ref="quay.io/example/display:1")
     assert engine.builds == [] and ["podman", "pull", "quay.io/example/display:1"] in engine.calls
+
+
+# --- the script that starts the display -----------------------------------------
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the script runs in a Linux container")
+def test_display_starts_when_the_home_folder_cant_be_made(tmp_path):
+    """Apptainer keeps the person's own HOME, which can't be made inside the image."""
+    source = Path(__file__).parents[1] / "images" / "display" / "biolaunch-display"
+    script = tmp_path / "biolaunch-display"
+    # Keep the script's fixed /tmp folders inside this test's own folder.
+    script.write_text(source.read_text().replace("/tmp/", f"{tmp_path}/"))
+    (tmp_path / "file").touch()  # nothing can be made "inside" a file, even by root
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(tmp_path / "file" / "ana"),
+        "BL_STATE": str(tmp_path / "state"),
+    }
+
+    subprocess.run(["sh", str(script)], env=env, capture_output=True, timeout=30)
+
+    assert (tmp_path / "xpra-home").is_dir()
+    # It got as far as the next check: this test has no folder for the X display.
+    assert "not writable" in (tmp_path / "state" / "display.failed").read_text()

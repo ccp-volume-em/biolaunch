@@ -230,6 +230,8 @@ biolaunch build-display [--sif FILE] [--platform linux/amd64,linux/arm64]
 biolaunch biocontainers search|info|add TOOL[:VERSION--BUILD] [--name NAME]
 biolaunch export nextflow [TOOL …] -o/--output biolaunch.config
 biolaunch pin TOOL [--tag TAG]  # look up the exact build (digest) of a tool's image
+biolaunch fetch [TOOL …] [--dry-run] [--refresh]   # download tools ahead of time, for
+                                # yourself or a group (Apptainer); --refresh gets them again
 ```
 
 ## On an HPC cluster

@@ -78,6 +78,13 @@ Small fixes, one pull request per numbered group.
       cross-build x86_64 on Apple Silicon (an x86_64 Python under Rosetta, or a
       universal2 build), or stop offering an Intel download.
 
+- [ ] Try the [workstation](docs/shared-workstation.md) and [cluster](docs/hpc-group.md)
+      group guides on real systems: opening a windowed tool from the shared store, an
+      NVIDIA card, Red Hat, a Slurm job, and a network file system (M).
+- [ ] `biolaunch fetch` for ARM computers, and for JupyterLab add-ons (M).
+- [ ] On a file system without file locking (some clusters), downloads wait an hour before
+      failing. Notice it at once and say so (S).
+
 ## Trustworthy launches
 
 - [ ] Only stop a Podman machine biolaunch really started. Closing the app shut down a
