@@ -51,7 +51,8 @@ Development (tests, CI and developer docs).
 - **Tools' menus no longer open out of reach above the screen (Linux).** On a small screen
   or remote desktop, a tool such as Microscopy Image Browser could open with its title bar
   and menus hidden. In *Windows on this screen* mode, biolaunch now fits such a window to
-  the screen a few seconds after it opens.
+  the screen a few seconds after it opens
+  ([#76](https://github.com/ccp-volume-em/biolaunch/pull/76)).
 - **Tools have room for temporary files with Apptainer.** They were limited to 64 MB, so
   steps such as CLEM-Reg's segmentation failed with *Not enough free space*, however
   empty the disk was. Each tool now uses the computer's own temporary folder (`$TMPDIR`),
