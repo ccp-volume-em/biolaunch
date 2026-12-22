@@ -26,6 +26,12 @@ Development (tests, CI and developer docs).
 - **Clear finished** keeps *lost* tools in the list, because they may still be running
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 
+### Development
+
+- The roadmap has the suggestions from a review of the whole repository, ordered by what
+  helps wet-lab biologists most: installing, launches they can trust, then everyday use
+  ([#65](https://github.com/ccp-volume-em/biolaunch/pull/65)).
+
 ## [0.7.1] - 2026-12-20
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude
