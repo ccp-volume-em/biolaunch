@@ -1359,6 +1359,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1419,6 +1423,62 @@
     
   
     Administrator guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shared-workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A workstation for a group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hpc-group/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A group's space on a cluster
   
 
     
@@ -2187,6 +2247,8 @@ biolaunch<span class="w"> </span>build-display<span class="w"> </span><span clas
 biolaunch<span class="w"> </span>biocontainers<span class="w"> </span>search<span class="p">|</span>info<span class="p">|</span>add<span class="w"> </span>TOOL<span class="o">[</span>:VERSION--BUILD<span class="o">]</span><span class="w"> </span><span class="o">[</span>--name<span class="w"> </span>NAME<span class="o">]</span>
 biolaunch<span class="w"> </span><span class="nb">export</span><span class="w"> </span>nextflow<span class="w"> </span><span class="o">[</span>TOOL<span class="w"> </span>…<span class="o">]</span><span class="w"> </span>-o/--output<span class="w"> </span>biolaunch.config
 biolaunch<span class="w"> </span>pin<span class="w"> </span>TOOL<span class="w"> </span><span class="o">[</span>--tag<span class="w"> </span>TAG<span class="o">]</span><span class="w">  </span><span class="c1"># look up the exact build (digest) of a tool's image</span>
+biolaunch<span class="w"> </span>fetch<span class="w"> </span><span class="o">[</span>TOOL<span class="w"> </span>…<span class="o">]</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span><span class="w"> </span><span class="o">[</span>--refresh<span class="o">]</span><span class="w">   </span><span class="c1"># download tools ahead of time, for</span>
+<span class="w">                                </span><span class="c1"># yourself or a group (Apptainer); --refresh gets them again</span>
 </code></pre></div>
 <h2 id="on-an-hpc-cluster">On an HPC cluster<a class="headerlink" href="#on-an-hpc-cluster" title="Permanent link">&para;</a></h2>
 <p>Run tools inside a job, so they use the job's processors, memory and GPUs, not the

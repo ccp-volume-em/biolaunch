@@ -1191,6 +1191,10 @@
       
         
       
+        
+      
+        
+      
     
     
     
@@ -1251,6 +1255,62 @@
     
   
     Administrator guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shared-workstation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A workstation for a group
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hpc-group/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A group's space on a cluster
   
 
     
@@ -1457,6 +1517,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22: Apptainer with one shared store for groups on a workstation
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#2026-12-22-recommend-docker-desktop-on-intel-macs" class="md-nav__link">
@@ -1975,6 +2046,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22: Apptainer with one shared store for groups on a workstation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-22-recommend-docker-desktop-on-intel-macs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2314,6 +2396,28 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.</p>
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+<h2 id="2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation">2026-12-22: Apptainer with one shared store for groups on a workstation<a class="headerlink" href="#2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation" title="Permanent link">&para;</a></h2>
+<p><em>Drafted by an AI assistant (Claude Opus 5.6). The maintainer chose the engine and gave
+the reasons under</em> Why<em>; the details under</em> Background <em>are the assistant's.</em></p>
+<ul>
+<li><strong>Decision:</strong> the guide for a shared Linux workstation uses Apptainer, with each tool
+  stored once as a file the group can read. Rootless Podman is still preferred for one
+  person's own Linux computer.</li>
+<li><strong>Why:</strong> one shared copy saves disk space, and it's similar to the HPC deployment.</li>
+<li><strong>Background:</strong> with rootless Podman everyone downloads and keeps their own copy of each tool
+  (12 GB for the largest), and needs a range of user IDs. An Apptainer image is an
+  ordinary file, so group permissions control it.</li>
+<li><strong>Alternatives considered:</strong> a read-only Podman image store shared by everyone
+  (<code>additionalimagestores</code>). In a quick test, an ordinary user could list its images only
+  after the store's permissions were loosened, and couldn't start one. The test ran inside
+  Podman's Mac virtual machine, so it doesn't rule this out on a real workstation. Also
+  the <code>docker</code> group, rejected because it's equivalent to root.</li>
+<li><strong>What is given up:</strong> biolaunch's <code>memory:</code> and <code>cpus:</code> settings and a tool's
+  <code>network: false</code> don't apply to Apptainer. The guide limits memory for each user with
+  systemd instead, and says that tools have network access.</li>
+<li><strong>Effect on results:</strong> none; the same container images run.</li>
+<li><strong>Decided by:</strong> Martin Jones. <strong>Links:</strong> <a href="https://github.com/ccp-volume-em/biolaunch/pull/68">#68</a>.</li>
+</ul>
 <h2 id="2026-12-22-recommend-docker-desktop-on-intel-macs">2026-12-22: Recommend Docker Desktop on Intel Macs<a class="headerlink" href="#2026-12-22-recommend-docker-desktop-on-intel-macs" title="Permanent link">&para;</a></h2>
 <p><em>Drafted by an AI assistant (Claude Opus 5.6). The decision is the maintainer's; the
 background below is the assistant's, for the maintainer to confirm or change.</em></p>
