@@ -44,7 +44,7 @@ background below is the assistant's, for the maintainer to confirm or change.*
 - **Alternatives considered:** staying on Podman 5 (no more fixes); no longer supporting
   Intel Macs.
 - **Effect on results:** none: the same images run.
-- **Decided by:** Martin Jones.
+- **Decided by:** Martin Jones. **Links:** [#67](https://github.com/ccp-volume-em/biolaunch/pull/67).
 
 ## 2026-12-19: New Podman machines on Apple Silicon use `applehv`, for Rosetta (proposed, to be confirmed)
 
