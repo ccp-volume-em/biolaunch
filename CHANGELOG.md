@@ -15,25 +15,31 @@ Development (tests, CI and developer docs).
   workstation](docs/shared-workstation.md) and a [group's space on a
   cluster](docs/hpc-group.md): one app, one list of tools and one download of each tool,
   while everyone keeps their own settings, history and results. An installer script sets
-  it up, updates it and goes back a version.
+  it up, updates it and goes back a version
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - `biolaunch fetch` downloads every tool on the list ahead of time, so a group shares one
-  copy of each (Apptainer, on Intel/AMD computers).
-- A site's `catalog.yaml` can choose which built-in tools to offer, with `builtin_tools:`.
+  copy of each (Apptainer, on Intel/AMD computers)
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
+- A site's `catalog.yaml` can choose which built-in tools to offer, with `builtin_tools:`
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 
 ### Changed
 
 - **Folder settings can contain `~` and `$USER`**, so one site file can give each person
   their own folders. A variable that isn't set is reported, instead of being used as a
-  folder name.
+  folder name
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - **Stop** now asks first, naming the tool and when it was started, and reminds you to
   save your work
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).
 
 ### Fixed
 
-- `biolaunch build-display --sif` finds its own files, whichever folder it's run from.
+- `biolaunch build-display --sif` finds its own files, whichever folder it's run from
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - The example cluster settings gave everyone one Apptainer cache, which Apptainer doesn't
-  support. Each person now gets their own.
+  support. Each person now gets their own
+  ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - **Stop and the other Running tab buttons act on the tool you selected.** When another
   tool started or finished, the highlight could move to a different one
   ([#66](https://github.com/ccp-volume-em/biolaunch/pull/66)).

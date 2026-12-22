@@ -46,7 +46,7 @@ installations, but hasn't yet chosen the engine or given reasons in their own wo
   `network: false` don't apply to Apptainer. The guide limits memory for each user with
   systemd instead, and says that tools have network access.
 - **Effect on results:** none; the same container images run.
-- **Decided by:** Martin Jones, to be confirmed.
+- **Decided by:** Martin Jones, to be confirmed. **Links:** [#68](https://github.com/ccp-volume-em/biolaunch/pull/68).
 
 ## 2026-12-19: New Podman machines on Apple Silicon use `applehv`, for Rosetta (proposed, to be confirmed)
 
