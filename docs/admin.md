@@ -101,8 +101,11 @@ with `biolaunch sessions` / `biolaunch stop`.
 - **Display image**: build it once and set `display_sif`:
 
     ```bash
-    apptainer build /apps/biolaunch/sif/biolaunch-display_6.sif images/display/display.def
+    biolaunch build-display --sif /apps/biolaunch/sif/biolaunch-display_6.sif
     ```
+
+    This also saves a small `.recipe` file beside it. Keep the two together: it's how
+    `biolaunch doctor` can tell you when an update needs the image rebuilt.
 
 - **Shared SIF store** (`sif_store`): convert each tool image once, so users don't
   each download and convert 10 GB. `biolaunch fetch` fills it with every tool in the
