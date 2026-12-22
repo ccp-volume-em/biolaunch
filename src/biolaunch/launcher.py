@@ -28,9 +28,11 @@ from .detect import hidden_window
 from .records import LaunchConfig
 from .session import Session
 from .spec import Plan
-from .troubleshoot import explain_failure
+from .troubleshoot import explain_failure, out_of_memory_advice
 
 GRACE_SECONDS = 10
+# Killed by the system: 137 from an engine (128 + signal 9), -9 when it's our own process.
+KILLED_CODES = (137, -9)
 
 
 def fmt(argv: list[str]) -> str:
@@ -268,7 +270,10 @@ def execute(
     finally:
         if app_spec is None or not app_spec.detach:
             cleanup()
-            if failure or (rc not in (0, 130, 137, 143) and not stop_reason):
+            if rc in KILLED_CODES and not stop_reason and not failure:
+                failure = out_of_memory_advice(renderer.kind, cfg.memory)
+                say(failure)
+            if failure or (rc not in (0, 130, 143) and not stop_reason):
                 msg = (
                     failure
                     or explain_failure(_log_tail(sess))

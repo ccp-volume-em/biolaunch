@@ -186,6 +186,20 @@ explains what that means and how to get the best from it. If something fails:
 - Still stuck on a shared computer? Ask an administrator: they can stop any user's
   session (admin guide).
 
+## A tool closed suddenly: "most likely because it ran out of memory"
+
+The tool needed more memory than it was allowed, so the system ended it. Files already
+saved are kept, but unsaved work is lost.
+
+- **Try a smaller part of your data** first, and close other programs.
+- **If you set a memory limit** under **More options**, raise it.
+- **On Windows or a Mac**, the container engine has its own share of the memory: see
+  [Tips](tips.md#memory-and-processors) for how much to give it.
+- **On a cluster**, ask for more memory for your job (e.g. `--mem=32G`).
+
+You'll see the same message if someone ended the container another way, such as in
+Podman Desktop: the engine only says that it was ended, not why.
+
 ## Starting over
 
 - Settings, favourites: the settings folder (shown in Setup check). Delete

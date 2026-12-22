@@ -9,6 +9,11 @@ Development (tests, CI and developer docs).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A tool that runs out of memory is no longer shown as finished.** It's marked as
+  failed, with what most likely happened and what to try.
+
 ## [0.7.1] - 2026-12-20
 
 **AI use.** The changes in this release were made with Claude Code (Anthropic's Claude

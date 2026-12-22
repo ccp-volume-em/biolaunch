@@ -134,6 +134,35 @@ KNOWN_PROBLEMS: list[tuple[str, str]] = [
 ]
 
 
+def out_of_memory_advice(engine_kind: str, limit: str | None = None) -> str:
+    """What to say when a tool was killed without anyone asking biolaunch to stop it.
+
+    The engine only reports that the tool was killed, not why, so this says "most
+    likely": someone can also end a container from Podman or Docker Desktop.
+
+    Parameters
+    ----------
+    engine_kind : str
+        The renderer's kind: ``"oci"`` (Docker, Podman) or ``"apptainer"``.
+    limit : str, optional
+        The memory limit chosen for this launch, e.g. ``"8g"``.
+    """
+    if limit:
+        more = f"raise this launch's memory limit ({limit}) under More options"
+    elif engine_kind == "apptainer":
+        more = "on a cluster, ask for more memory for your job (e.g. --mem=32G)"
+    else:
+        more = (
+            "on Windows or a Mac, give the container engine more memory "
+            "(Podman Desktop or Docker Desktop: Settings → Resources)"
+        )
+    return (
+        "The tool was ended suddenly, most likely because it ran out of memory. Files "
+        "already saved are kept, but unsaved work is lost. Try a smaller part of your "
+        f"data, close other programs, or {more}."
+    )
+
+
 def explain_failure(text: str) -> str:
     """A plain-language explanation for an error or log text, or ``""`` if unknown."""
     low = text.lower()
