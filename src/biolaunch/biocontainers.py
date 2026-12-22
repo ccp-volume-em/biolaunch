@@ -28,6 +28,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 from . import paths
+from .net import urlopen
 
 API = "https://api.biocontainers.pro/ga4gh/trs/v2"
 QUAY = "quay.io/biocontainers"
@@ -91,7 +92,7 @@ def _get(path: str, timeout: float = 20) -> object:
         url, headers={"Accept": "application/json", "User-Agent": "biolaunch"}
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 - fixed https host
+        with urlopen(req, timeout) as r:
             return json.loads(r.read().decode("utf-8"))
     except (OSError, ValueError) as e:
         raise BioContainersError(

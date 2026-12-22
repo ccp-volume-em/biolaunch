@@ -11,9 +11,9 @@ import contextlib
 import os
 import shlex
 import shutil
+import ssl
 import subprocess
 import urllib.error
-import urllib.request
 import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,6 +21,7 @@ from pathlib import Path
 from . import arch, display, engine, paths, storage
 from .catalog import Settings, Tool, user_settings_file
 from .detect import HostFacts, hidden_window, run_probe
+from .net import urlopen
 
 INSTALL = {
     "windows": (
@@ -54,14 +55,16 @@ class Check:
     it_request: str = ""  # sentence for the IT request, when needs_admin
 
 
-def _registry_reachable(host: str = "quay.io") -> bool | None:
+def _registry_status(host: str = "quay.io") -> str:
+    """``ok``, ``unreachable``, or ``untrusted`` when its certificate isn't recognised."""
     try:
-        urllib.request.urlopen(f"https://{host}/v2/", timeout=8)  # noqa: S310
-        return True
+        urlopen(f"https://{host}/v2/", timeout=8)
+        return "ok"
     except urllib.error.HTTPError:
-        return True  # 401 means we reached it
-    except (urllib.error.URLError, OSError):
-        return False
+        return "ok"  # 401 means we reached it
+    except OSError as e:
+        reason = getattr(e, "reason", e)
+        return "untrusted" if isinstance(reason, ssl.SSLCertVerificationError) else "unreachable"
 
 
 def arch_checks(
@@ -347,8 +350,22 @@ def run_checks(
 
     # 7. network -------------------------------------------------------------
     if network:
-        ok = _registry_reachable()
-        if ok is False:
+        status = _registry_status()
+        if status == "untrusted":
+            add(
+                Check(
+                    "Network",
+                    "warn",
+                    "quay.io, where the tools are downloaded from, answered with a security "
+                    "certificate that biolaunch doesn't recognise.",
+                    "Institute networks often cause this by inspecting traffic. If downloads fail, "
+                    "try another network (e.g. at home), and send IT the request below.",
+                    True,
+                    "exempt quay.io and ghcr.io (container registries) from HTTPS inspection, or "
+                    "add the institute's certificate to the container engine",
+                )
+            )
+        elif status == "unreachable":
             add(
                 Check(
                     "Network",
@@ -361,7 +378,7 @@ def run_checks(
                     "allow HTTPS access to quay.io and ghcr.io (container registries)",
                 )
             )
-        elif ok:
+        else:
             add(Check("Network", "ok", "The tool registry (quay.io) is reachable."))
 
     # 8. where things are ------------------------------------------------------
