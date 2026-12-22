@@ -2180,6 +2180,15 @@ engines never delete them by themselves.</p>
    and the per-user SIF files go in your data folder. Set <code>apptainer_cachedir</code> to
    scratch space (see <a href="../usage/#settings">Usage → Settings</a>), or ask your HPC team to
    provide a shared SIF store (admin guide).</li>
+<li><strong>A tool says there isn't enough space, but the disk has plenty.</strong> Its temporary
+   folder may be full:<ul>
+<li>Apptainer: biolaunch keeps each tool's temporary files in the computer's own
+  temporary folder, and deletes them when the tool closes. If that folder is small,
+  run <code>export TMPDIR=/scratch/$USER/tmp</code> (a folder that exists, on a big disk) before
+  starting biolaunch.</li>
+<li>Podman and Docker: a tool has 4 GB for temporary files.</li>
+</ul>
+</li>
 <li>Tool settings and downloaded <strong>model weights</strong> (e.g. Empanada's) live in
    per-tool home folders (Storage → <em>Tool settings &amp; caches</em>). Remove one by hand if
    it grows large. The tool downloads again what it needs.</li>
