@@ -25,6 +25,10 @@ Development (tests, CI and developer docs).
 
 ### Changed
 
+- **The Tools tab is now a searchable list.** Search by name or by what you want to do,
+  sort A–Z or by last used, and see a tool's details beside the list. Tags say what each
+  standard tool does, in the same words as [biii.eu](https://biii.eu). Microscopy Image
+  Browser and ilastik now have descriptions.
 - **Folder settings can contain `~` and `$USER`**, so one site file can give each person
   their own folders. A variable that isn't set is reported, instead of being used as a
   folder name

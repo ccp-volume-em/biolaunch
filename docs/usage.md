@@ -191,7 +191,8 @@ To add the napari or Fiji plugins your lab uses to a curated tool, and share the
 follow the tutorial [Make your own image with extra plugins](tutorials/custom-images.md).
 Tools you add yourself go in `catalog.yaml` in your settings folder (same format as the
 built-in catalogue); `biolaunch biocontainers add` adds command-line tools from
-BioContainers.
+BioContainers. To help people find a tool, give it a `description`, `tags` (shown in the
+app) and `keywords` (other words the search should find, such as abbreviations).
 
 ## Command line
 
