@@ -18,7 +18,7 @@ import webbrowser
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import arch, display, engine, paths, storage
+from . import arch, catalog, display, engine, paths, storage
 from .catalog import Settings, Tool, user_settings_file
 from .detect import HostFacts, hidden_window, run_probe
 from .net import urlopen
@@ -125,6 +125,45 @@ def arch_checks(
     else:
         out.append(Check("Emulation", "warn", summary, emu.fix))
     return out
+
+
+def display_sif_check(settings: Settings) -> Check:
+    """Whether Apptainer's display image is set up, built and from the current recipe."""
+    name = "Display image"
+    without = "Until then, tools' windows open only directly on this computer's screen (X11)."
+    if not settings.display_sif:
+        return Check(
+            name,
+            "warn",
+            f"No display image is set up for Apptainer. {without}",
+            f"Whoever looks after biolaunch here: set `display_sif` in "
+            f"{catalog.SITE_DIR / 'site.yaml'}, then run `biolaunch fetch`.",
+        )
+    sif = Path(settings.display_sif)
+    rebuild = (
+        "Whoever looks after biolaunch here: run `biolaunch fetch`, which also downloads any "
+        "missing tools. For the display image alone, run "
+        f"`biolaunch build-display --sif {shlex.quote(str(sif))}`."
+    )
+    if not os.path.exists(sif):
+        return Check(name, "warn", f"{sif} hasn't been built yet. {without}", rebuild)
+    ctx = display.recipe_dir()
+    current = display.sif_is_current(sif, ctx) if ctx else None
+    if current is False:
+        return Check(
+            name,
+            "warn",
+            f"{sif} was built by a different version of biolaunch, so tools' windows may not open.",
+            rebuild,
+        )
+    if current is None and ctx:
+        return Check(
+            name,
+            "info",
+            f"{sif} is installed, but there's no record of which version of biolaunch built it. "
+            "If tools' windows don't open, rebuild it with `biolaunch fetch`.",
+        )
+    return Check(name, "ok", "The shared display image (SIF) is installed.")
 
 
 def run_checks(
@@ -316,18 +355,7 @@ def run_checks(
     # 5. display image -------------------------------------------------------
     for name, rt in rts.items():
         if name == "apptainer":
-            if settings.display_sif and os.path.exists(settings.display_sif):
-                add(Check("Display image", "ok", "The shared display image (SIF) is installed."))
-            else:
-                add(
-                    Check(
-                        "Display image",
-                        "warn",
-                        "No display SIF configured: GUI tools can "
-                        "only run headless or via X11 with Apptainer.",
-                        "Administrators: set display_sif in /etc/biolaunch/site.yaml.",
-                    )
-                )
+            add(display_sif_check(settings))
         elif rt.usable:
             r = subprocess.run(
                 display.labels_command(rt.path, settings.display_image),
