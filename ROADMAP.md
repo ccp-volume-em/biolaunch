@@ -3,28 +3,198 @@
 What's left to do, most important first. Finished work moves to
 [CHANGELOG.md](CHANGELOG.md). Link each item to its issue.
 
-## Next
+## How this list is ordered
 
-- [ ] Say when a tool crashes as it starts. When napari segfaulted under QEMU, the
-      session still said it was running and the browser showed an empty desktop.
-      Notice the tool's process ending and show the last lines of its output, with
-      advice from `troubleshoot.py`.
-- [ ] Keep core dumps out of the person's work folder: a crash under QEMU wrote an
-      830 MB `qemu_python3.11_*.core` into `/work` (e.g. run tools with a core size
-      limit of 0, or a working directory that isn't the shared folder).
+biolaunch must be usable by wet-lab biologists who don't write code: it installs
+reliably, needs little or no command line, and walks people through anything extra they
+have to install. A review of the whole repository on 2026-12-22 collected the
+suggestions below, against that principle. Sizes are rough: **S** is a small pull
+request, **M** medium, **L** large.
+
+Work through *Start here* first, then *Installing reliably* and *Trustworthy launches*,
+then the Tools page in *Everyday use*. Items that need a Windows computer wait in
+*When a Windows computer is available*.
+
+## Start here
+
+Small fixes, one pull request per numbered group.
+
+1. **The Running tab acts on the right tool and tells the truth**
+   - [ ] **Stop** can close the wrong tool: the selected row can move when another tool
+         finishes. Follow the session, not the row, and name the tool in the
+         question (S).
+   - [ ] A tool that runs out of memory is shown as *Finished*. Say what happened and
+         what to try (S).
+   - [ ] **Clear finished** also removes *lost* sessions, whose tool may still be
+         running. Keep them listed (S).
+2. **Setting up a Mac**
+   - [ ] The Podman page and the app's instructions have people create the Podman
+         machine before turning on Rosetta, so napari can crash. Tell them to let
+         biolaunch create it (S).
+   - [ ] Recommend **Docker Desktop on Intel Macs** (maintainer's decision,
+         2026-12-22), because [Podman 6 no longer supports
+         them](https://github.com/containers/podman/releases/tag/v6.0.0): in the app,
+         the Podman page, *Getting started* and the README's table, with a walk-through.
+         Say that Docker Desktop is free only for some uses, so people should ask IT
+         whether their institute needs a [paid
+         subscription](https://docs.docker.com/subscription/desktop-license/), and that
+         it supports only the current macOS and the two before it. Record it in
+         `docs/decisions.md` as an exception to preferring Podman (S).
+   - [ ] biolaunch says Podman's machine can see `/Volumes` by default, but it can't.
+         Correct the message for external drives and lab servers (S). Sharing them is
+         under *Trustworthy launches*.
+   - [ ] The packaged Mac app says it can't reach quay.io when it can (seen with 0.6.0).
+         Use the computer's own certificates. May need a dependency (`truststore` or
+         `certifi`), which needs the maintainer's agreement (S).
+3. **Launches leave nothing behind**
+   - [ ] Review what launch logs contain and who can read them on a shared
+         computer (S).
+   - [ ] An error just after a tool starts can leave it running unseen. Stop it
+         properly (S).
+4. **Mistakes are explained, not fatal**
+   - [ ] A mistake in a personal catalogue, settings or favourites file can stop the app
+         opening. Name the file and the problem, and open without it (S).
+   - [ ] Explain common failures that get no advice now: dropped connections, time-outs,
+         a folder the engine can't see, access denied, WSL missing, virtualisation
+         switched off (S).
+   - [ ] Unticking **More options** doesn't cancel the values typed there, and a wrong
+         memory value isn't caught. Ignore them when unticked, and use a number box (S).
+   - [ ] The README's HPC install command fails because biolaunch isn't on PyPI.
+         Publish it there, or change the command (S).
+
+## Installing reliably
+
+- [ ] Keep the reason when the container engine won't start (the message has only an exit
+      code), and explain the usual causes. Creating the Podman machine is also stopped
+      after 15 minutes, too short on a slow connection (M).
+- [ ] Setup wizard: numbered steps for each system, with pictures, a button to open
+      Podman Desktop, automatic re-checks and one *Ready to use* message, instead of a
+      box of text (M–L).
+- [ ] Publish the display image to a registry (immutable version tags), and make it the
+      default `display_image`, so people's computers don't have to build it. If an
+      update can't be built or downloaded (e.g. offline), keep using the previous
+      image (M).
+- [ ] Show progress while the display image is downloaded or built (first launch in
+      Xpra and browser modes). It still happens silently, under *"check the display
+      image is up to date"*.
+- [ ] Make the IT request complete: every website needed at first launch, and the steps
+      that ask for an administrator password (S).
 - [ ] Tell people with an existing Podman machine without Rosetta (`podman machine
       inspect` reports `"Rosetta": false`, or the provider is `libkrun`) that
       Intel/AMD tools run under QEMU, and how to recreate the machine. The emulation
       note now says "Rosetta or QEMU" even when it could tell which.
+- [ ] Check what the Intel macOS app does on an Apple Silicon Mac: running under
+      Rosetta, it probably sees an `x86_64` processor, so it wouldn't create the
+      Podman machine with Rosetta
+      ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
+- [ ] Try the first-start offer to install Podman Desktop on a Mac without it. It hasn't
+      been run yet.
+- [ ] Check the macOS app opens on macOS 14.4 and 15, not only on 26. The Qt
+      package says it supports macOS 14, but some of its files in the app are marked
+      as built for macOS 26. Nobody has tried an older Mac yet.
+- [ ] Code-sign the Windows installer, and sign and notarise the macOS app.
+- [ ] Decide whether to offer a macOS `.pkg` as well as the `.dmg`, for institutes
+      that deploy software with Jamf or Intune. It needs a separate "Developer ID
+      Installer" certificate.
+- [ ] Decide how to keep the Intel macOS `.dmg` after August 2027, when GitHub stops
+      offering Intel (x86_64) Mac runners (`macos-15-intel` is the last). Options:
+      cross-build x86_64 on Apple Silicon (an x86_64 Python under Rosetta, or a
+      universal2 build), or stop offering an Intel download.
+
+## Trustworthy launches
+
 - [ ] Only stop a Podman machine biolaunch really started. Closing the app shut down a
       machine created by hand after biolaunch had started an earlier one the same day
       (the "engine started by biolaunch" marker outlived that machine), cutting off a
       12 GB download. Record which machine was started, e.g. its creation time
       ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
-- [ ] Check what the Intel macOS app does on an Apple Silicon Mac: running under
-      Rosetta, it probably sees an `x86_64` processor, so it wouldn't create the
-      Podman machine with Rosetta
-      ([#50](https://github.com/ccp-volume-em/biolaunch/pull/50)).
+- [ ] Say when a tool crashes as it starts. When napari segfaulted under QEMU, the
+      session still said it was running and the browser showed an empty desktop.
+      Notice the tool's process ending and show the last lines of its output, with
+      advice from `troubleshoot.py`.
+- [ ] **Cancel download**: **Stop** does nothing until a download has finished (M).
+- [ ] Check disk space before Docker and Podman downloads, retry dropped connections, then
+      offer **Try again** (M).
+- [ ] **External drives and lab servers on a Mac (`/Volumes`)**: let people share them with
+      Podman after a clear warning of what could go wrong, strongly recommending
+      read-only (maintainer's decision, 2026-12-22). The warning should say that a tool
+      with write access could change or delete original data, that unplugging a drive or
+      losing the network while a tool is writing can damage files, and that sharing
+      `/Volumes` lets the container engine see every connected drive. Proposed: share
+      read-only unless the person chooses otherwise, and suggest saving results to a
+      folder on the Mac. Check first how an existing Podman machine can be changed:
+      recreating it deletes its downloaded images. Needs an entry in
+      `docs/decisions.md` and tests in `tests/test_binds.py` (M).
+- [ ] Keep core dumps out of the person's work folder: a crash under QEMU wrote an
+      830 MB `qemu_python3.11_*.core` into `/work` (e.g. run tools with a core size
+      limit of 0, or a working directory that isn't the shared folder).
+
+## Everyday use
+
+- [ ] **Tools page that scales**, in three pull requests (M–L):
+  1. A searchable list, sorted A–Z or by last used, with no groups. A details panel,
+     information on mouseover, and tags from [biii.eu](https://biii.eu)'s ontology
+     (EDAM-bioimaging).
+  2. **Add a tool**: a form for any container image, for the person's own catalogue.
+  3. If an added tool isn't in biii.eu, suggest adding it there, for people who feel
+     confident. **Show me how** opens [biii.eu's
+     instructions](https://biii.eu/howtocurate) and suggests tags.
+- [ ] First-analysis tutorial without a terminal: segment mitochondria in a small public
+      EM volume, from download to saved result (M).
+- [ ] Say in the app when a new version is out, and add pages on updating and
+      uninstalling (M).
+- [ ] Simpler launch window: folders, version and **Launch** first, everything else folded
+      away (M).
+- [ ] Notify people when a tool is ready or has failed, and keep failed sessions listed
+      (they disappear after 2 hours) (S–M).
+- [ ] Storage by tool: size, last used and a **Remove** button. Clean up only what was
+      ticked, describe it in plain words, and never remove a favourite's image (M).
+- [ ] **Copy details for a bug report** button, with personal details removed (M).
+- [ ] Settings window, instead of editing a text file (M).
+- [ ] No terminal instructions in the app: use buttons, and fold command-line instructions
+      in the docs under *Advanced* (S–M).
+- [ ] *My data is on the institute's drive* guide. The Windows part needs testing
+      first (M).
+- [ ] Usability test with biologists on managed laptops; simplify whatever confuses
+      them.
+
+## Speed and polish
+
+- [ ] Don't freeze the window: move folder checks, clean-up previews and quitting to the
+      background, and stop rebuilding menus every 3 seconds (M).
+- [ ] Accessibility: readable colours in dark mode, visible buttons for actions that are
+      only on a right-click menu, and a remembered window size (S–M).
+- [ ] HPC: tidy up after `--detach` sessions and give them time to save when stopped,
+      find Apptainer when the app is started from a desktop menu, and offer a ready-made
+      display SIF (M).
+
+## When a Windows computer is available
+
+Nothing here can be finished without one. An old workstation may do: first check that
+it runs Windows 10 or 11 and that virtualisation can be switched on. Write the steps as a
+checklist beforehand, so one session covers them all.
+
+- [ ] The **Install Podman Desktop** button probably never runs `winget`: its command is
+      put together wrongly (S).
+- [ ] The memory advice points to a Podman setting that probably has no effect with WSL 2.
+      Correct it, then consider a button that sets it (S–M).
+- [ ] Saving a session's status file may clash with another program reading it and stop a
+      long download. Retry the save (S).
+- [ ] Try data on network drives (`Z:` and `\\server\share`) with Podman and Docker
+      Desktop, and correct the advice.
+- [ ] Try the *Container engine* page of the Windows installer on a clean Windows 10 and
+      11, with and without `winget`, and with and without administrator rights. It
+      hasn't been run yet.
+- [ ] `biolaunch doctor` on Windows crashes with `UnicodeEncodeError` when its output
+      is redirected (the ✓/✗ symbols aren't in the cp1252 console encoding). Found by
+      the installers' smoke test, which ends in `|| true` and so doesn't fail; make it
+      fail on a crash once this is fixed.
+- [ ] Show byte progress on Windows too: Docker Desktop and Podman there offer their
+      API on a named pipe, which biolaunch doesn't read yet, so Windows gets a busy
+      bar ([#49](https://github.com/ccp-volume-em/biolaunch/pull/49)).
+
+## Tools, images and testing
+
 - [ ] Check the napari-clemreg-empanada catalogue entry's `python:` path: it gives
       `/opt/Python-3.9.21/python`, but the `testing` image runs
       `/opt/venv/bin/python3.11`.
@@ -47,28 +217,6 @@ What's left to do, most important first. Finished work moves to
 - [ ] Run the `engine` tests with Podman as well as Docker in CI. *(Docker done: the
       display image is built with Xpra 7.0 LTS and tested on every PR; a weekly
       check tests the newest Xpra.)*
-- [ ] Publish the display image to a registry (immutable version tags), and make it
-      the default `display_image`.
-- [ ] Check the macOS app opens on macOS 14.4 and 15, not only on 26. The Qt
-      package says it supports macOS 14, but some of its files in the app are marked
-      as built for macOS 26. Nobody has tried an older Mac yet.
-- [ ] `biolaunch doctor` on Windows crashes with `UnicodeEncodeError` when its output
-      is redirected (the ✓/✗ symbols aren't in the cp1252 console encoding). Found by
-      the installers' smoke test, which ends in `|| true` and so doesn't fail; make it
-      fail on a crash once this is fixed.
-- [ ] Code-sign the Windows installer, and sign and notarise the macOS app.
-- [ ] Try the *Container engine* page of the Windows installer on a clean Windows 10
-      and 11 (with and without `winget`, with and without administrator rights), and
-      the first-start offer on a Mac without Podman Desktop. Neither has been run yet.
-- [ ] Decide whether to offer a macOS `.pkg` as well as the `.dmg`, for institutes
-      that deploy software with Jamf or Intune. It needs a separate "Developer ID
-      Installer" certificate.
-- [ ] Decide how to keep the Intel macOS `.dmg` after August 2027, when GitHub stops
-      offering Intel (x86_64) Mac runners (`macos-15-intel` is the last). Options:
-      cross-build x86_64 on Apple Silicon (an x86_64 Python under Rosetta, or a
-      universal2 build), or stop offering an Intel download.
-- [ ] Usability test with biologists on managed laptops; simplify whatever confuses
-      them.
 - [ ] Confirm the network-by-default decision: write the reasons in
       `docs/decisions.md` (the entry is still "to be confirmed"), or go back to
       per-tool `network: true` ([#24](https://github.com/ccp-volume-em/biolaunch/pull/24)).
@@ -98,12 +246,6 @@ What's left to do, most important first. Finished work moves to
       multi-GB tool from the app, on Docker Desktop (Mac), Docker and Podman on Linux,
       and Windows. So far only checked with a small image through the Podman machine's
       API on a Mac.
-- [ ] Show byte progress on Windows too: Docker Desktop and Podman there offer their
-      API on a named pipe, which biolaunch doesn't read yet, so Windows gets a busy
-      bar ([#49](https://github.com/ccp-volume-em/biolaunch/pull/49)).
-- [ ] Show progress while the display image is downloaded or built (first launch in
-      Xpra and browser modes). It still happens silently, under *"check the display
-      image is up to date"*.
 - [ ] All six standard images are published for Intel/AMD only (`linux/amd64`), so
       Apple Silicon and ARM computers emulate them. Ask the RFI about `linux/arm64`
       builds, and add `platforms:` to the catalogue entries that get one.
