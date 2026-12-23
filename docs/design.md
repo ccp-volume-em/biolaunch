@@ -163,7 +163,7 @@ PyInstaller builds one folder with two programs, the `biolaunch` command line an
 Windows installer (Inno Setup, no admin), a macOS `.dmg` (signed and notarised when
 credentials exist), and a Linux AppImage. Icons are drawn in code at build time, so
 no image files live in the repository. On HPC and for developers, it is a normal
-Python package (`uv tool install biolaunch`).
+Python package (the one-line installer, which uses `uv`).
 
 ## Known limits
 

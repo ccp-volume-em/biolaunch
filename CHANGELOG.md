@@ -22,6 +22,11 @@ Development (tests, CI and developer docs).
   ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
 - A site's `catalog.yaml` can choose which built-in tools to offer, with `builtin_tools:`
   ([#68](https://github.com/ccp-volume-em/biolaunch/pull/68)).
+- **biolaunch says when a new version is out**, with buttons to see what's new and download
+  it. It asks github.com once a day at most; `check_for_updates: false` turns that off.
+  **Help → Check for updates…** looks straight away. A new guide covers [updating and
+  uninstalling](docs/updating.md)
+  ([#77](https://github.com/ccp-volume-em/biolaunch/pull/77)).
 
 ### Changed
 
@@ -51,6 +56,10 @@ Development (tests, CI and developer docs).
 - **biolaunch no longer hangs when you quit on computers where `sudo` is slow (Linux).** It
   asks `sudo` whether to show the **Admin** tab, and now stops waiting after 5 seconds
   ([#78](https://github.com/ccp-volume-em/biolaunch/pull/78)).
+- **The one-line Linux installer installs the latest release.** It installed unreleased
+  code that called itself the last version. Run it again to update. The README's command
+  for clusters didn't work, and now points to this installer
+  ([#77](https://github.com/ccp-volume-em/biolaunch/pull/77)).
 - **Microscopy Image Browser no longer stops as soon as it starts because of its licence.**
   biolaunch asks you once to accept the MATLAB Runtime licence, before downloading the
   tool. Catalogue entries for other tools can ask too, with `licence:`

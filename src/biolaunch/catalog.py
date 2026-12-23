@@ -211,6 +211,7 @@ class Settings:
     min_free_gb: float = 10.0
     records_in_workdir: bool = True
     history_keep: int = 500
+    check_for_updates: bool = True  # say in the desktop app when a new version is out
     blocked_paths: list[str] = field(default_factory=list)
     sensitive_paths: list[str] = field(default_factory=list)
     locked: list[str] = field(default_factory=list)
