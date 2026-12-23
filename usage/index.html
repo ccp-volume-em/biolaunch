@@ -2213,6 +2213,13 @@ Tools you add yourself go in <code>catalog.yaml</code> in your settings folder (
 built-in catalogue); <code>biolaunch biocontainers add</code> adds command-line tools from
 BioContainers. To help people find a tool, give it a <code>description</code>, <code>tags</code> (shown in the
 app) and <code>keywords</code> (other words the search should find, such as abbreviations).</p>
+<p>If a tool's container won't start until you accept a licence, add this to its entry.
+biolaunch then asks each person once, and sets the variable to <code>yes</code> only if they accept:</p>
+<div class="highlight"><pre><span></span><code><span class="w">    </span><span class="nt">licence</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MATLAB Runtime licence</span>
+<span class="w">      </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://mib.helsinki.fi/Matlab_MCR_license.txt</span>
+<span class="w">      </span><span class="nt">agree_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">AGREE_TO_MATLAB_RUNTIME_LICENSE</span>
+</code></pre></div>
 <h2 id="command-line">Command line<a class="headerlink" href="#command-line" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>biolaunch<span class="w">                       </span><span class="c1"># the desktop app</span>
 biolaunch<span class="w"> </span>list<span class="w">                  </span><span class="c1"># tools (★ = in your favourites), and their versions</span>

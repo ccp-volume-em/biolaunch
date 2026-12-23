@@ -1929,9 +1929,15 @@ administrator, or you in your own catalogue, can add an entry for it.</p>
 <p><strong>In the app:</strong> <strong>Tools → Microscopy Image Browser 2 → Open…</strong>, add your data folder,
 then <strong>Launch</strong>. MIB takes a little longer to start than other tools: the MATLAB
 Runtime unpacks itself first.</p>
+<p>The first time, biolaunch asks you to accept the
+<a href="https://mib.helsinki.fi/Matlab_MCR_license.txt">MATLAB Runtime licence</a>. MIB can't
+start without it. You don't need your own MATLAB licence. Your answer is remembered in
+<code>licences.yaml</code> in your settings folder.</p>
 <p><strong>From the command line:</strong></p>
 <div class="highlight"><pre><span></span><code>biolaunch<span class="w"> </span>run<span class="w"> </span>mib2<span class="w"> </span>--ro<span class="w"> </span>~/em/HeLa-01<span class="w"> </span>--work<span class="w"> </span>~/results/mib
 </code></pre></div>
+<p>The first time, run it in a terminal where you can answer the licence question. A batch
+job can't ask, so it stops and says so. <code>--yes</code> doesn't accept the licence for you.</p>
 <h2 id="working-with-your-data">Working with your data<a class="headerlink" href="#working-with-your-data" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In MIB, open your data from <code>/data/&lt;folder name&gt;</code> and save models, masks and
@@ -1943,6 +1949,10 @@ Runtime unpacks itself first.</p>
 </ul>
 <h2 id="tips">Tips<a class="headerlink" href="#tips" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Can't see MIB's menus?</strong> Its window is about 1000 pixels high, so on a smaller screen
+  or remote desktop the top can be hidden. Click in the MIB window and press <strong>Alt+F10</strong>
+  to maximise it (on some desktops, <strong>Super+Up</strong>; Super is the Windows key). With a
+  remote desktop, you can also connect with a taller screen, at least 1100 pixels.</li>
 <li><strong>Save your work to <code>/work</code> often.</strong> Anything saved inside the container itself is
   lost when the session ends.</li>
 <li><strong>Deep learning</strong> (training networks in MIB) needs an NVIDIA GPU to be practical.

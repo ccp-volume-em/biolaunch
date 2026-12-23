@@ -1519,6 +1519,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-22-ask-each-person-to-accept-a-tools-licence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22: Ask each person to accept a tool's licence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2046,6 +2057,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-22-ask-each-person-to-accept-a-tools-licence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22: Ask each person to accept a tool's licence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2396,6 +2418,19 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.</p>
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+<h2 id="2026-12-22-ask-each-person-to-accept-a-tools-licence">2026-12-22: Ask each person to accept a tool's licence<a class="headerlink" href="#2026-12-22-ask-each-person-to-accept-a-tools-licence" title="Permanent link">&para;</a></h2>
+<p><em>Drafted by an AI assistant (Claude Opus 5.6), which proposed this; the maintainer agreed
+to it. The background is the assistant's, for the maintainer to confirm or change.</em></p>
+<ul>
+<li><strong>Decision:</strong> when a tool's container needs a licence accepted (MIB: the MATLAB Runtime
+  licence), biolaunch asks the person once, before downloading, and remembers a yes in
+  their settings folder. <code>--yes</code> and batch jobs never accept a licence.</li>
+<li><strong>Background:</strong> MIB's container stops unless <code>AGREE_TO_MATLAB_RUNTIME_LICENSE=yes</code>.</li>
+<li><strong>Alternatives considered:</strong> setting the variable for everyone in the catalogue, rejected
+  because it would accept a licence on people's behalf without telling them.</li>
+<li><strong>Effect on results:</strong> none; MIB couldn't start before.</li>
+<li><strong>Decided by:</strong> Martin Jones. <strong>Links:</strong> <a href="https://github.com/ccp-volume-em/biolaunch/pull/75">#75</a>.</li>
+</ul>
 <h2 id="2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation">2026-12-22: Apptainer with one shared store for groups on a workstation<a class="headerlink" href="#2026-12-22-apptainer-with-one-shared-store-for-groups-on-a-workstation" title="Permanent link">&para;</a></h2>
 <p><em>Drafted by an AI assistant (Claude Opus 5.6). The maintainer chose the engine and gave
 the reasons under</em> Why<em>; the details under</em> Background <em>are the assistant's.</em></p>
