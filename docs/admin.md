@@ -85,6 +85,8 @@ In the desktop app, administrators get an extra **Admin** tab with the same list
 select sessions, then **Stop selected** (graceful) or **Kill selected**
 (immediately). biolaunch asks you to confirm first. On Linux the tab appears when
 you run the app as root or the `sudo` rule from the previous section is in place.
+If the rule is in place but the tab is missing, `sudo` may have taken more than 5
+seconds to answer when the app started. Restart biolaunch to check again.
 
 ![The Admin tab, listing sessions of three users](images/admin.png)
 
