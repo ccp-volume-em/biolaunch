@@ -895,6 +895,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-tools-title-bar-or-menus-are-off-the-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A tool's title bar or menus are off the screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2002,6 +2013,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-tools-title-bar-or-menus-are-off-the-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A tool's title bar or menus are off the screen
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2281,6 +2303,15 @@ Symptoms: <em>TLS handshake timeout</em>, <em>x509 certificate</em>, <em>proxyco
 <li><strong>Windows on this screen</strong> over <code>ssh -X</code> is deliberately disabled: it is too slow
   for napari's 3D graphics, and it exposes your desktop. Browser mode works better.</li>
 </ul>
+<h2 id="a-tools-title-bar-or-menus-are-off-the-screen">A tool's title bar or menus are off the screen<a class="headerlink" href="#a-tools-title-bar-or-menus-are-off-the-screen" title="Permanent link">&para;</a></h2>
+<p>Some tools open a window taller than a small screen or a remote desktop, with the top out
+of reach. On Linux, in <em>Windows on this screen</em> mode, biolaunch fits such a window to the
+screen a few seconds after it opens. It does this once per window, and leaves windows that
+already fit alone.</p>
+<p>If the top is still hidden, click in the tool's window and press <strong>Alt+F10</strong> or
+<strong>Super+Up</strong> (Super is the Windows key) to maximise it: which one works depends on your
+desktop. You can also hold <strong>Alt</strong> (or <strong>Super</strong>) and drag the window down, or connect to
+the remote desktop with a taller screen.</p>
 <h2 id="gpu">GPU<a class="headerlink" href="#gpu" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Mac</strong>: NVIDIA GPU features are never available. Use a workstation or the cluster
