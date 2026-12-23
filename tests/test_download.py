@@ -195,7 +195,9 @@ def test_if_the_api_fails_the_command_line_takes_over(engine, monkeypatch):
 @pytest.mark.skipif(not hasattr(socket, "AF_UNIX"), reason="no unix sockets")
 def test_api_pull_reads_the_engines_stream():
     """A pretend engine API on a unix socket, answering like Podman does."""
-    short = tempfile.mkdtemp(prefix="bl")  # unix socket paths are limited to ~100 characters
+    # Unix socket paths are limited to ~100 characters, and a test's own temporary
+    # folder on macOS is longer than that, so this is directly in /tmp.
+    short = tempfile.mkdtemp(prefix="bl", dir="/tmp")
     sock = os.path.join(short, "e.sock")
     seen = {}
     body = (
