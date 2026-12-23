@@ -15,6 +15,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -127,13 +128,19 @@ def _as_update(version: str | None, kind: str) -> Update | None:
     return Update(version, None if kind == "uv" else _file_url(version, kind))
 
 
+# The app looks for updates in the background, so it may save its answer just as the
+# person clicks Hide. Taking turns keeps both.
+_notes_lock = threading.RLock()
+
+
 def _notes_file() -> Path:
     return paths.state_dir() / "updates.json"
 
 
 def _remembered() -> dict:
     try:
-        data = json.loads(_notes_file().read_text(encoding="utf-8"))
+        with _notes_lock:
+            data = json.loads(_notes_file().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
@@ -141,7 +148,7 @@ def _remembered() -> dict:
 
 def _remember(**changes) -> None:
     # Failing to write only means asking again, or showing the notice again.
-    with contextlib.suppress(OSError):
+    with contextlib.suppress(OSError), _notes_lock:
         f = _notes_file()
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(_remembered() | changes), encoding="utf-8")

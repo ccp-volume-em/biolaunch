@@ -5,6 +5,8 @@ Nothing here uses the network: a stand-in answers for GitHub.
 
 import os
 import sys
+import threading
+import time
 import urllib.error
 
 import pytest
@@ -163,6 +165,22 @@ def test_the_one_line_installers_copy_is_recognised(monkeypatch, tmp_path):
     assert updates.install_kind() == "uv"
 
 
+def test_hiding_a_version_during_a_check_is_not_forgotten(monkeypatch):
+    read = updates._remembered
+
+    def slow_read():
+        notes = read()
+        time.sleep(0.1)  # long enough for the other one to get in between
+        return notes
+
+    monkeypatch.setattr(updates, "_remembered", slow_read)
+    check = threading.Thread(target=updates._remember, kwargs={"latest": "0.8.0"})
+    check.start()
+    updates.hide("0.8.0")
+    check.join()
+    assert read() == {"latest": "0.8.0", "hidden": "0.8.0"}
+
+
 # ---- the desktop app --------------------------------------------------------------
 
 
@@ -189,6 +207,8 @@ def window(github, monkeypatch):
     windows = []
 
     def make():
+        # Nothing in the background while it opens: that could outlast the test.
+        monkeypatch.setattr(gui, "run_async", lambda *a, **k: None)
         w = gui.MainWindow()
         monkeypatch.setattr(gui, "run_async", now)
         windows.append(w)
