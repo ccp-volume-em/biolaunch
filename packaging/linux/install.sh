@@ -5,10 +5,25 @@
 #
 #   curl -LsSf https://raw.githubusercontent.com/ccp-volume-em/biolaunch/main/packaging/linux/install.sh | sh
 #   sh install.sh --no-gui        # command line only (HPC)
+#
+# Installs the latest release. Run it again to update.
 set -eu
 extras="[gui]"
 [ "${1:-}" = "--no-gui" ] && extras=""
-source="${BIOLAUNCH_SOURCE:-git+https://github.com/ccp-volume-em/biolaunch}"
+releases=https://github.com/ccp-volume-em/biolaunch/releases
+source="${BIOLAUNCH_SOURCE:-}"
+if [ -z "$source" ]; then
+    # GitHub sends .../releases/latest on to .../releases/tag/vX.Y.Z.
+    tag=$(curl -LsSfI -o /dev/null -w '%{url_effective}' "$releases/latest") || tag=""
+    tag=${tag##*/}
+    case "$tag" in
+        v[0-9]*) ;;
+        *) echo "Couldn't find the latest biolaunch release. Check that you can open $releases" >&2
+           exit 1 ;;
+    esac
+    source="$releases/download/$tag/biolaunch-${tag#v}-py3-none-any.whl"
+    echo "Installing biolaunch ${tag#v}"
+fi
 
 if ! command -v uv >/dev/null 2>&1; then
     echo "Installing uv (a Python installer) into ~/.local/bin …"
