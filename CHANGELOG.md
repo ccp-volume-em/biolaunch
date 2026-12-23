@@ -48,6 +48,8 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- **biolaunch no longer hangs when you quit on computers where `sudo` is slow (Linux).** It
+  asks `sudo` whether to show the **Admin** tab, and now stops waiting after 5 seconds.
 - **Microscopy Image Browser no longer stops as soon as it starts because of its licence.**
   biolaunch asks you once to accept the MATLAB Runtime licence, before downloading the
   tool. Catalogue entries for other tools can ask too, with `licence:`

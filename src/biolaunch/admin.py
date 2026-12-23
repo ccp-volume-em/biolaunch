@@ -27,6 +27,7 @@ from . import registry
 from .resources import oci_stats
 
 LABEL = "org.biolaunch.session"
+SUDO_SECONDS = 5  # sudo can take minutes, e.g. when a network directory is slow to answer
 
 
 def is_admin() -> bool:
@@ -42,12 +43,21 @@ def is_admin() -> bool:
 
 
 def can_sudo_admin() -> bool:
-    """Can this user run ``biolaunch admin`` through sudo without a password prompt?"""
+    """Can this user run ``biolaunch admin`` through sudo without a password prompt?
+
+    No answer within ``SUDO_SECONDS`` counts as no: the desktop app can't quit until
+    this returns.
+    """
     if not shutil.which("sudo"):
         return False
-    r = subprocess.run(
-        ["sudo", "-n", "-l", shutil.which("biolaunch") or "biolaunch", "admin"], capture_output=True
-    )
+    try:
+        r = subprocess.run(
+            ["sudo", "-n", "-l", shutil.which("biolaunch") or "biolaunch", "admin"],
+            capture_output=True,
+            timeout=SUDO_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return False
     return r.returncode == 0
 
 
