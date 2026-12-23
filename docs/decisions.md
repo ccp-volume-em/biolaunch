@@ -25,6 +25,23 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+## 2026-12-23: Say when a new version is out, but don't install it
+
+*Drafted by an AI assistant (Claude Opus 5.6), which proposed this; the maintainer agreed
+to the notice. The details marked below are the assistant's, for the maintainer to confirm
+or change.*
+
+- **Decision:** the desktop app asks github.com for the latest release once a day at most
+  and links to the installer. People install it themselves. The assistant chose: on by
+  default, once a day, and never for a group's shared copy or a developer's checkout.
+- **Why:** the installers aren't signed yet, so an app that replaced itself could be
+  blocked by macOS or Windows. Each system would also need its own updater.
+- **Alternatives considered:** updating from inside the app (wait for signing); GitHub's
+  API (its limit of 60 requests an hour is shared by everyone behind an institute's
+  network address).
+- **Effect on results:** none.
+- **Decided by:** Martin Jones. **Links:** [#77](https://github.com/ccp-volume-em/biolaunch/pull/77).
+
 ## 2026-12-22: Ask each person to accept a tool's licence
 
 *Drafted by an AI assistant (Claude Opus 5.6), which proposed this; the maintainer agreed

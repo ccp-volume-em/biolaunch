@@ -22,3 +22,5 @@ contributors, and for administrators scripting around biolaunch.
 ::: biolaunch.admin
 
 ::: biolaunch.doctor
+
+::: biolaunch.updates
