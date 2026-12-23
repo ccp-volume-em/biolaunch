@@ -123,8 +123,9 @@ Small fixes, one pull request per numbered group.
      instructions](https://biii.eu/howtocurate) and suggests tags.
 - [ ] First-analysis tutorial without a terminal: segment mitochondria in a small public
       EM volume, from download to saved result (M).
-- [ ] Say in the app when a new version is out, and add pages on updating and
-      uninstalling (M).
+- [ ] Download and start the new installer from the update notice, on Windows first. Wait
+      until the installers are signed (see above); on macOS, consider
+      [Sparkle](https://sparkle-project.org) (M).
 - [ ] Simpler launch window: folders, version and **Launch** first, everything else folded
       away (M).
 - [ ] Notify people when a tool is ready or has failed, and keep failed sessions listed
