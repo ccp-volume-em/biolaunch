@@ -503,6 +503,8 @@
       
         
       
+        
+      
     
     
     
@@ -591,6 +593,34 @@
     
   
     Installing Podman
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../updating/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Updating and uninstalling
   
 
     
@@ -1519,6 +1549,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-23-say-when-a-new-version-is-out-but-dont-install-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23: Say when a new version is out, but don't install it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-22-ask-each-person-to-accept-a-tools-licence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2057,6 +2098,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#2026-12-23-say-when-a-new-version-is-out-but-dont-install-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23: Say when a new version is out, but don't install it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#2026-12-22-ask-each-person-to-accept-a-tools-licence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2418,6 +2470,22 @@ an AI assistant can draft the entry but shouldn't invent the reasoning.</p>
 - **Decided by:** who. **Links:** issue / pull request.
 -->
 
+<h2 id="2026-12-23-say-when-a-new-version-is-out-but-dont-install-it">2026-12-23: Say when a new version is out, but don't install it<a class="headerlink" href="#2026-12-23-say-when-a-new-version-is-out-but-dont-install-it" title="Permanent link">&para;</a></h2>
+<p><em>Drafted by an AI assistant (Claude Opus 5.6), which proposed this; the maintainer agreed
+to the notice. The details marked below are the assistant's, for the maintainer to confirm
+or change.</em></p>
+<ul>
+<li><strong>Decision:</strong> the desktop app asks github.com for the latest release once a day at most
+  and links to the installer. People install it themselves. The assistant chose: on by
+  default, once a day, and never for a group's shared copy or a developer's checkout.</li>
+<li><strong>Why:</strong> the installers aren't signed yet, so an app that replaced itself could be
+  blocked by macOS or Windows. Each system would also need its own updater.</li>
+<li><strong>Alternatives considered:</strong> updating from inside the app (wait for signing); GitHub's
+  API (its limit of 60 requests an hour is shared by everyone behind an institute's
+  network address).</li>
+<li><strong>Effect on results:</strong> none.</li>
+<li><strong>Decided by:</strong> Martin Jones. <strong>Links:</strong> <a href="https://github.com/ccp-volume-em/biolaunch/pull/77">#77</a>.</li>
+</ul>
 <h2 id="2026-12-22-ask-each-person-to-accept-a-tools-licence">2026-12-22: Ask each person to accept a tool's licence<a class="headerlink" href="#2026-12-22-ask-each-person-to-accept-a-tools-licence" title="Permanent link">&para;</a></h2>
 <p><em>Drafted by an AI assistant (Claude Opus 5.6), which proposed this; the maintainer agreed
 to it. The background is the assistant's, for the maintainer to confirm or change.</em></p>
