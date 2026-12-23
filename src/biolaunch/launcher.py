@@ -23,7 +23,7 @@ import time
 import webbrowser
 from pathlib import Path
 
-from . import records, registry
+from . import onscreen, records, registry
 from .detect import hidden_window
 from .records import LaunchConfig
 from .session import Session
@@ -165,6 +165,7 @@ def execute(
     rc = 0
     stop_reason = ""
     failure = ""
+    watching: threading.Event | None = None
     sess.save(status="starting", supervisor_pid=os.getpid(), message="Preparing…")
     registry.register(sess, registry_dir)
 
@@ -246,6 +247,8 @@ def execute(
             sess.save(detached=True)
             return 0
         say(f"Session {sess.id} is running. Close the tool, or press Ctrl-C, to stop it.")
+        if sess.mode == "x11" and sys.platform.startswith("linux"):
+            watching = onscreen.start(sess.id, say)
         while app.poll() is None:
             if sess.stop_request.exists():
                 stop_reason = "stopped by you"
@@ -268,6 +271,8 @@ def execute(
         failure = advice or f"Couldn't start: {e}"
         say(failure)
     finally:
+        if watching is not None:
+            watching.set()
         if app_spec is None or not app_spec.detach:
             cleanup()
             if rc in KILLED_CODES and not stop_reason and not failure:
