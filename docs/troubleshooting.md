@@ -130,6 +130,18 @@ Symptoms: *TLS handshake timeout*, *x509 certificate*, *proxyconnect*, *no such 
 - **Windows on this screen** over `ssh -X` is deliberately disabled: it is too slow
   for napari's 3D graphics, and it exposes your desktop. Browser mode works better.
 
+## A tool's title bar or menus are off the screen
+
+Some tools open a window taller than a small screen or a remote desktop, with the top out
+of reach. On Linux, in *Windows on this screen* mode, biolaunch fits such a window to the
+screen a few seconds after it opens. It does this once per window, and leaves windows that
+already fit alone.
+
+If the top is still hidden, click in the tool's window and press **Alt+F10** or
+**Super+Up** (Super is the Windows key) to maximise it: which one works depends on your
+desktop. You can also hold **Alt** (or **Super**) and drag the window down, or connect to
+the remote desktop with a taller screen.
+
 ## GPU
 
 - **Mac**: NVIDIA GPU features are never available. Use a workstation or the cluster
