@@ -2048,7 +2048,9 @@ sudo<span class="w"> </span>biolaunch<span class="w"> </span>admin<span class="w
 <p>In the desktop app, administrators get an extra <strong>Admin</strong> tab with the same list:
 select sessions, then <strong>Stop selected</strong> (graceful) or <strong>Kill selected</strong>
 (immediately). biolaunch asks you to confirm first. On Linux the tab appears when
-you run the app as root or the <code>sudo</code> rule from the previous section is in place.</p>
+you run the app as root or the <code>sudo</code> rule from the previous section is in place.
+If the rule is in place but the tab is missing, <code>sudo</code> may have taken more than 5
+seconds to answer when the app started. Restart biolaunch to check again.</p>
 <p><img alt="The Admin tab, listing sessions of three users" src="../images/admin.png" /></p>
 <p>Sessions are found three ways, so none slip through: the registry; each engine's
 containers labelled <code>org.biolaunch.session</code> (rootful Docker/Podman, and every user's
