@@ -32,8 +32,6 @@ Small fixes, one pull request per numbered group.
          switched off (S).
    - [ ] Unticking **More options** doesn't cancel the values typed there, and a wrong
          memory value isn't caught. Ignore them when unticked, and use a number box (S).
-   - [ ] The README's HPC install command fails because biolaunch isn't on PyPI.
-         Publish it there, or change the command (S).
 
 ## Installing reliably
 
