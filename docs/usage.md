@@ -194,6 +194,16 @@ built-in catalogue); `biolaunch biocontainers add` adds command-line tools from
 BioContainers. To help people find a tool, give it a `description`, `tags` (shown in the
 app) and `keywords` (other words the search should find, such as abbreviations).
 
+If a tool's container won't start until you accept a licence, add this to its entry.
+biolaunch then asks each person once, and sets the variable to `yes` only if they accept:
+
+```yaml
+    licence:
+      name: MATLAB Runtime licence
+      url: https://mib.helsinki.fi/Matlab_MCR_license.txt
+      agree_env: AGREE_TO_MATLAB_RUNTIME_LICENSE
+```
+
 ## Command line
 
 ```bash

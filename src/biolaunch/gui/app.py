@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 import webbrowser
+from html import escape
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QUrl
@@ -50,6 +51,7 @@ from .. import (
     download,
     engine,
     launcher,
+    licences,
     paths,
     records,
     resources,
@@ -59,7 +61,7 @@ from ..catalog import load_catalog, load_settings
 from ..decide import choose_runtime
 from ..detect import detect as _detect_host
 from ..detect import restore_host_libraries
-from ..prepare import LaunchBlocked, prepare
+from ..prepare import LaunchBlocked, LicenceNeeded, prepare
 from ..records import LaunchConfig
 from ..session import Session, new_session_id
 from .common import (
@@ -381,6 +383,11 @@ class MainWindow(QMainWindow):
             prep = prepare(
                 cfg, facts=facts, settings=self.settings, session_id=sid, confirmed=confirmed
             )
+        except LicenceNeeded as e:
+            if self._ask_licence(cfg.tool_title or self.catalog[cfg.tool].title, e.licence):
+                licences.accept(e.licence)
+                self.launch(cfg, confirmed, arch_seen)
+            return
         except LaunchBlocked as e:
             if e.report and e.report.needs_confirmation and not e.report.blocked:
                 if (
@@ -438,6 +445,24 @@ class MainWindow(QMainWindow):
         self.refresh_sessions()
         self.select_session(sid)  # so Show log works straight away, even if it fails
         QTimer.singleShot(1500, self.refresh_quick_access)
+
+    def _ask_licence(self, title: str, licence: licences.Licence) -> bool:
+        """Ask the person to accept a tool's licence. Closing the window means no."""
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Question)
+        box.setWindowTitle("Licence to accept")
+        box.setTextFormat(Qt.RichText)
+        box.setText(
+            f"<p><b>{escape(title)}</b> can only run if you accept the "
+            f'<a href="{escape(licence.url)}">{escape(licence.name)}</a>.</p>'
+            "<p>Click the link to read it. biolaunch remembers your answer and won't ask "
+            "again.</p>"
+        )
+        yes = box.addButton("I accept the licence", QMessageBox.AcceptRole)
+        no = box.addButton(QMessageBox.Cancel)
+        box.setDefaultButton(no)
+        box.exec()
+        return box.clickedButton() is yes
 
     # ==================================================================
     # Running tab

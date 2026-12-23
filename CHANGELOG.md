@@ -48,6 +48,10 @@ Development (tests, CI and developer docs).
 
 ### Fixed
 
+- **Microscopy Image Browser no longer stops as soon as it starts because of its licence.**
+  biolaunch asks you once to accept the MATLAB Runtime licence, before downloading the
+  tool. Catalogue entries for other tools can ask too, with `licence:`
+  ([#75](https://github.com/ccp-volume-em/biolaunch/pull/75)).
 - **Tools' menus no longer open out of reach above the screen (Linux).** On a small screen
   or remote desktop, a tool such as Microscopy Image Browser could open with its title bar
   and menus hidden. In *Windows on this screen* mode, biolaunch now fits such a window to

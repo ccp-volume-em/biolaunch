@@ -53,6 +53,13 @@ KNOWN_PROBLEMS: list[tuple[str, str]] = [
         "to 'off', and send the log to your administrator.",
     ),
     (
+        r"set environment variable 'agree_to_matlab_runtime_license'",
+        "This tool uses the MATLAB Runtime and stops until you accept its licence. The "
+        "standard Microscopy Image Browser entry asks you when you launch it, so update "
+        "biolaunch if it didn't. If you added the tool yourself, give its catalogue entry a "
+        "`licence:` (see Using biolaunch → Your own tools and plugins).",
+    ),
+    (
         r"permission denied",
         "Permission denied: the tool couldn't read or write a folder. Data "
         "folders are read-only by default: save results in the work folder (/work), or make the "

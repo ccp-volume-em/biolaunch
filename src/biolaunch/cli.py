@@ -29,6 +29,7 @@ from . import (
     engine,
     fetch,
     launcher,
+    licences,
     paths,
     records,
     resources,
@@ -41,7 +42,7 @@ from .detect import detect, restore_host_libraries
 from .display import build_command as build_display_command
 from .doctor import it_request, run_checks
 from .planner import RunFlags
-from .prepare import LaunchBlocked, prepare
+from .prepare import LaunchBlocked, LicenceNeeded, prepare
 from .records import LaunchConfig
 from .session import Session
 
@@ -163,25 +164,9 @@ def cmd_run(args, catalog, settings):
     )
     facts = detect()
     interactive = facts.interactive and not args.supervised and not args.dry_run
-    try:
-        prep = prepare(
-            cfg,
-            flags,
-            catalog=catalog,
-            facts=facts,
-            settings=settings,
-            session_id=args.session_id,
-            interactive=interactive,
-            ask=_ask_mode,
-            start_engine=not args.dry_run and settings.engine_autostart,
-            progress=lambda m: print(f"» {m}", file=sys.stderr),
-            confirmed=args.yes,
-        )
-    except LaunchBlocked as e:
-        if e.report and e.report.needs_confirmation and not e.report.blocked and interactive:
-            print(e, file=sys.stderr)
-            if not _confirm("\nShare these folders anyway?"):
-                return 2
+    confirmed = args.yes
+    while True:  # again after each question the person says yes to
+        try:
             prep = prepare(
                 cfg,
                 flags,
@@ -191,10 +176,27 @@ def cmd_run(args, catalog, settings):
                 session_id=args.session_id,
                 interactive=interactive,
                 ask=_ask_mode,
-                start_engine=settings.engine_autostart,
-                confirmed=True,
+                start_engine=not args.dry_run and settings.engine_autostart,
+                progress=lambda m: print(f"» {m}", file=sys.stderr),
+                confirmed=confirmed,
+                preview=args.dry_run,
             )
-        else:
+            break
+        except LaunchBlocked as e:
+            if isinstance(e, LicenceNeeded) and interactive:
+                # Not covered by --yes, which is only about folders.
+                print(f"This tool needs the {e.licence.name}: {e.licence.url}", file=sys.stderr)
+                if not _confirm("\nHave you read it, and do you accept it?"):
+                    return 2
+                licences.accept(e.licence)
+                continue
+            risky = e.report and e.report.needs_confirmation and not e.report.blocked
+            if risky and interactive:
+                print(e, file=sys.stderr)
+                if not _confirm("\nShare these folders anyway?"):
+                    return 2
+                confirmed = True
+                continue
             if args.supervised and args.session_id:
                 s = Session(args.session_id, cfg.tool, cfg.mode, cfg.runtime, "", "", "")
                 s.save(status="failed", message=str(e))
