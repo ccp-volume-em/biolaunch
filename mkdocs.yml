@@ -16,6 +16,7 @@ nav:
   - Installation:
       - Installing biolaunch: getting-started.md
       - Installing Podman: install-podman.md
+      - Updating and uninstalling: updating.md
   - User guide:
       - A tour of the app: gui-tour.md
       - Using biolaunch: usage.md

@@ -15,6 +15,10 @@ The window has four parts:
 4. A **status bar** at the bottom, showing the container engine biolaunch is using,
    whether it's running, and biolaunch's version.
 
+When a new version is out, a blue bar above the tabs says so, with buttons to see what's
+new and to get it (see [Updating](updating.md)). **Help → Check for updates…** looks
+straight away.
+
 ## Setup check: start here
 
 The first time you open biolaunch, look at **Setup check**. It checks that this

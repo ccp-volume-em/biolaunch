@@ -56,6 +56,7 @@ from .. import (
     records,
     resources,
     storage,
+    updates,
 )
 from ..catalog import load_catalog, load_settings
 from ..decide import choose_runtime
@@ -78,8 +79,10 @@ from .common import (
 from .launch_dialog import MODE_NAMES, LaunchDialog
 from .log_window import LogWindow
 from .tools_page import ToolsPage
+from .update_notice import UpdateNotice
 
 REFRESH_MS = 3000
+UPDATE_CHECK_MS = 3600 * 1000  # people leave the app open for days
 
 
 def detect():
@@ -127,8 +130,14 @@ class MainWindow(QMainWindow):
         self.quitting = False
         self._told_about_tray = False
 
+        page = QWidget()
+        column = QVBoxLayout(page)
+        column.setContentsMargins(0, 0, 0, 0)
+        self.update_notice = UpdateNotice()
+        column.addWidget(self.update_notice)
         central = QSplitter()
-        self.setCentralWidget(central)
+        column.addWidget(central, 1)
+        self.setCentralWidget(page)
         central.addWidget(self._build_sidebar())
         self.tabs = QTabWidget()
         central.addWidget(self.tabs)
@@ -155,6 +164,10 @@ class MainWindow(QMainWindow):
         self.refresh_quick_access()
         self.refresh_sessions()
         QTimer.singleShot(500, self._maybe_add_admin_tab)
+        self.update_timer = QTimer(self, interval=UPDATE_CHECK_MS)
+        self.update_timer.timeout.connect(self.look_for_update)
+        self.update_timer.start()
+        self.look_for_update()
 
     # ==================================================================
     # sidebar: Quick Access + recent
@@ -1226,6 +1239,49 @@ class MainWindow(QMainWindow):
                 QUrl("https://ccp-volume-em.github.io/biolaunch/troubleshooting/")
             ),
         )
+        h.addSeparator()
+        h.addAction("Check for updates…", self.check_for_updates)
+
+    def look_for_update(self) -> None:
+        """Once a day, see if a new version is out. Says nothing if it can't tell."""
+
+        def show(update):
+            if update:
+                self.update_notice.announce(update)
+
+        run_async(
+            lambda: updates.daily_look(self.settings.check_for_updates), show, lambda _e: None
+        )
+
+    def check_for_updates(self) -> None:
+        """Look now, because the person asked, and always give an answer."""
+        title = "Check for updates"
+        if updates.install_kind() == "shared":
+            QMessageBox.information(
+                self,
+                title,
+                f"You have biolaunch {__version__}. This copy is shared by your group: "
+                "ask whoever installed it to update it.",
+            )
+            return
+
+        def show(update):
+            if update:
+                self.update_notice.announce(update)
+            else:
+                QMessageBox.information(
+                    self, title, f"biolaunch {__version__} is the newest version you can install."
+                )
+
+        def failed(_e):
+            error_box(
+                self,
+                title,
+                "biolaunch couldn't reach github.com to look for a new version. Check your "
+                "internet connection and try again.",
+            )
+
+        run_async(updates.look_now, show, failed)
 
     def _open_record_file(self) -> None:
         from PySide6.QtWidgets import QFileDialog
