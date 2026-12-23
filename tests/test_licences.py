@@ -126,6 +126,9 @@ def test_the_app_starts_mib_only_after_a_yes(accepts, tmp_path, monkeypatch):
     from biolaunch.gui import app as gui
 
     monkeypatch.setattr(gui, "_detect_host", lambda: host(**LAPTOP_LINUX))
+    # No background checks: they would run this pretend computer's Podman for real, and
+    # where it's missing, open a "Checks failed" box during a later test and wait forever.
+    monkeypatch.setattr(gui, "run_async", lambda *a, **k: None)
     started = []
     monkeypatch.setattr(gui.launcher, "start_background", lambda *a: started.append(a) or 1)
 
